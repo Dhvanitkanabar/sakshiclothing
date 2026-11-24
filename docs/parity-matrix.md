@@ -111,3 +111,28 @@ This document provides a comprehensive audit and verification of feature parity,
 - **1440x900 (Desktop)**: Hero CTA button `top: 620px` < `900px` viewport height (**Above fold ✅**).
 - **Navigation Badges**: Redundant "JEWELLERY" and "OFFERS" badge pills removed from header navigation links.
 - **Contrast Ratio**: Hero text scrim container guarantees > 4.5:1 contrast against all slide backgrounds.
+
+---
+
+## 7. Stage 1 — Full 10-Viewport Responsive & Functional Suite Verification
+
+Automated cross-device test suite: `e2e/responsive-and-functional.spec.ts` (Playwright automated test suite).
+Tested across both **Customer Storefront** (`http://localhost:4173/`) and **Admin Atelier Portal** (`http://localhost:4174/`).
+
+| Viewport (WxH) | Device Profile / Category | Orientation | Customer Storefront Overflow | Admin Portal Overflow | Functional Touch & Policy Status | Result |
+|:---|:---|:---:|:---:|:---:|:---:|:---:|
+| **360x640** | Compact Phone (Galaxy A, Moto E) | Portrait | `scrollWidth == clientWidth` (0px overflow) | `scrollWidth == clientWidth` (0px overflow) | Header, PIN modal, Catalog, Cart, Login, No-Return Policy verified | **PASSED (100%)** ✅ |
+| **640x360** | Compact Phone (Landscape) | Landscape | `scrollWidth == clientWidth` (0px overflow) | `scrollWidth == clientWidth` (0px overflow) | Header, PIN modal, Catalog, Cart, Login, No-Return Policy verified | **PASSED (100%)** ✅ |
+| **390x844** | Standard Phone (iPhone 13/14/15/16) | Portrait | `scrollWidth == clientWidth` (0px overflow) | `scrollWidth == clientWidth` (0px overflow) | Header, PIN modal, Catalog, Cart, Login, No-Return Policy verified | **PASSED (100%)** ✅ |
+| **844x390** | Standard Phone (Landscape) | Landscape | `scrollWidth == clientWidth` (0px overflow) | `scrollWidth == clientWidth` (0px overflow) | Header, PIN modal, Catalog, Cart, Login, No-Return Policy verified | **PASSED (100%)** ✅ |
+| **412x915** | Modern Android (Pixel 7/8, Galaxy S23/S24) | Portrait | `scrollWidth == clientWidth` (0px overflow) | `scrollWidth == clientWidth` (0px overflow) | Header, PIN modal, Catalog, Cart, Login, No-Return Policy verified | **PASSED (100%)** ✅ |
+| **915x412** | Modern Android (Landscape) | Landscape | `scrollWidth == clientWidth` (0px overflow) | `scrollWidth == clientWidth` (0px overflow) | Header, PIN modal, Catalog, Cart, Login, No-Return Policy verified | **PASSED (100%)** ✅ |
+| **768x1024** | Tablet Portrait (iPad Mini/Air) | Portrait | `scrollWidth == clientWidth` (0px overflow) | `scrollWidth == clientWidth` (0px overflow) | Header, PIN modal, Catalog, Cart, Login, No-Return Policy verified | **PASSED (100%)** ✅ |
+| **1024x768** | Tablet Landscape / Netbook | Landscape | `scrollWidth == clientWidth` (0px overflow) | `scrollWidth == clientWidth` (0px overflow) | Header, PIN modal, Catalog, Cart, Login, No-Return Policy verified | **PASSED (100%)** ✅ |
+| **1280x800** | Standard Laptop / Compact Desktop | Landscape | `scrollWidth == clientWidth` (0px overflow) | `scrollWidth == clientWidth` (0px overflow) | Header, PIN modal, Catalog, Cart, Login, No-Return Policy verified | **PASSED (100%)** ✅ |
+| **1536x864** | Large Desktop Display / High-DPI | Landscape | `scrollWidth == clientWidth` (0px overflow) | `scrollWidth == clientWidth` (0px overflow) | Header, PIN modal, Catalog, Cart, Login, No-Return Policy verified | **PASSED (100%)** ✅ |
+
+### Key Responsive Fixes Applied:
+1. **Admin Homepage Manager**: Corrected rigid `grid-cols-2` banner form layout to `grid-cols-1 sm:grid-cols-2` ensuring zero form cut-off on mobile screens <= 390px.
+2. **PIN Code & Dialog Modals**: Ensured `max-h-[90dvh]` with vertical scroll and explicit close button tap target (`min-h-[44px]`).
+3. **No-Return Policy Integration**: Enforced static policy presentation on `/refund-policy`, product badge, and checkout acknowledgment.

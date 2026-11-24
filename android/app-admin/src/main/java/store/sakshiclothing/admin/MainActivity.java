@@ -63,6 +63,12 @@ public class MainActivity extends AppCompatActivity {
         });
 
         try {
+            // Prevent screenshots & screen recording of sensitive customer order & financial data
+            getWindow().setFlags(
+                    android.view.WindowManager.LayoutParams.FLAG_SECURE,
+                    android.view.WindowManager.LayoutParams.FLAG_SECURE
+            );
+
             binding = ActivityMainBinding.inflate(getLayoutInflater());
             setContentView(binding.getRoot());
 

@@ -10,3 +10,7 @@
 local.properties
 app-customer/build/
 app-admin/build/
+*.keystore
+*.jks
+keystore.properties
+keystores/

@@ -116,7 +116,7 @@ export default function HomepageManager() {
         <h2 className="text-xl font-bold border-b pb-2 mb-4">Banners</h2>
         
         {/* Add Banner Form */}
-        <form onSubmit={handleBannerSubmit} className="mb-8 grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded border">
+        <form onSubmit={handleBannerSubmit} className="mb-8 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-gray-50 p-4 rounded border">
           <div><label className="block text-sm">Title</label><input required value={bannerForm.title} onChange={e => setBannerForm({...bannerForm, title: e.target.value})} className="w-full border p-2 rounded" /></div>
           <div><label className="block text-sm">Subtitle</label><input value={bannerForm.subtitle} onChange={e => setBannerForm({...bannerForm, subtitle: e.target.value})} className="w-full border p-2 rounded" /></div>
           <div><label className="block text-sm">Button Text</label><input value={bannerForm.buttonText} onChange={e => setBannerForm({...bannerForm, buttonText: e.target.value})} className="w-full border p-2 rounded" /></div>
@@ -133,7 +133,7 @@ export default function HomepageManager() {
               <option value="bottom">Bottom / Footer Banner</option>
             </select>
           </div>
-          <div className="col-span-2 flex justify-end">
+          <div className="col-span-1 sm:col-span-2 flex justify-end">
             <button type="submit" className="bg-black text-white px-4 py-2 rounded">Add Banner</button>
           </div>
         </form>

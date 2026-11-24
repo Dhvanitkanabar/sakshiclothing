@@ -1,0 +1,102 @@
+﻿# =========================================================================
+# Sakshi Clothing — Automated Android Build Script (PowerShell)
+# Builds Staging Debug and Production Release APKs and AABs for Customer & Admin
+# =========================================================================
+
+[CmdletBinding()]
+param(
+    [switch]$Clean = $false
+)
+
+$ErrorActionPreference = "Stop"
+
+Write-Host "=========================================================" -ForegroundColor Cyan
+Write-Host "  Sakshi Clothing — Android Binary Build Pipeline" -ForegroundColor Cyan
+Write-Host "=========================================================" -ForegroundColor Cyan
+
+# 1. Environment Detection & JDK Setup
+$possibleJdks = @(
+    "C:\Program Files\Microsoft\jdk-21.0.13.102-hotspot",
+    $env:JAVA_HOME,
+    "C:\Program Files\Java\jdk-21",
+    "C:\Program Files\Android\Android Studio\jbr"
+)
+
+$detectedJdk = $null
+foreach ($jdk in $possibleJdks) {
+    if ($jdk -and (Test-Path "$jdk\bin\javac.exe")) {
+        $detectedJdk = $jdk
+        break
+    }
+}
+
+if (-not $detectedJdk) {
+    Write-Error "No valid JDK 17+ or JDK 21 installation found. Please ensure Microsoft OpenJDK 21 or Android Studio JBR is installed."
+}
+
+$env:JAVA_HOME = $detectedJdk
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+Write-Host "[OK] Using Java Home: $env:JAVA_HOME" -ForegroundColor Green
+
+# 2. Check Android SDK
+$androidSdk = "C:\Users\dhvan\AppData\Local\Android\Sdk"
+if (-not (Test-Path $androidSdk)) {
+    if ($env:ANDROID_HOME -and (Test-Path $env:ANDROID_HOME)) {
+        $androidSdk = $env:ANDROID_HOME
+    } else {
+        Write-Error "Android SDK not found at $androidSdk or ANDROID_HOME."
+    }
+}
+Write-Host "[OK] Using Android SDK: $androidSdk" -ForegroundColor Green
+
+# 3. Navigate to android root
+$androidDir = $PSScriptRoot
+Set-Location $androidDir
+
+# 4. Clean if requested
+if ($Clean) {
+    Write-Host "[INFO] Cleaning prior Gradle builds..." -ForegroundColor Yellow
+    .\gradlew.bat clean
+}
+
+# 5. Build all flavors and packages
+Write-Host "[INFO] Compiling Customer Staging Debug APK..." -ForegroundColor Yellow
+.\gradlew.bat :app-customer:assembleStagingDebug
+
+Write-Host "[INFO] Compiling Customer Production Release APK..." -ForegroundColor Yellow
+.\gradlew.bat :app-customer:assembleProductionRelease
+
+Write-Host "[INFO] Compiling Customer Production Release AAB (Google Play)..." -ForegroundColor Yellow
+.\gradlew.bat :app-customer:bundleProductionRelease
+
+Write-Host "[INFO] Compiling Admin Staging Debug APK..." -ForegroundColor Yellow
+.\gradlew.bat :app-admin:assembleStagingDebug
+
+Write-Host "[INFO] Compiling Admin Production Release APK..." -ForegroundColor Yellow
+.\gradlew.bat :app-admin:assembleProductionRelease
+
+# 6. Copy to dist-apks
+$distDir = Join-Path $androidDir "dist-apks"
+if (-not (Test-Path $distDir)) {
+    New-Item -ItemType Directory -Force -Path $distDir | Out-Null
+}
+
+Copy-Item "$androidDir\app-customer\build\outputs\apk\staging\debug\app-customer-staging-debug.apk" "$distDir\SakshiClothing-customer-v1.0.0-staging-debug.apk" -Force
+Copy-Item "$androidDir\app-customer\build\outputs\apk\production\release\app-customer-production-release.apk" "$distDir\SakshiClothing-customer-v1.0.0-release.apk" -Force
+Copy-Item "$androidDir\app-customer\build\outputs\bundle\productionRelease\app-customer-production-release.aab" "$distDir\SakshiClothing-customer-v1.0.0-release.aab" -Force
+Copy-Item "$androidDir\app-admin\build\outputs\apk\staging\debug\app-admin-staging-debug.apk" "$distDir\SakshiAdmin-v1.0.0-staging-debug.apk" -Force
+Copy-Item "$androidDir\app-admin\build\outputs\apk\production\release\app-admin-production-release.apk" "$distDir\SakshiAdmin-v1.0.0-release.apk" -Force
+
+Write-Host "`n=========================================================" -ForegroundColor Green
+Write-Host "  Build Complete! Binaries packaged in android/dist-apks:" -ForegroundColor Green
+Write-Host "=========================================================" -ForegroundColor Green
+
+Get-ChildItem -Path $distDir -File | Where-Object { $_.Name -like "Sakshi*" } | ForEach-Object {
+    $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash
+    [PSCustomObject]@{
+        Binary    = $_.Name
+        SizeBytes = $_.Length
+        SizeMB    = [Math]::Round($_.Length / 1MB, 2)
+        SHA256    = $hash
+    }
+} | Format-Table -AutoSize
