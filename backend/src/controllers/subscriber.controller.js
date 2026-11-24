@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { Subscriber } from '../models/Subscriber.model.js';
 import { Notification } from '../models/Notification.model.js';
 import StoreSettings from '../models/StoreSettings.model.js';
@@ -7,12 +8,13 @@ import { ApiError } from '../utils/ApiError.js';
 import {
   sendSubscriberWelcomeEmail,
   sendSubscriberBroadcastEmail,
+  sendSubscriptionConfirmationEmail,
   getTransporter,
   sendTestEmail,
   verifyConnectionWithFallback
 } from '../utils/emailService.js';
 
-// @desc    Public subscription to Atelier Circle
+// @desc    Public subscription to Atelier Circle with Double Opt-In
 // @route   POST /api/v1/subscribers
 // @access  Public
 export const subscribe = asyncHandler(async (req, res) => {
@@ -25,38 +27,117 @@ export const subscribe = asyncHandler(async (req, res) => {
   const cleanEmail = email.trim().toLowerCase();
   const cleanName = name && name.trim() ? name.trim() : 'Patron';
 
-  let subscriber = await Subscriber.findOne({ email: cleanEmail });
+  let subscriber = await Subscriber.findOne({ email: cleanEmail }).select('+confirmationToken +confirmationTokenExpires');
 
-  if (subscriber) {
-    if (!subscriber.isActive) {
-      subscriber.isActive = true;
-      if (cleanName !== 'Patron') subscriber.name = cleanName;
-      await subscriber.save();
-    }
-    // Attempt sending welcome email (async non-blocking)
-    sendSubscriberWelcomeEmail(subscriber).catch((err) => {
-      console.warn('[Welcome Email Notice] Could not send welcome email:', err.message);
-    });
-
+  // Case 1: Already an active, verified subscriber -> Do NOT send email (Prevents flooding)
+  if (subscriber && subscriber.isActive && subscriber.isVerified) {
     return res.status(200).json(
-      new ApiResponse(200, subscriber, 'Welcome back to the Sakshi Atelier Circle.')
+      new ApiResponse(200, { email: subscriber.email, isVerified: true }, 'You are already an active subscriber to the Sakshi Atelier Circle.')
     );
   }
 
+  // Generate secure 32-byte confirmation token valid for 24 hours
+  const confirmationToken = crypto.randomBytes(32).toString('hex');
+  const tokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+  // Case 2: Existing subscriber pending re-verification or reactivated
+  if (subscriber) {
+    subscriber.confirmationToken = confirmationToken;
+    subscriber.confirmationTokenExpires = tokenExpiry;
+    if (cleanName !== 'Patron') subscriber.name = cleanName;
+    await subscriber.save();
+
+    // Dispatch double opt-in confirmation email
+    sendSubscriptionConfirmationEmail(subscriber, confirmationToken).catch((err) => {
+      console.warn('[Confirmation Email Notice] Could not send confirmation email:', err.message);
+    });
+
+    return res.status(200).json(
+      new ApiResponse(200, { email: subscriber.email, isVerified: false }, 'A confirmation link has been sent to your email address. Please click it to complete your subscription.')
+    );
+  }
+
+  // Case 3: Fresh subscriber creation
   subscriber = await Subscriber.create({
     name: cleanName,
     email: cleanEmail,
     source: req.body.source || 'Atelier Circle Footer',
-    isActive: true
+    isActive: true,
+    isVerified: false,
+    confirmationToken,
+    confirmationTokenExpires: tokenExpiry
   });
 
-  // Send luxury welcome invitation email
+  // Dispatch double opt-in confirmation email
+  sendSubscriptionConfirmationEmail(subscriber, confirmationToken).catch((err) => {
+    console.warn('[Confirmation Email Notice] Could not send confirmation email:', err.message);
+  });
+
+  return res.status(201).json(
+    new ApiResponse(201, { email: subscriber.email, isVerified: false }, 'A confirmation link has been sent to your email address. Please click it to activate your subscription.')
+  );
+});
+
+// @desc    Confirm double opt-in subscription token
+// @route   GET /api/v1/subscribers/confirm/:token
+// @access  Public
+export const confirmSubscription = asyncHandler(async (req, res) => {
+  const { token } = req.params;
+
+  if (!token || token.length < 16) {
+    throw new ApiError(400, 'Invalid confirmation token.');
+  }
+
+  const subscriber = await Subscriber.findOne({
+    confirmationToken: token,
+    confirmationTokenExpires: { $gt: new Date() }
+  }).select('+confirmationToken +confirmationTokenExpires');
+
+  if (!subscriber) {
+    throw new ApiError(400, 'Confirmation link is invalid or has expired. Please subscribe again to receive a fresh link.');
+  }
+
+  subscriber.isVerified = true;
+  subscriber.isActive = true;
+  subscriber.confirmationToken = undefined;
+  subscriber.confirmationTokenExpires = undefined;
+  await subscriber.save();
+
+  // Send real welcome email upon successful double opt-in confirmation
   sendSubscriberWelcomeEmail(subscriber).catch((err) => {
     console.warn('[Welcome Email Notice] Could not send welcome email:', err.message);
   });
 
-  return res.status(201).json(
-    new ApiResponse(201, subscriber, 'You have successfully joined the Sakshi Atelier Circle.')
+  // Return HTML or JSON
+  if (req.headers.accept && req.headers.accept.includes('text/html')) {
+    return res.status(200).send(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8">
+          <title>Subscription Confirmed — Sakshi Atelier Circle</title>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <style>
+            body { background: #12100e; color: #f5f2eb; font-family: -apple-system, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; }
+            .card { background: #1a1714; border: 1px solid #3d342a; border-radius: 20px; padding: 40px; max-width: 480px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+            h1 { font-size: 24px; color: #e5a93c; letter-spacing: 0.2em; margin-bottom: 12px; }
+            p { color: #b8b0a5; line-height: 1.6; font-size: 15px; margin-bottom: 24px; }
+            a { display: inline-block; background: #e5a93c; color: #12100e; padding: 12px 28px; border-radius: 10px; font-weight: 600; text-decoration: none; text-transform: uppercase; letter-spacing: 0.1em; font-size: 13px; }
+          </style>
+        </head>
+        <body>
+          <div class="card">
+            <h1>CONFIRMED</h1>
+            <p>Your subscription to the <strong>Sakshi Atelier Circle</strong> is confirmed. You will now receive private preview announcements and drops.</p>
+            <a href="https://sakshiclothing.store/shop">Explore Atelier Collection &rarr;</a>
+          </div>
+        </body>
+      </html>
+    `);
+  }
+
+  return res.status(200).json(
+    new ApiResponse(200, { email: subscriber.email, isVerified: true }, 'Your subscription has been successfully confirmed. Welcome to the Sakshi Atelier Circle.')
   );
 });
 

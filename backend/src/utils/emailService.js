@@ -109,7 +109,41 @@ export const callEmailRelay = async (payload) => {
   }
 };
 
+// Global daily email sending throttle & cap
+const DAILY_SEND_CAP = parseInt(process.env.DAILY_EMAIL_CAP, 10) || 500;
+const CAP_ALERT_THRESHOLD = Math.floor(DAILY_SEND_CAP * 0.8); // 80%
+
+let dailySendCounter = {
+  date: new Date().toISOString().split('T')[0],
+  count: 0
+};
+
+export const getDailyEmailStats = () => {
+  const today = new Date().toISOString().split('T')[0];
+  if (dailySendCounter.date !== today) {
+    dailySendCounter = { date: today, count: 0 };
+  }
+  return { ...dailySendCounter, cap: DAILY_SEND_CAP, alertThreshold: CAP_ALERT_THRESHOLD };
+};
+
+export const recordEmailSend = () => {
+  const today = new Date().toISOString().split('T')[0];
+  if (dailySendCounter.date !== today) {
+    dailySendCounter = { date: today, count: 0 };
+  }
+  if (dailySendCounter.count >= DAILY_SEND_CAP) {
+    throw new Error(`[EMAIL_QUOTA_EXCEEDED] Global daily send cap of ${DAILY_SEND_CAP} reached for ${today}. Outbound email blocked.`);
+  }
+  dailySendCounter.count += 1;
+  if (dailySendCounter.count === CAP_ALERT_THRESHOLD) {
+    console.warn(`[SECURITY ALERT: SMTP DAILY QUOTA AT 80%] Sent ${dailySendCounter.count}/${DAILY_SEND_CAP} emails today.`);
+  }
+};
+
 export const dispatchMail = async (mailOptions, customConfig = null) => {
+  // Enforce daily outbound quota
+  recordEmailSend();
+
   // 1. Try local/direct nodemailer transport with a 4s timeout (fast failover if cloud firewall drops port 465/587)
   try {
     const transporter = await getTransporter(customConfig);
@@ -368,6 +402,60 @@ export const sendSubscriberWelcomeEmail = async (subscriber) => {
     return true;
   } catch (error) {
     console.error(`[Email Error] Failed to send subscriber welcome email:`, error.message);
+    return false;
+  }
+};
+
+export const sendSubscriptionConfirmationEmail = async (subscriber, token) => {
+  try {
+    const recipientName = subscriber.name && subscriber.name !== 'Patron' ? subscriber.name : 'Valued Patron';
+    const clientUrl = process.env.CLIENT_URL || 'https://sakshiclothing.store';
+    const confirmUrl = `${clientUrl}/api/v1/subscribers/confirm/${token}`;
+    const senderEmail = await getSenderEmail();
+
+    const htmlContent = `
+      <div style="background-color:#12100e;padding:40px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f2eb;line-height:1.6;">
+        <div style="max-width:600px;margin:0 auto;background:#1a1714;border:1px solid #3d342a;border-radius:24px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.5);">
+          <div style="background:linear-gradient(135deg,#2b2319,#1a1714);padding:40px 30px;text-align:center;border-bottom:1px solid #3d342a;">
+            <div style="font-size:28px;letter-spacing:0.3em;color:#ffffff;font-weight:300;">SAKSHI</div>
+            <div style="font-size:10px;letter-spacing:0.4em;color:#e5a93c;text-transform:uppercase;margin-top:8px;">CONFIRM YOUR SUBSCRIPTION</div>
+          </div>
+          <div style="padding:40px 30px;">
+            <p style="color:#ffffff;font-size:16px;">Dear ${recipientName},</p>
+            <p style="color:#b8b0a5;font-size:14px;line-height:1.8;">
+              Thank you for your interest in joining the <strong>Sakshi Atelier Circle</strong>. To protect your privacy and ensure you requested these invitations, please confirm your email address below.
+            </p>
+            <div style="text-align:center;margin:32px 0 24px 0;">
+              <a href="${confirmUrl}" style="display:inline-block;background:#e5a93c;color:#12100e;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.2em;padding:16px 36px;border-radius:14px;text-decoration:none;">
+                Confirm My Subscription
+              </a>
+            </div>
+            <p style="color:#78716c;font-size:12px;text-align:center;">
+              This confirmation link is valid for 24 hours. If you did not request this invitation, you may safely ignore this message.
+            </p>
+          </div>
+          <div style="background:#12100e;padding:24px 30px;border-top:1px solid #29241e;font-size:11px;color:#78716c;text-align:center;line-height:1.7;">
+            <strong>Sakshi Clothing Atelier</strong><br>
+            ${COMPANY_ADDRESS}<br>
+            Helpline: ${COMPANY_PHONE} &bull; Email: ${COMPANY_EMAIL}
+          </div>
+        </div>
+      </div>
+    `;
+
+    const mailOptions = {
+      from: `"Sakshi Clothing Atelier" <${senderEmail}>`,
+      to: subscriber.email,
+      subject: `Action Required: Confirm your subscription to the Sakshi Atelier Circle`,
+      text: `Hello ${recipientName},\n\nPlease confirm your subscription to the Sakshi Atelier Circle by clicking this link:\n${confirmUrl}\n\nIf you did not request this, you can ignore this email.\n\nWarm regards,\nSakshi Clothing Atelier`,
+      html: htmlContent
+    };
+
+    await dispatchMail(mailOptions);
+    console.log(`[Email Success] Subscription confirmation dispatched to: ${subscriber.email}`);
+    return true;
+  } catch (error) {
+    console.error(`[Email Error] Failed to send subscription confirmation email:`, error.message);
     return false;
   }
 };

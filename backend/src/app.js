@@ -57,6 +57,9 @@ dotenv.config();
 
 const app = express();
 
+// Enable trust proxy for Render, Cloudflare, and reverse proxies (ensures req.ip uses X-Forwarded-For)
+app.set('trust proxy', 1);
+
 // =========================================================================
 // Swagger Configuration
 // =========================================================================

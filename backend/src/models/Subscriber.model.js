@@ -19,6 +19,18 @@ const subscriberSchema = new Schema(
       type: Boolean,
       default: true
     },
+    isVerified: {
+      type: Boolean,
+      default: false
+    },
+    confirmationToken: {
+      type: String,
+      select: false
+    },
+    confirmationTokenExpires: {
+      type: Date,
+      select: false
+    },
     source: {
       type: String,
       default: 'Atelier Circle Footer'
