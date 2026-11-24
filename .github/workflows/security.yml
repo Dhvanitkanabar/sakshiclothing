@@ -1,0 +1,51 @@
+name: Security Checks
+
+on:
+  push:
+    branches: [ main, develop, fix/*, feat/* ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  gitleaks:
+    name: Gitleaks Secret Scanner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+  dependency-audit:
+    name: NPM Dependency Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Run backend security audit
+        run: |
+          cd backend
+          npm audit --audit-level=high
+
+      - name: Run customer frontend audit
+        run: |
+          cd frontend/customer
+          npm audit --audit-level=high
+
+      - name: Run admin frontend audit
+        run: |
+          cd frontend/admin
+          npm audit --audit-level=high

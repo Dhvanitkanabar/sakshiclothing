@@ -1,0 +1,23 @@
+#!/bin/sh
+# Sakshi Clothing pre-commit hook to block secret leaks
+echo "Running pre-commit security checks..."
+
+# Check if gitleaks is installed
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --verbose --config=.gitleaks.toml
+  EXIT_CODE=$?
+  if [ $EXIT_CODE -ne 0 ]; then
+    echo "ERROR: Gitleaks detected potential secrets in staged files! Commit rejected."
+    exit 1
+  fi
+else
+  # Fallback lightweight regex scan for staged files
+  STAGED_SECRETS=$(git diff --cached | grep -E "rzp_live_[0-9a-zA-Z]{14}|sk_live_[0-9a-zA-Z]{24}|AIza[0-9A-Za-z_-]{35}" | grep -v "REDACTED" | grep -v "placeholder")
+  if [ -n "$STAGED_SECRETS" ]; then
+    echo "ERROR: Potential live API keys detected in staged changes!"
+    echo "$STAGED_SECRETS"
+    exit 1
+  fi
+fi
+
+exit 0

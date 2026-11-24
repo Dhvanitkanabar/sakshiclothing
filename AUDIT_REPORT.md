@@ -16,7 +16,7 @@ The system suffers from **critical architectural and security vulnerabilities**,
 1. **Critical Payment Amount Tampering:** The server never validates whether the amount charged via Razorpay matches the actual computed price of items in the customer's cart. A malicious user can purchase any luxury item (e.g. ₹1,45,000) for ₹1.00 by passing `{ "amount": 100 }` to `/payments/create-order` and submitting the resulting valid cryptographic signature to `/orders/checkout`.
 2. **Hardcoded Administrative Backdoor:** The `/api/v1/auth/admin-login` endpoint grants `superadmin` access to anyone using any username from a hardcoded list with *any* password of 3 or more characters (e.g. `admin / abc`), logs plain text passwords to stdout, and discloses hardcoded credentials in 401 error payloads.
 3. **Severe IDOR & Customer PII / GPS Leaks:** Public order tracking (`GET /api/v1/orders/track`) uses sequential integers (`ORDERSC1`, `ORDERSC2`...) without requiring authentication or verification, exposing customer names, phone numbers, items, prices, delivery timelines, and exact home GPS coordinates (`lat`/`lng`). Unauthenticated admin notifications (`GET /api/v1/notifications/admin`) leak live orders, transaction totals, and stock levels to anyone on the internet.
-4. **Committed Production Secrets & Live API Keys:** Live Razorpay production API credentials (`rzp_live_...`) and live Gmail SMTP App Passwords are hardcoded in committed `.env` files and exposed in frontend bundles.
+4. **Committed Production Secrets & Live API Keys:** Live Razorpay production API credentials (`rzp_live_REDACTED`) and live Gmail SMTP App Passwords were discovered in historical documentation and flagged for immediate revocation.
 5. **Completely Broken Local Authentication:** Local user registration and login endpoints crash with runtime `TypeError` and Mongoose validation errors because password fields were removed during an incomplete Clerk migration.
 6. **Extensive Mock Data & Bloat:** More than 12 MB of unused 3D Singapore demo assets and mock product datasets are baked into the application, while essential legal compliance pages (Privacy Policy, Refund Policy, Terms) required for Razorpay merchant clearance are missing.
 
@@ -183,7 +183,7 @@ sakshiclothing/
 #### SEC-06: Production Secrets & Live Keys Committed in Repositories
 - **Severity:** Critical
 - **Location:** `backend/.env` (Lines 32–33, Line 53), `frontend/customer/.env` (Line 2)
-- **What is wrong:** Live Razorpay production keys (`RAZORPAY_KEY_ID=rzp_live_TvDaAPFNMSU2fL`, `RAZORPAY_KEY_SECRET=a2MliTt5YMM6aZV0prvzbyWm`) and live Gmail SMTP App Passwords (`rkofybohogucnjsq`) are present in plaintext on disk and were previously checked into Git history (`b7b59a45`).
+- **What is wrong:** Live Razorpay production keys (`RAZORPAY_KEY_ID=rzp_live_REDACTED`, `RAZORPAY_KEY_SECRET=REDACTED`) and live Gmail SMTP App Passwords (`REDACTED`) were present in documentation and historical commits and have been flagged for mandatory revocation.
 - **Why it matters:** Attackers who compromise the Git history or view client environment files can initiate unauthorized refunds, drain accounts, or send phishing emails from the company domain.
 - **Recommended Fix:**
   1. Immediately rotate Razorpay API keys in the Razorpay Dashboard.

@@ -54,6 +54,17 @@ android/tools/
 .DS_Store
 Thumbs.db
 
+# Android and iOS mobile build output & webview assets
+frontend/customer/android/**/assets/public/
+frontend/customer/ios/**/public/
+frontend/admin/android/**/assets/public/
+frontend/admin/ios/**/public/
+android/**/build/
+android/.gradle/
+**/android/app/build/
+**/ios/App/build/
+dist-apks/
+
 # Secrets, Firebase & Keystores
 firebase-applet-config.json
 *.keystore

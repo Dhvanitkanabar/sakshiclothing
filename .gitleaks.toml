@@ -1,0 +1,21 @@
+# Gitleaks Configuration for Sakshi Clothing
+title = "Sakshi Clothing Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Global allowlist for benign test patterns and placeholders"
+paths = [
+  '''tests/''',
+  '''node_modules/''',
+  '''\.env\.example$''',
+  '''\.env\..*\.example$''',
+  '''docs/incident-response\.md'''
+]
+regexes = [
+  '''rzp_test_[a-zA-Z0-9]+''',
+  '''sk_test_[a-zA-Z0-9]+''',
+  '''placeholder''',
+  '''REDACTED'''
+]
