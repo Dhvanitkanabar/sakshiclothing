@@ -93,6 +93,31 @@ const userSchema = new Schema(
     refreshToken: {
       type: String,
       select: false
+    },
+    twoFactorSecret: {
+      type: String,
+      select: false
+    },
+    twoFactorEnabled: {
+      type: Boolean,
+      default: false
+    },
+    twoFactorBackupCodes: [
+      {
+        codeHash: { type: String, required: true },
+        used: { type: Boolean, default: false }
+      }
+    ],
+    tokenVersion: {
+      type: Number,
+      default: 0
+    },
+    failedLoginAttempts: {
+      type: Number,
+      default: 0
+    },
+    lockUntil: {
+      type: Date
     }
   },
   {

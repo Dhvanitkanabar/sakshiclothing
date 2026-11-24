@@ -22,7 +22,7 @@ const router = Router();
 // Rate limiting for auth routes
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // 10 requests per windowMs
+  max: process.env.NODE_ENV === 'test' ? 1000 : 10, // 10 requests in production
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { success: false, message: 'Too many attempts, please try again after 15 minutes' }
@@ -133,6 +133,10 @@ router.post('/refresh-token', authenticateRefresh, AuthController.refreshToken);
 
 // Protected Routes
 router.post('/logout', authenticate, AuthController.logout);
+router.post('/logout-all', authenticate, AuthController.logoutAll);
+router.post('/2fa/setup', authenticate, AuthController.setup2FA);
+router.post('/2fa/verify', authenticate, AuthController.verify2FA);
+router.post('/2fa/disable', authenticate, AuthController.disable2FA);
 router.post('/change-password', authenticate, validateRequest(changePasswordSchema), AuthController.changePassword);
 router.get('/me', authenticate, AuthController.getProfile);
 router.get('/profile', authenticate, AuthController.getProfile);

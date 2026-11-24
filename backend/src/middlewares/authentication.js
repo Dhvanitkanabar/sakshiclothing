@@ -60,6 +60,12 @@ const resolveUserFromToken = async (token) => {
     const decoded = localVerify(token);
     if (decoded && decoded.id) {
       user = await User.findById(decoded.id);
+      // SEC-V2-10: Token version check (revokes all active sessions on logout, password change, or admin revocation)
+      if (user && decoded.tokenVersion !== undefined && user.tokenVersion !== undefined) {
+        if (decoded.tokenVersion !== user.tokenVersion) {
+          user = null; // Session revoked
+        }
+      }
     }
   }
 

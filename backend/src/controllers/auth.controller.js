@@ -11,7 +11,7 @@ const cookieOptions = {
 
 const accessCookieOptions = {
   ...cookieOptions,
-  maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+  maxAge: 15 * 60 * 1000 // 15 minutes (SEC-V2-10 short-lived access token)
 };
 
 const refreshCookieOptions = {
@@ -65,9 +65,10 @@ class AuthController {
       role: { $in: ['admin', 'superadmin'] }
     }).select('+password');
 
-    // Bootstrap initial admin if configured in env and no admin user exists
+    // Bootstrap initial admin ONLY if no admin or superadmin exists in the entire database
     if (!user && process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
-      if (email === process.env.ADMIN_EMAIL.toLowerCase() && rawPassword === process.env.ADMIN_PASSWORD) {
+      const existingAdminCount = await User.countDocuments({ role: { $in: ['admin', 'superadmin'] } });
+      if (existingAdminCount === 0 && email === process.env.ADMIN_EMAIL.toLowerCase() && rawPassword === process.env.ADMIN_PASSWORD) {
         user = await User.create({
           email,
           fullName: 'System Administrator',
@@ -86,12 +87,33 @@ class AuthController {
       );
     }
 
+    // Check account lockout
+    if (user.lockUntil && user.lockUntil > new Date()) {
+      const remainingMinutes = Math.ceil((user.lockUntil - new Date()) / (60 * 1000));
+      return res.status(HTTP_STATUS.TOO_MANY_REQUESTS).json(
+        new ApiResponse(
+          HTTP_STATUS.TOO_MANY_REQUESTS,
+          null,
+          `Account is temporarily locked due to multiple failed login attempts. Please try again in ${remainingMinutes} minutes.`
+        )
+      );
+    }
+
     const isMatch = await user.comparePassword(rawPassword);
     if (!isMatch) {
+      user.failedLoginAttempts = (user.failedLoginAttempts || 0) + 1;
+      if (user.failedLoginAttempts >= 5) {
+        user.lockUntil = new Date(Date.now() + 15 * 60 * 1000); // 15 min lockout
+      }
+      await user.save();
       return res.status(HTTP_STATUS.UNAUTHORIZED).json(
         new ApiResponse(HTTP_STATUS.UNAUTHORIZED, null, 'Invalid admin credentials')
       );
     }
+
+    // Reset lockout counters on valid password
+    user.failedLoginAttempts = 0;
+    user.lockUntil = undefined;
 
     if (user.isBlocked) {
       return res.status(HTTP_STATUS.FORBIDDEN).json(
@@ -105,10 +127,42 @@ class AuthController {
       );
     }
 
+    // Two-Factor Authentication (TOTP / Backup Code) Check
+    if (user.twoFactorEnabled) {
+      const totpCode = req.body.totpCode || req.body.otp;
+      if (!totpCode) {
+        // Return 2FA requirement prompt
+        return res.status(HTTP_STATUS.OK).json(
+          new ApiResponse(
+            HTTP_STATUS.OK,
+            { requires2FA: true, email: user.email },
+            'Two-factor authentication code required'
+          )
+        );
+      }
+
+      const { verifyTotpCode, verifyAndConsumeBackupCode } = await import('../utils/totpHelper.js');
+      const userWithSecret = await User.findById(user._id).select('+twoFactorSecret +twoFactorBackupCodes');
+      const isTotpValid = verifyTotpCode(userWithSecret.twoFactorSecret, String(totpCode).trim());
+      const isBackupValid = !isTotpValid && verifyAndConsumeBackupCode(userWithSecret.twoFactorBackupCodes, String(totpCode).trim());
+
+      if (!isTotpValid && !isBackupValid) {
+        return res.status(HTTP_STATUS.UNAUTHORIZED).json(
+          new ApiResponse(HTTP_STATUS.UNAUTHORIZED, null, 'Invalid two-factor authentication code or backup code')
+        );
+      }
+
+      if (isBackupValid) {
+        userWithSecret.markModified('twoFactorBackupCodes');
+        await userWithSecret.save();
+      }
+    }
+
     user.lastLogin = new Date();
     await user.save();
 
-    const { accessToken, refreshToken } = generateTokens(user._id);
+    // Mint short-lived access token with embedded tokenVersion
+    const { accessToken, refreshToken } = generateTokens(user._id, user.tokenVersion || 0);
 
     // Set cookies
     res.cookie('accessToken', accessToken, accessCookieOptions);
@@ -126,6 +180,9 @@ class AuthController {
   logout = asyncHandler(async (req, res) => {
     if (req.user) {
       await AuthService.logout(req.user._id);
+      const { default: User } = await import('../models/User.model.js');
+      // Invalidate current and all historical tokens by incrementing tokenVersion
+      await User.findByIdAndUpdate(req.user._id, { $inc: { tokenVersion: 1 } });
     }
 
     res.clearCookie('accessToken', cookieOptions);
@@ -133,6 +190,112 @@ class AuthController {
 
     return res.status(HTTP_STATUS.OK).json(
       new ApiResponse(HTTP_STATUS.OK, 'Logged out successfully')
+    );
+  });
+
+  logoutAll = asyncHandler(async (req, res) => {
+    if (req.user) {
+      const { default: User } = await import('../models/User.model.js');
+      // Revoke all existing sessions across every browser/device
+      await User.findByIdAndUpdate(req.user._id, { $inc: { tokenVersion: 1 } });
+    }
+
+    res.clearCookie('accessToken', cookieOptions);
+    res.clearCookie('refreshToken', cookieOptions);
+
+    return res.status(HTTP_STATUS.OK).json(
+      new ApiResponse(HTTP_STATUS.OK, 'Logged out from all active sessions successfully')
+    );
+  });
+
+  setup2FA = asyncHandler(async (req, res) => {
+    const { default: User } = await import('../models/User.model.js');
+    const { generateBase32Secret, generateBackupCodes } = await import('../utils/totpHelper.js');
+    const user = await User.findById(req.user._id);
+
+    const secret = generateBase32Secret(20);
+    const { plainCodes, hashedCodes } = generateBackupCodes(8);
+
+    user.twoFactorSecret = secret;
+    user.twoFactorBackupCodes = hashedCodes;
+    await user.save();
+
+    const otpAuthUrl = `otpauth://totp/Sakshi%20Clothing:${encodeURIComponent(user.email)}?secret=${secret}&issuer=Sakshi%20Clothing`;
+
+    return res.status(HTTP_STATUS.OK).json(
+      new ApiResponse(
+        HTTP_STATUS.OK,
+        {
+          secret,
+          otpAuthUrl,
+          backupCodes: plainCodes
+        },
+        'Two-factor authentication setup initiated. Scan QR or enter secret, then verify with code.'
+      )
+    );
+  });
+
+  verify2FA = asyncHandler(async (req, res) => {
+    const { code } = req.body;
+    if (!code) {
+      return res.status(HTTP_STATUS.BAD_REQUEST).json(
+        new ApiResponse(HTTP_STATUS.BAD_REQUEST, null, 'Verification code is required')
+      );
+    }
+
+    const { default: User } = await import('../models/User.model.js');
+    const { verifyTotpCode } = await import('../utils/totpHelper.js');
+    const user = await User.findById(req.user._id).select('+twoFactorSecret');
+
+    if (!user || !user.twoFactorSecret) {
+      return res.status(HTTP_STATUS.BAD_REQUEST).json(
+        new ApiResponse(HTTP_STATUS.BAD_REQUEST, null, '2FA setup has not been initiated')
+      );
+    }
+
+    const isValid = verifyTotpCode(user.twoFactorSecret, String(code).trim());
+    if (!isValid) {
+      return res.status(HTTP_STATUS.BAD_REQUEST).json(
+        new ApiResponse(HTTP_STATUS.BAD_REQUEST, null, 'Invalid verification code')
+      );
+    }
+
+    user.twoFactorEnabled = true;
+    await user.save();
+
+    return res.status(HTTP_STATUS.OK).json(
+      new ApiResponse(HTTP_STATUS.OK, { twoFactorEnabled: true }, 'Two-factor authentication successfully enabled')
+    );
+  });
+
+  disable2FA = asyncHandler(async (req, res) => {
+    const { password, code } = req.body;
+    const { default: User } = await import('../models/User.model.js');
+    const user = await User.findById(req.user._id).select('+password +twoFactorSecret');
+
+    let authorized = false;
+    if (password && (await user.comparePassword(password))) {
+      authorized = true;
+    } else if (code) {
+      const { verifyTotpCode } = await import('../utils/totpHelper.js');
+      if (verifyTotpCode(user.twoFactorSecret, String(code).trim())) {
+        authorized = true;
+      }
+    }
+
+    if (!authorized) {
+      return res.status(HTTP_STATUS.UNAUTHORIZED).json(
+        new ApiResponse(HTTP_STATUS.UNAUTHORIZED, null, 'Valid password or TOTP code required to disable 2FA')
+      );
+    }
+
+    user.twoFactorEnabled = false;
+    user.twoFactorSecret = undefined;
+    user.twoFactorBackupCodes = [];
+    await user.save();
+
+    return res.status(HTTP_STATUS.OK).json(
+      new ApiResponse(HTTP_STATUS.OK, { twoFactorEnabled: false }, 'Two-factor authentication disabled')
     );
   });
 
@@ -170,6 +333,9 @@ class AuthController {
   changePassword = asyncHandler(async (req, res) => {
     const { oldPassword, newPassword } = req.body;
     await AuthService.changePassword(req.user._id, oldPassword, newPassword);
+    const { default: User } = await import('../models/User.model.js');
+    // Invalidate all active tokens on password change
+    await User.findByIdAndUpdate(req.user._id, { $inc: { tokenVersion: 1 } });
 
     return res.status(HTTP_STATUS.OK).json(
       new ApiResponse(HTTP_STATUS.OK, 'Password changed successfully')
