@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "store.sakshiclothing.app",
+      "sha256_cert_fingerprints": [
+        "01:0E:73:D0:09:E5:80:70:8D:F6:0F:CA:AC:0D:23:0F:F2:7F:02:82:5A:55:BB:2A:1D:66:60:AE:0B:17:65:7D"
+      ]
+    }
+  }
+]

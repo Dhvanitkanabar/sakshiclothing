@@ -1,0 +1,65 @@
+# Codemagic CI/CD Workflow for Sakshi Clothing iOS Application
+# Enables automated, cloud-based building and signing of .ipa binaries on macOS runners
+# without requiring a local Mac workstation.
+
+workflows:
+  ios-release:
+    name: Sakshi Clothing iOS Production IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - apple_credentials # In Codemagic dashboard: APP_STORE_CONNECT_KEY_IDENTIFIER, APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_PRIVATE_KEY, CERTIFICATE_PRIVATE_KEY
+      vars:
+        XCODE_WORKSPACE: "frontend/customer/ios/App/App.xcworkspace"
+        XCODE_SCHEME: "App"
+        APP_STORE_APPLE_ID: 6470000000 # Replace with numeric Apple ID from App Store Connect
+        BUNDLE_ID: "store.sakshiclothing.app"
+      node: 22.20.0
+      xcode: 16.0
+      cocoapods: default
+    triggering:
+      events:
+        - tag
+      branch_patterns:
+        - pattern: main
+          include: false
+      tag_patterns:
+        - pattern: 'v[0-9]+.[0-9]+.[0-9]+-ios*'
+    scripts:
+      - name: Install dependencies and build web frontend
+        script: |
+          cd frontend/customer
+          npm ci
+          npm run build
+      - name: Sync Capacitor iOS Assets
+        script: |
+          cd frontend/customer
+          npx cap sync ios
+      - name: Set up code signing settings on Xcode project
+        script: |
+          xcode-project use-profiles
+      - name: Increment build number
+        script: |
+          cd frontend/customer/ios/App
+          agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number --app-id "$APP_STORE_APPLE_ID") + 1))
+      - name: Build ipa for distribution
+        script: |
+          xcode-project build-ipa \
+            --workspace "$XCODE_WORKSPACE" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - frontend/customer/ios/App/build/**/*.ipa
+    publishing:
+      email:
+        recipients:
+          - patron@sakshiclothing.store
+        notify:
+          success: true
+          failure: true
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        expire_build_submitted_for_review: false

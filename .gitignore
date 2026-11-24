@@ -43,9 +43,12 @@ playwright-report/
 lighthouse*.json
 backups/
 
-# Android binary builds
+# Android binary builds & tools
 *.apk
 *.aab
+*.apks
+android/tools/
+*.jar
 
 # OS generated files
 .DS_Store

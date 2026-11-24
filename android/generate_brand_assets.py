@@ -280,3 +280,35 @@ admin_sq.resize((180, 180), Image.Resampling.LANCZOS).save(os.path.join(ADMIN_WE
 admin_sq.save(os.path.join(ADMIN_WEB_PUB, "favicon.ico"), format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
 
 print("Favicons and web touch icons generated successfully.")
+
+# 3. Generate PWA Icons (192, 512, maskable)
+cust_sq.resize((192, 192), Image.Resampling.LANCZOS).save(os.path.join(CUSTOMER_WEB_PUB, "pwa-192x192.png"), "PNG")
+cust_sq.resize((512, 512), Image.Resampling.LANCZOS).save(os.path.join(CUSTOMER_WEB_PUB, "pwa-512x512.png"), "PNG")
+cust_sq.resize((192, 192), Image.Resampling.LANCZOS).save(os.path.join(CUSTOMER_WEB_PUB, "pwa-maskable-192x192.png"), "PNG")
+cust_sq.resize((512, 512), Image.Resampling.LANCZOS).save(os.path.join(CUSTOMER_WEB_PUB, "pwa-maskable-512x512.png"), "PNG")
+
+admin_sq.resize((192, 192), Image.Resampling.LANCZOS).save(os.path.join(ADMIN_WEB_PUB, "pwa-192x192.png"), "PNG")
+admin_sq.resize((512, 512), Image.Resampling.LANCZOS).save(os.path.join(ADMIN_WEB_PUB, "pwa-512x512.png"), "PNG")
+admin_sq.resize((192, 192), Image.Resampling.LANCZOS).save(os.path.join(ADMIN_WEB_PUB, "pwa-maskable-192x192.png"), "PNG")
+admin_sq.resize((512, 512), Image.Resampling.LANCZOS).save(os.path.join(ADMIN_WEB_PUB, "pwa-maskable-512x512.png"), "PNG")
+
+# 4. Master 1024x1024 iOS Icon
+cust_1024 = create_customer_master_icon(1024, is_round=False)
+dist_dir = os.path.join(ROOT_DIR, "android", "dist-apks")
+os.makedirs(dist_dir, exist_ok=True)
+cust_1024.convert("RGB").save(os.path.join(dist_dir, "AppIcon-1024.png"), "PNG")
+
+# 5. Google Play Feature Graphic 1024x500
+feat_img = Image.new("RGBA", (1024, 500), (15, 14, 12, 255))
+feat_bg = draw_luxury_gradient(feat_img, (26, 24, 21), (15, 14, 12))
+feat_draw = ImageDraw.Draw(feat_bg)
+icon_256 = cust_sq.resize((256, 256), Image.Resampling.LANCZOS)
+feat_bg.paste(icon_256, (80, 122), icon_256)
+font_title = ImageFont.truetype(FONT_SERIF, 54)
+font_sub = ImageFont.truetype(FONT_SANS, 22)
+feat_draw.text((370, 180), "SAKSHI CLOTHING", font=font_title, fill=(245, 158, 11, 255))
+feat_draw.text((375, 255), "Ethnic Fashion & Handcrafted Imitation Jewellery", font=font_sub, fill=(229, 231, 235, 255))
+feat_draw.text((375, 295), "Surat, Gujarat • Free Delivery Above ₹300", font=font_sub, fill=(209, 213, 219, 200))
+feat_bg.convert("RGB").save(os.path.join(dist_dir, "feature-graphic-1024x500.png"), "PNG")
+
+print("PWA icons, iOS master icon, and Google Play feature graphic generated successfully.")

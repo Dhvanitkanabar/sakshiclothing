@@ -20,6 +20,14 @@
     font-family: var(--font-sans);
     color: #0f172a;
     background-color: #f8fafc;
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
 
   /* Prevent iOS Safari auto-zoom on input focus */

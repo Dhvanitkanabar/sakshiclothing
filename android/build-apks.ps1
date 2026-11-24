@@ -87,6 +87,42 @@ Copy-Item "$androidDir\app-customer\build\outputs\bundle\productionRelease\app-c
 Copy-Item "$androidDir\app-admin\build\outputs\apk\staging\debug\app-admin-staging-debug.apk" "$distDir\SakshiAdmin-v1.0.0-staging-debug.apk" -Force
 Copy-Item "$androidDir\app-admin\build\outputs\apk\production\release\app-admin-production-release.apk" "$distDir\SakshiAdmin-v1.0.0-release.apk" -Force
 
+# 7. Extract Universal APK from AAB using bundletool (if present)
+$bundletoolJar = Join-Path $androidDir "tools\bundletool.jar"
+$keystorePropsPath = Join-Path $androidDir "keystore.properties"
+$aabPath = "$distDir\SakshiClothing-customer-v1.0.0-release.aab"
+$universalApkPath = "$distDir\SakshiClothing-customer-v1.0.0-universal-from-aab.apk"
+
+if ((Test-Path $bundletoolJar) -and (Test-Path $keystorePropsPath) -and (Test-Path $aabPath)) {
+    Write-Host "[INFO] Generating Universal APK from AAB using bundletool..." -ForegroundColor Yellow
+    $ksProps = ConvertFrom-StringData (Get-Content $keystorePropsPath -Raw)
+    $keystorePath = Join-Path $androidDir $ksProps.storeFile
+    $ksPass = $ksProps.storePassword
+    $keyAlias = $ksProps.keyAlias
+    $keyPass = $ksProps.keyPassword
+
+    $apksZip = "$distDir\customer-release.apks"
+    if (Test-Path $apksZip) { Remove-Item $apksZip -Force }
+    java -jar $bundletoolJar build-apks `
+        --bundle=$aabPath `
+        --output=$apksZip `
+        --mode=universal `
+        --ks=$keystorePath `
+        --ks-pass="pass:$ksPass" `
+        --ks-key-alias=$keyAlias `
+        --key-pass="pass:$keyPass"
+    
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zipArchive = [System.IO.Compression.ZipFile]::OpenRead($apksZip)
+    $entry = $zipArchive.Entries | Where-Object { $_.Name -eq "universal.apk" }
+    if ($entry) {
+        [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $universalApkPath, $true)
+        Write-Host "[OK] Universal APK extracted successfully from AAB." -ForegroundColor Green
+    }
+    $zipArchive.Dispose()
+    if (Test-Path $apksZip) { Remove-Item $apksZip -Force }
+}
+
 Write-Host "`n=========================================================" -ForegroundColor Green
 Write-Host "  Build Complete! Binaries packaged in android/dist-apks:" -ForegroundColor Green
 Write-Host "=========================================================" -ForegroundColor Green

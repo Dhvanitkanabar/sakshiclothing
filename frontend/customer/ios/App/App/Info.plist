@@ -66,5 +66,22 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Sakshi Clothing requires camera access to capture unboxing photos and videos for damage or refund verification.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Sakshi Clothing requires photo library access to upload unboxing photos and videos for damage or refund verification.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Sakshi Clothing requires permission to save invoices and receipts to your photo library.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>upi</string>
+		<string>phonepe</string>
+		<string>gpay</string>
+		<string>tez</string>
+		<string>paytmmp</string>
+		<string>whatsapp</string>
+	</array>
 </dict>
 </plist>

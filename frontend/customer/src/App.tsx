@@ -19,6 +19,7 @@ import CookieConsent from './components/CookieConsent';
 import OfflineBanner from './components/OfflineBanner';
 import VersionUpdateModal from './components/VersionUpdateModal';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
+import { IosInstallPrompt } from './components/IosInstallPrompt';
 import { nativeApp } from './services/nativeService';
 import { motion, AnimatePresence } from 'motion/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
@@ -157,6 +158,7 @@ const AppContent = () => {
       {!isAuthPage && <BottomNav />}
       {!isAuthPage && <Footer />}
       <FloatingWhatsApp />
+      <IosInstallPrompt />
       <CookieConsent />
       <Toaster position="top-center" richColors />
       <SpeedInsights />
