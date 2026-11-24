@@ -3,6 +3,7 @@ import CategoryRepository from '../repositories/category.repository.js';
 import Product from '../models/Product.model.js';
 import ApiError from '../utils/ApiError.js';
 import { HTTP_STATUS, PRODUCT_STATUS } from '../constants/index.js';
+import { createSafeRegex, escapeRegex } from '../utils/regexHelper.js';
 
 class ProductService {
   async createProduct(data, userId) {
@@ -279,11 +280,13 @@ class ProductService {
         const subs = await Category.find({ parentCategory: filters.category }).select('_id');
         subs.forEach(s => categoryIds.push(s._id));
       } else {
+        const safeCategoryRegex = createSafeRegex(filters.category, { exact: true, maxLength: 64 });
+        const categoryConditions = [{ slug: filters.category.toLowerCase() }];
+        if (safeCategoryRegex) {
+          categoryConditions.push({ name: { $regex: safeCategoryRegex } });
+        }
         const matchedCats = await Category.find({
-          $or: [
-            { slug: filters.category.toLowerCase() },
-            { name: { $regex: new RegExp(`^${filters.category}$`, 'i') } }
-          ]
+          $or: categoryConditions
         }).select('_id');
 
         for (const cat of matchedCats) {

@@ -3,14 +3,19 @@ import Order from '../models/Order.model.js';
 import User from '../models/User.model.js';
 import { ApiResponse } from '../utils/ApiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { createSafeRegex } from '../utils/regexHelper.js';
 
 export const globalSearch = asyncHandler(async (req, res) => {
   const { q } = req.query;
-  if (!q) {
+  if (!q || !String(q).trim()) {
     return res.status(200).json(new ApiResponse(200, { products: [], orders: [], users: [] }, 'Empty search query'));
   }
 
-  const searchRegex = new RegExp(q, 'i');
+  // Safely validate and escape user input with 64-char cap (prevents ReDoS and syntax crashes)
+  const searchRegex = createSafeRegex(q, { maxLength: 64 });
+  if (!searchRegex) {
+    return res.status(200).json(new ApiResponse(200, { products: [], orders: [], users: [] }, 'Empty search query'));
+  }
 
   const [products, orders, users] = await Promise.all([
     Product.find({ name: searchRegex }).select('name slug status').limit(5).lean(),
