@@ -5,6 +5,7 @@ import stripeAdapter from './adapters/stripe.adapter.js';
 import Payment from '../models/Payment.model.js';
 import Order from '../models/Order.model.js';
 import { PAYMENT_STATUS } from '../constants/index.js';
+import WebhookEvent from '../models/WebhookEvent.model.js';
 
 class PaymentService {
   async createPayment(orderId, gateway, customerId) {
@@ -93,6 +94,24 @@ class PaymentService {
       
       const parsedBody = JSON.parse(body);
       const event = parsedBody.event;
+      const eventId = parsedBody.event_id || (parsedBody.payload?.payment?.entity?.id ? `rzp_${event}_${parsedBody.payload.payment.entity.id}` : null);
+
+      // Webhook replay attack protection (SEC-V2-05)
+      if (eventId) {
+        try {
+          const existingEvent = await WebhookEvent.findOne({ eventId });
+          if (existingEvent) {
+            console.warn(`[WEBHOOK REPLAY BLOCKED] Duplicate Razorpay webhook event rejected: ${eventId}`);
+            return { duplicate: true };
+          }
+          await WebhookEvent.create({ eventId, gateway: 'razorpay', eventType: event });
+        } catch (dupErr) {
+          if (dupErr.code === 11000) {
+            console.warn(`[WEBHOOK REPLAY BLOCKED] Duplicate webhook event race: ${eventId}`);
+            return { duplicate: true };
+          }
+        }
+      }
       
       if (event === 'payment.captured' || event === 'order.paid') {
         const payload = parsedBody.payload.payment.entity;
