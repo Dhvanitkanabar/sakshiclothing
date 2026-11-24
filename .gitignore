@@ -50,3 +50,10 @@ backups/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Secrets, Firebase & Keystores
+firebase-applet-config.json
+*.keystore
+*.jks
+keystore.properties
+
