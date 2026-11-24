@@ -3,6 +3,7 @@ package store.sakshiclothing.customer;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.WebSettings;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
@@ -19,6 +20,12 @@ public class MainActivity extends BridgeActivity {
         super.onStart();
         if (bridge != null && bridge.getWebView() != null) {
             WebView webView = bridge.getWebView();
+            WebSettings settings = webView.getSettings();
+            settings.setAllowFileAccess(false);
+            settings.setAllowContentAccess(false);
+            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+            WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+
             webView.setWebViewClient(new BridgeWebViewClient(bridge) {
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -34,6 +41,16 @@ public class MainActivity extends BridgeActivity {
                             Intent intent;
                             if (scheme.equals("intent")) {
                                 intent = Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME);
+                                String fallback = intent.getStringExtra("browser_fallback_url");
+                                if (getPackageManager().resolveActivity(intent, 0) == null && fallback != null) {
+                                    Uri fallbackUri = Uri.parse(fallback);
+                                    String host = fallbackUri.getHost();
+                                    if ("https".equalsIgnoreCase(fallbackUri.getScheme()) && host != null &&
+                                        (host.endsWith("sakshiclothing.store") || host.endsWith("razorpay.com"))) {
+                                        view.loadUrl(fallback);
+                                        return true;
+                                    }
+                                }
                             } else {
                                 intent = new Intent(Intent.ACTION_VIEW, uri);
                             }

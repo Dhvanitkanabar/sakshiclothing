@@ -302,10 +302,13 @@ public class MainActivity extends AppCompatActivity {
             settings.setSupportZoom(false);
             settings.setSupportMultipleWindows(false);
             settings.setJavaScriptCanOpenWindowsAutomatically(true);
-            settings.setAllowFileAccess(true);
-            settings.setAllowContentAccess(true);
-            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+            settings.setAllowFileAccess(false);
+            settings.setAllowContentAccess(false);
+            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
             settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+            // Restrict Chrome DevTools remote debugging to debug builds only
+            WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
 
             String currentUa = settings.getUserAgentString();
             if (currentUa == null) currentUa = "";
@@ -390,10 +393,15 @@ public class MainActivity extends AppCompatActivity {
                                 startActivity(intent);
                                 return true;
                             }
-                            // Fallback to browser URL if available in intent
+                            // Fallback to browser URL if available in intent and domain is trusted
                             String fallbackUrl = intent.getStringExtra("browser_fallback_url");
                             if (fallbackUrl != null && !fallbackUrl.isEmpty()) {
-                                view.loadUrl(fallbackUrl);
+                                Uri fallbackUri = Uri.parse(fallbackUrl);
+                                String host = fallbackUri.getHost();
+                                if ("https".equalsIgnoreCase(fallbackUri.getScheme()) && host != null &&
+                                    (host.endsWith("sakshiclothing.store") || host.endsWith("razorpay.com"))) {
+                                    view.loadUrl(fallbackUrl);
+                                }
                                 return true;
                             }
                             // Fallback to Play Store if package is specified
