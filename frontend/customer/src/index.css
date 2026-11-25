@@ -45,6 +45,28 @@
 }
 
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --header-h: 60px;
+  --announcement-h: 32px;
+  --bottom-nav-h: 60px;
+  --ime-height: 0px;
+
+  /* Unified Z-Index Design Tokens */
+  --z-base: 1;
+  --z-sticky-content: 10;
+  --z-header: 40;
+  --z-bottom-nav: 50;
+  --z-floating-action: 60;
+  --z-drawer-backdrop: 70;
+  --z-drawer: 80;
+  --z-modal-backdrop: 90;
+  --z-modal: 100;
+  --z-toast: 110;
+  --z-debug-overlay: 99999;
+
   --bg-primary: #FFFFFF;
   --bg-warm: #FAF8F5;
   --bg-surface: #FFFFFF;
@@ -76,10 +98,22 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     overscroll-behavior-y: none;
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
+    /* Insets are consumed directly by fixed headers and bottom bars, not body, preventing double-inset bugs */
+    padding-left: var(--safe-left, env(safe-area-inset-left, 0px));
+    padding-right: var(--safe-right, env(safe-area-inset-right, 0px));
+  }
+
+  /* Automatically hide mobile navigation when IME virtual keyboard is active */
+  [data-keyboard-open="true"] nav[aria-label="Mobile Navigation"] {
+    display: none !important;
+  }
+
+  /* Hardware-accelerated smooth touch rail utility */
+  .touch-rail {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+    scroll-behavior: smooth;
   }
 
   /* iOS inline video defaults */

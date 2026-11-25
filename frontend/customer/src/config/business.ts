@@ -85,14 +85,14 @@ export const BUSINESS_CONFIG: BusinessConfig = {
     returnWindowHours: 48,
     noReturnsPermitted: true,
     damagedOrDefectiveCovered: true,
-    codAvailable: true,
+    codAvailable: false,
     returnPolicySummary: 'No returns or exchanges for change of mind, fit, size, or color. Damaged, defective, or incorrect items covered upon reporting within 48 hours of delivery with unboxing video & photo proof.',
     cancellationPolicy: 'Orders may be cancelled prior to dispatch with full refund to original source in 5–7 business days.',
     jewelleryPolicy: 'Fashion & imitation jewellery collection crafted with brass/copper alloy and micro-plated finish. Strict No Return Policy. 48-hour reporting window for verified transit damage or defect with unboxing proof.',
     clothingPolicy: 'Authentic Indian ethnic and daily wear clothing from Surat textile markets. Strict No Return Policy for size or fit preference. Damaged or wrong items replaced or refunded upon 48-hour unboxing verification.',
   },
   payment: {
-    allowedMethods: ['upi', 'cod'],
+    allowedMethods: ['upi'],
     defaultOnlineMethod: 'upi',
     razorpayHiddenMethods: [
       { method: 'card' },

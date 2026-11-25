@@ -19,6 +19,9 @@ import CookieConsent from './components/CookieConsent';
 import OfflineBanner from './components/OfflineBanner';
 import VersionUpdateModal from './components/VersionUpdateModal';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
+import DebugOverlay from './components/DebugOverlay';
+import AppShell from './components/AppShell';
+import Portal from './components/Portal';
 import { IosInstallPrompt } from './components/IosInstallPrompt';
 import { nativeApp } from './services/nativeService';
 import { motion, AnimatePresence } from 'motion/react';
@@ -147,23 +150,34 @@ const AppContent = () => {
   }, [navigate]);
 
   return (
-    <div className="min-h-screen flex flex-col font-sans bg-[#FBF9F6] text-[#1A1A1A] overflow-x-hidden pb-20 lg:pb-0">
+    <AppShell>
+      <DebugOverlay />
       <OfflineBanner />
-      <VersionUpdateModal />
       {!isAuthPage && <Navbar />}
-      <CartDrawer />
-      <main className="flex-grow">
+      <div 
+        className="flex-grow w-full flex flex-col"
+        style={{
+          paddingBottom: isAuthPage ? '0px' : 'calc(var(--bottom-nav-h, 60px) + var(--safe-bottom, 0px) + 24px)'
+        }}
+      >
         <AnimatedRoutes />
-      </main>
-      {!isAuthPage && <BottomNav />}
+      </div>
       {!isAuthPage && <Footer />}
-      <FloatingWhatsApp />
-      <IosInstallPrompt />
-      <CookieConsent />
-      <Toaster position="top-center" richColors />
+
+      {/* Body-Level Portal for Fixed UI Overlays (Immunized against Parent Transforms) */}
+      <Portal>
+        <CartDrawer />
+        {!isAuthPage && <BottomNav />}
+        <FloatingWhatsApp />
+        <IosInstallPrompt />
+        <CookieConsent />
+        <VersionUpdateModal />
+        <Toaster position="top-center" richColors />
+      </Portal>
+
       <SpeedInsights />
       <Analytics />
-    </div>
+    </AppShell>
   );
 };
 

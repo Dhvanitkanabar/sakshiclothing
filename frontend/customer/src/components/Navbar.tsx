@@ -17,7 +17,7 @@ import {
   Sparkles,
   Package,
   RotateCcw,
-  Banknote,
+  ShieldCheck,
   MapPin,
   Tag
 } from 'lucide-react';
@@ -170,7 +170,7 @@ export const Navbar: React.FC = () => {
 
   const announcements = [
     { text: `Free Pan-India Delivery on Orders Above ₹${BUSINESS_CONFIG.policies.freeShippingThreshold}`, icon: Truck },
-    { text: "Cash on Delivery (COD) Available Across India", icon: Banknote },
+    { text: "Fast & Secure UPI Payments via Razorpay", icon: ShieldCheck },
     { text: "No Returns — 48h Transit Damage Guarantee with Unboxing Video", icon: RotateCcw },
     { text: "Imitation & Fashion Jewellery · Brass & Copper Alloy with Gold Finish", icon: Sparkles }
   ];
@@ -402,7 +402,10 @@ export const Navbar: React.FC = () => {
       />
 
       {/* ─── 1. TOP ANNOUNCEMENT TICKER WITH WORKING PIN CHECK ───────────── */}
-      <div className="w-full bg-[#7B1E2B] text-white text-[11px] font-sans border-b border-[#621721] relative z-50">
+      <div 
+        className="w-full bg-[#7B1E2B] text-white text-[11px] font-sans border-b border-[#621721] relative z-50 transition-all duration-300"
+        style={{ paddingTop: 'var(--safe-top, env(safe-area-inset-top, 0px))' }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-8 sm:h-9 flex items-center justify-between gap-2">
           {/* Working PIN Code Delivery Check Button */}
           <button
@@ -454,6 +457,7 @@ export const Navbar: React.FC = () => {
             ? 'bg-white/98 backdrop-blur-md border-b border-[#E8E5DF] shadow-xs py-2'
             : 'bg-white border-b border-[#E8E5DF] py-3.5'
         }`}
+        style={isScrolled ? { paddingTop: 'var(--safe-top, env(safe-area-inset-top, 0px))' } : undefined}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between">
           
@@ -468,19 +472,33 @@ export const Navbar: React.FC = () => {
             </button>
 
             {/* SAKSHI Brand Wordmark */}
-            <Link to="/" className="flex flex-col group select-none focus:outline-none">
-              <div className="flex items-center gap-1.5">
-                <span className={`font-serif font-bold tracking-[0.16em] text-[#111111] group-hover:text-[#7B1E2B] transition-all duration-300 ${
-                  isScrolled ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'
-                }`}>
-                  SAKSHI
+            <div 
+              onClick={() => {
+                if (!window.__sakshiTapCount) window.__sakshiTapCount = 0;
+                window.__sakshiTapCount += 1;
+                clearTimeout(window.__sakshiTapTimer);
+                window.__sakshiTapTimer = setTimeout(() => { window.__sakshiTapCount = 0; }, 1500);
+                if (window.__sakshiTapCount >= 5) {
+                  window.__sakshiTapCount = 0;
+                  window.dispatchEvent(new CustomEvent('sakshi-toggle-debug-overlay'));
+                }
+              }}
+              className="inline-block"
+            >
+              <Link to="/" className="flex flex-col group select-none focus:outline-none">
+                <div className="flex items-center gap-1.5">
+                  <span className={`font-serif font-bold tracking-[0.16em] text-[#111111] group-hover:text-[#7B1E2B] transition-all duration-300 ${
+                    isScrolled ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'
+                  }`}>
+                    SAKSHI
+                  </span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#7B1E2B] group-hover:bg-[#C6A15B] transition-colors" />
+                </div>
+                <span className="text-[9px] font-sans font-semibold tracking-[0.22em] uppercase text-[#5C5855] group-hover:text-[#7B1E2B] transition-colors">
+                  Fashion & Imitation Jewels
                 </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#7B1E2B] group-hover:bg-[#C6A15B] transition-colors" />
-              </div>
-              <span className="text-[9px] font-sans font-semibold tracking-[0.22em] uppercase text-[#5C5855] group-hover:text-[#7B1E2B] transition-colors">
-                Fashion & Imitation Jewels
-              </span>
-            </Link>
+              </Link>
+            </div>
           </div>
 
           {/* ZONE 2 (CENTER): Desktop Navigation (Women, Men, Kids, Imitation Jewellery, New In, Sale) */}
@@ -654,6 +672,7 @@ export const Navbar: React.FC = () => {
         {isSearchOpen && (
           <div
             className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-start justify-center pt-12 sm:pt-20 px-4 overflow-y-auto"
+            style={{ paddingTop: 'calc(var(--safe-top, 0px) + 2.5rem)' }}
             onClick={() => setIsSearchOpen(false)}
           >
             <motion.div
@@ -838,6 +857,10 @@ export const Navbar: React.FC = () => {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+              style={{
+                paddingTop: 'calc(var(--safe-top, 0px) + 1.5rem)',
+                paddingBottom: 'calc(var(--safe-bottom, 0px) + 1.5rem)'
+              }}
               className="fixed inset-y-0 left-0 w-full max-w-[340px] bg-white z-50 p-6 flex flex-col justify-between text-[#111111] shadow-2xl lg:hidden overflow-y-auto"
             >
               <div className="space-y-4">

@@ -237,7 +237,12 @@ export const CartDrawer: React.FC = () => {
 
             {/* Bottom Checkout Action */}
             {cart.length > 0 && (
-              <div className="p-5 sm:p-6 border-t border-[#E8E5DF] bg-white space-y-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shrink-0">
+              <div 
+                className="p-5 sm:p-6 border-t border-[#E8E5DF] bg-white space-y-4 shrink-0"
+                style={{
+                  paddingBottom: 'max(1.25rem, var(--safe-bottom, env(safe-area-inset-bottom, 0px)))'
+                }}
+              >
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">Subtotal</span>

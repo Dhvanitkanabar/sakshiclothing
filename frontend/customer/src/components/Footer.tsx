@@ -1,4 +1,4 @@
-// Reading this as: Footer for Sakshi Clothing Indian Fashion & Imitation Jewellery, with high-contrast accessibility, trust guarantees, and genuine store policies. Dials: VARIANCE [8] / MOTION [6] / DENSITY [4].
+// Reading this as: High-contrast luxury editorial footer for Sakshi Clothing Indian Fashion & Imitation Jewellery. Dials: VARIANCE [8] / MOTION [6] / DENSITY [4].
 
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -7,15 +7,12 @@ import {
   Sparkles, 
   Truck, 
   RotateCcw, 
-  CreditCard,
   MessageCircle,
   Phone,
   Mail,
   MapPin,
-  Clock,
   ShieldCheck,
-  Check,
-  Banknote
+  Check
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { API_URL } from '../lib/api';
@@ -56,30 +53,39 @@ export const Footer: React.FC = () => {
     }
   };
 
+  const isGstinVerified = BUSINESS_CONFIG.legal.gstNumber && !BUSINESS_CONFIG.legal.gstNumber.startsWith('24AABCS');
+
   return (
-    <footer className="bg-[#1C161D] text-[#E5E0D8] pt-12 pb-24 lg:pb-10 border-t border-[#37142E] text-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer 
+      className="bg-[#1C161D] text-[#E5E0D8] pt-12 border-t border-[#37142E] text-xs transition-all select-none"
+      style={{
+        paddingLeft: 'calc(clamp(20px, 5.5vw, 32px) + var(--safe-left, 0px))',
+        paddingRight: 'calc(clamp(20px, 5.5vw, 32px) + var(--safe-right, 0px))',
+        paddingBottom: 'calc(var(--bottom-nav-h, 60px) + var(--safe-bottom, 0px) + 28px)',
+      }}
+    >
+      <div className="max-w-7xl mx-auto">
         
-        {/* 1. BRAND TRUST BADGES STRIP */}
+        {/* 1. BRAND TRUST BADGES STRIP (TRUTHFUL COPY ONLY) */}
         <Reveal variant="fromRight">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 py-6 px-4 bg-[#261C28] rounded-2xl border border-[#3E2B40] mb-12 shadow-sm">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 py-5 px-4 bg-[#261C28] rounded-2xl border border-[#3E2B40] mb-12 shadow-sm">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-[#7B1E2B] flex items-center justify-center shrink-0 text-[#C6A15B]">
                 <Truck size={18} />
               </div>
               <div>
                 <p className="font-semibold text-white text-xs">Free Pan-India Delivery</p>
-                <p className="text-[#A89FA9] text-[11px]">On all prepaid & COD orders above ₹{BUSINESS_CONFIG.policies.freeShippingThreshold}</p>
+                <p className="text-[#A89FA9] text-[11px]">On prepaid orders above ₹{BUSINESS_CONFIG.policies.freeShippingThreshold}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-[#7B1E2B] flex items-center justify-center shrink-0 text-[#C6A15B]">
-                <Banknote size={18} />
+                <ShieldCheck size={18} />
               </div>
               <div>
-                <p className="font-semibold text-white text-xs">Cash on Delivery (COD)</p>
-                <p className="text-[#A89FA9] text-[11px]">Available across 19,000+ PIN codes in India</p>
+                <p className="font-semibold text-white text-xs">Instant UPI Checkout</p>
+                <p className="text-[#A89FA9] text-[11px]">Google Pay, PhonePe, Paytm, BHIM</p>
               </div>
             </div>
 
@@ -88,8 +94,8 @@ export const Footer: React.FC = () => {
                 <RotateCcw size={18} />
               </div>
               <div>
-                <p className="font-semibold text-white text-xs">No-Return Policy</p>
-                <p className="text-[#A89FA9] text-[11px]">48h transit damage guarantee with unboxing proof</p>
+                <p className="font-semibold text-white text-xs">48h Transit Guarantee</p>
+                <p className="text-[#A89FA9] text-[11px]">Replacement for damaged parcels with proof</p>
               </div>
             </div>
 
@@ -98,8 +104,8 @@ export const Footer: React.FC = () => {
                 <Sparkles size={18} />
               </div>
               <div>
-                <p className="font-semibold text-white text-xs">Quality Imitation Jewels</p>
-                <p className="text-[#A89FA9] text-[11px]">Brass & copper alloy with gold tone finish</p>
+                <p className="font-semibold text-white text-xs">Direct Surat Dispatch</p>
+                <p className="text-[#A89FA9] text-[11px]">Authentic textile & imitation jewellery atelier</p>
               </div>
             </div>
           </div>
@@ -115,10 +121,10 @@ export const Footer: React.FC = () => {
                   <span>Sakshi Insiders Club</span>
                 </span>
                 <h3 className="font-serif text-xl sm:text-2xl font-normal text-white">
-                  Get 10% Off Your First Order
+                  Join our Private Announcements
                 </h3>
                 <p className="text-[#A89FA9] text-xs">
-                  Subscribe for private festive collection launches, styling guides, and secret coupon codes.
+                  Subscribe for private festive collection previews, styling guides, and secret launch promotions.
                 </p>
               </div>
 
@@ -153,7 +159,7 @@ export const Footer: React.FC = () => {
           </div>
         </Reveal>
 
-        {/* 3. FOOTER NAVIGATION LINKS */}
+        {/* 3. FOOTER NAVIGATION LINKS (2-COL / 5-COL RESPONSIVE) */}
         <StaggerGroup stagger={0.06} className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-10 pb-8 border-b border-[#37142E]">
           
           {/* Column 1: Brand & Contact */}
@@ -321,9 +327,15 @@ export const Footer: React.FC = () => {
                   Shipping Policy
                 </Link>
               </li>
-              <li className="pt-1 text-[10px] text-[#A89FA9]">
-                GSTIN: <span className="text-white font-mono">{BUSINESS_CONFIG.legal.gstNumber}</span>
-              </li>
+              {isGstinVerified ? (
+                <li className="pt-1 text-[10px] text-[#A89FA9]">
+                  GSTIN: <span className="text-white font-mono">{BUSINESS_CONFIG.legal.gstNumber}</span>
+                </li>
+              ) : (
+                <li className="pt-1 text-[10px] text-[#A89FA9]">
+                  Surat, Gujarat • Tax-Inclusive
+                </li>
+              )}
             </ul>
           </StaggerItem>
 
@@ -331,7 +343,7 @@ export const Footer: React.FC = () => {
 
         {/* 4. LARGE EDITORIAL WORDMARK REVEAL */}
         <Reveal variant="scaleIn" delay={0.08}>
-          <div className="pt-12 pb-6 border-t border-[#37142E] overflow-hidden select-none">
+          <div className="pt-8 pb-4 border-t border-[#37142E] overflow-hidden select-none">
             <div className="text-center">
               <span className="font-serif text-5xl sm:text-7xl md:text-9xl font-bold tracking-[0.22em] text-white/5 uppercase block transform hover:text-[#C6A15B]/15 transition-colors duration-700">
                 SAKSHI
@@ -340,7 +352,7 @@ export const Footer: React.FC = () => {
           </div>
         </Reveal>
 
-        {/* 5. COPYRIGHT & PAYMENT CHIPS */}
+        {/* 5. COPYRIGHT & TRUTHFUL PAYMENT CHIPS (UPI ONLY) */}
         <Reveal variant="fadeOnly" delay={0.12}>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#8A818B] pt-2">
             <div className="space-y-1 text-center sm:text-left">
@@ -358,12 +370,13 @@ export const Footer: React.FC = () => {
               </div>
             </div>
 
+            {/* Truthful Payment Badges (UPI Only) */}
             <div className="flex items-center gap-2 text-[10px] text-[#DDD6DF]">
-              <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40]">UPI</span>
-              <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40]">Razorpay</span>
-              <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40]">RuPay</span>
-              <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40]">VISA / Mastercard</span>
-              <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40]">Cash on Delivery</span>
+              <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40] text-emerald-400 font-semibold">UPI Only</span>
+              <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40]">Google Pay</span>
+              <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40]">PhonePe</span>
+              <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40]">Paytm / BHIM</span>
+              <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40]">Razorpay Secure</span>
             </div>
           </div>
         </Reveal>

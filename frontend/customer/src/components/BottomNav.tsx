@@ -30,9 +30,13 @@ export const BottomNav: React.FC = () => {
   return (
     <nav 
       aria-label="Mobile Navigation" 
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-[100] bg-[#FBF9F6]/95 backdrop-blur-md border-t border-[#E8E5DF] px-3 py-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg transition-all"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-[50] bg-[#FAF8F5] border-t border-[#E8E5DF] px-3 shadow-lg transition-all"
+      style={{
+        paddingBottom: 'max(0.5rem, var(--safe-bottom, env(safe-area-inset-bottom, 0px)))',
+        height: 'calc(var(--bottom-nav-h, 60px) + var(--safe-bottom, env(safe-area-inset-bottom, 0px)))'
+      }}
     >
-      <div className="flex justify-around items-center max-w-md mx-auto">
+      <div className="flex justify-around items-center max-w-md mx-auto h-full">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
           const Icon = item.icon;
@@ -42,7 +46,7 @@ export const BottomNav: React.FC = () => {
               <button
                 key={item.label}
                 onClick={() => setIsCartOpen(true)}
-                className="relative flex flex-col items-center justify-center gap-1 min-w-[50px] min-h-[44px] py-1 px-2 focus:outline-none"
+                className="relative flex flex-col items-center justify-center gap-1 min-w-[54px] min-h-[48px] py-1 px-2 focus:outline-none active:scale-95 transition-transform"
                 aria-label="Open Shopping Bag"
               >
                 <div className="relative text-[#6B7280] hover:text-[#7B1E2B] transition-colors">
@@ -64,24 +68,22 @@ export const BottomNav: React.FC = () => {
             <Link
               key={item.label}
               to={item.path || '/'}
-              className="relative flex flex-col items-center justify-center gap-1 min-w-[50px] min-h-[44px] py-1 px-2 focus:outline-none"
+              className="relative flex flex-col items-center justify-center gap-1 min-w-[54px] min-h-[48px] py-1 px-2 focus:outline-none active:scale-95 transition-transform"
             >
-              <motion.div
-                whileTap={{ scale: 0.88 }}
+              <div
                 className={`relative transition-colors duration-200 ${
                   isActive ? 'text-[#7B1E2B]' : 'text-[#6B7280] hover:text-[#1A1A1A]'
                 }`}
               >
                 <Icon size={20} strokeWidth={isActive ? 2.4 : 1.8} />
-              </motion.div>
+              </div>
               <span className={`text-[9px] font-sans font-semibold uppercase tracking-wider transition-colors duration-200 ${
                 isActive ? 'text-[#7B1E2B] font-bold' : 'text-[#6B7280]'
               }`}>
                 {item.label}
               </span>
               {isActive && (
-                <motion.div 
-                  layoutId="active-bottom-nav-dot"
+                <div 
                   className="w-1.5 h-1.5 rounded-full bg-[#7B1E2B] absolute -bottom-0.5"
                 />
               )}

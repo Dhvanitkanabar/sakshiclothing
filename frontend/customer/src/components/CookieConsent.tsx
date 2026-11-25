@@ -12,6 +12,14 @@ export const CookieConsent: React.FC = () => {
 
   useEffect(() => {
     try {
+      // Do not display cookie banners inside installed native mobile apps
+      const isNativeApp = !!(
+        (window as any).SakshiNativeApp || 
+        (window as any).Android || 
+        (window as any).Capacitor?.isNativePlatform?.()
+      );
+      if (isNativeApp) return;
+
       const savedChoice = localStorage.getItem(STORAGE_KEY);
       if (!savedChoice) {
         // Show after 1.2s to prevent layout shift during initial load
@@ -44,7 +52,10 @@ export const CookieConsent: React.FC = () => {
         exit={{ y: 80, opacity: 0 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
         aria-label="Cookie and Privacy Consent Banner"
-        className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-[999]"
+        className="fixed left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-[90]"
+        style={{
+          bottom: 'calc(var(--bottom-nav-h, 60px) + var(--safe-bottom, 0px) + 12px)'
+        }}
       >
         <div className="bg-[#1C161D] text-[#E5E0D8] p-5 rounded-2xl border border-[#3E2B40] shadow-2xl space-y-3.5 backdrop-blur-md">
           <div className="flex items-start justify-between gap-3">

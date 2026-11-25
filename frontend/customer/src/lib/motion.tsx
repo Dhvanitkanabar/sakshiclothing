@@ -203,7 +203,7 @@ export const Reveal: React.FC<RevealProps> = ({
       viewport={{ once, amount, margin: MOTION_CONFIG.viewport.margin }}
       transition={transition}
       style={style}
-      className={`overflow-x-clip ${className}`}
+      className={className}
     >
       {children}
     </motion.div>
@@ -256,7 +256,7 @@ export const StaggerGroup: React.FC<StaggerGroupProps> = ({
       whileInView="visible"
       viewport={{ once, amount, margin: MOTION_CONFIG.viewport.margin }}
       style={style}
-      className={`overflow-x-clip ${className}`}
+      className={className}
     >
       {children}
     </motion.div>
@@ -285,7 +285,7 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
   );
 
   return (
-    <motion.div variants={variants} style={style} className={`overflow-x-clip ${className}`}>
+    <motion.div variants={variants} style={style} className={className}>
       {children}
     </motion.div>
   );
@@ -449,4 +449,32 @@ export const CurtainSection: React.FC<CurtainSectionProps> = ({
       {children}
     </motion.section>
   );
+};
+
+// =========================================================================
+// 7. ADAPTIVE MOTION TIERS & HAPTIC TRIGGERS
+// =========================================================================
+
+export const getMotionTier = (): 'high' | 'medium' | 'low' => {
+  if (typeof window === 'undefined') return 'medium';
+  const nav = navigator as any;
+  if (nav.deviceMemory && nav.deviceMemory <= 4) return 'low';
+  if (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4) return 'low';
+  return 'high';
+};
+
+export const triggerHaptic = async (type: 'light' | 'medium' | 'heavy' = 'light') => {
+  if (typeof window === 'undefined') return;
+  try {
+    const Haptics = (window as any).Capacitor?.Plugins?.Haptics;
+    if (Haptics) {
+      if (type === 'light') await Haptics.impact({ style: 'LIGHT' });
+      else if (type === 'medium') await Haptics.impact({ style: 'MEDIUM' });
+      else await Haptics.impact({ style: 'HEAVY' });
+    } else if (navigator.vibrate) {
+      navigator.vibrate(type === 'light' ? 10 : (type === 'medium' ? 25 : 50));
+    }
+  } catch (e) {
+    // Ignore haptic errors
+  }
 };

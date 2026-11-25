@@ -785,7 +785,12 @@ export const ProductDetails: React.FC = () => {
       </Modal>
 
       {/* Mobile Sticky Add to Bag Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-[#E8E5DF] px-4 py-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg flex items-center justify-between gap-3">
+      <div 
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-[#E8E5DF] px-4 py-2.5 shadow-lg flex items-center justify-between gap-3"
+        style={{
+          paddingBottom: 'max(0.75rem, var(--safe-bottom, env(safe-area-inset-bottom, 0px)))'
+        }}
+      >
         <div>
           <span className="text-[10px] uppercase text-[#6B7280] block font-medium">Price</span>
           <span className="font-bold text-base text-[#1A1A1A]">

@@ -1,18 +1,37 @@
 // Reading this as: Floating WhatsApp Action Button for Sakshi Clothing Indian Fashion & Jewellery, providing instant customer support and order inquiries directly to our Surat team. Dials: VARIANCE [8] / MOTION [6] / DENSITY [4].
 
 import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import { BUSINESS_CONFIG } from '../config/business';
 
 export const FloatingWhatsApp: React.FC = () => {
   const [showTooltip, setShowTooltip] = useState(false);
+  const location = useLocation();
+
+  const isHiddenPage = 
+    location.pathname === '/checkout' ||
+    location.pathname === '/cart' ||
+    location.pathname === '/order-success' ||
+    location.pathname.startsWith('/product/') ||
+    location.pathname.startsWith('/login') ||
+    location.pathname.startsWith('/signup') ||
+    location.pathname.startsWith('/auth');
+
+  if (isHiddenPage) return null;
 
   const whatsappUrl = `${BUSINESS_CONFIG.whatsappUrl}?text=${encodeURIComponent(
     'Hello Sakshi Clothing team, I would like to inquire about your clothing and jewellery collection.'
   )}`;
 
   return (
-    <aside aria-label="Quick Customer Support" className="fixed bottom-6 right-6 z-40 flex items-center gap-3">
+    <aside 
+      aria-label="Quick Customer Support" 
+      className="fixed z-[60] flex items-center gap-3 right-5 lg:right-6 lg:bottom-6 transition-all duration-300"
+      style={{
+        bottom: 'calc(var(--bottom-nav-h, 60px) + var(--safe-bottom, 0px) + 16px)'
+      }}
+    >
       {/* Ambient Tooltip */}
       <div
         className={`hidden sm:flex items-center gap-1.5 bg-white text-[#111111] px-3.5 py-2 rounded-full shadow-lg border border-[#E8E5DF] text-xs font-medium transition-all duration-300 pointer-events-none ${
