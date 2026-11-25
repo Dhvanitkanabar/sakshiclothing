@@ -24,7 +24,8 @@ public class MainActivity extends BridgeActivity {
             settings.setAllowFileAccess(false);
             settings.setAllowContentAccess(false);
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-            WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+            boolean isDebug = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+            WebView.setWebContentsDebuggingEnabled(isDebug);
 
             webView.setWebViewClient(new BridgeWebViewClient(bridge) {
                 @Override

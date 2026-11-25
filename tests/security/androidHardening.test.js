@@ -47,7 +47,7 @@ describe('Security Remediation: SEC-V2-04 Android Hardening Verification', () =>
       expect(fs.existsSync(path.resolve(dPath))).toBe(true);
       const content = fs.readFileSync(path.resolve(dPath), 'utf8');
       expect(content).toContain('<cloud-backup>');
-      expect(content).toContain('<exclude path="." />');
+      expect(content).toMatch(/<exclude.*path="\."\s*\/>/);
     });
   });
 

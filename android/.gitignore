@@ -14,3 +14,6 @@ app-admin/build/
 *.jks
 keystore.properties
 keystores/
+dist-apks/
+*.apk
+*.aab

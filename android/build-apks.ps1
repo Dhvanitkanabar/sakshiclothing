@@ -35,8 +35,8 @@ if (-not $detectedJdk) {
 }
 
 $env:JAVA_HOME = $detectedJdk
-$env:Path = "$env:JAVA_HOME\bin;$env:Path"
-Write-Host "[OK] Using Java Home: $env:JAVA_HOME" -ForegroundColor Green
+$env:Path = "$detectedJdk\bin;" + $env:Path
+Write-Host "[OK] Using Java Home: $detectedJdk" -ForegroundColor Green
 
 # 2. Check Android SDK
 $androidSdk = "C:\Users\dhvan\AppData\Local\Android\Sdk"
@@ -49,49 +49,70 @@ if (-not (Test-Path $androidSdk)) {
 }
 Write-Host "[OK] Using Android SDK: $androidSdk" -ForegroundColor Green
 
-# 3. Navigate to android root
+# 3. Build Web Frontends & Sync Metadata (Stops Stale Bundles)
+$projectRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
+Write-Host "[INFO] Building Customer Web Frontend (Vite)..." -ForegroundColor Yellow
+npm --prefix "$projectRoot\frontend\customer" run build
+if ($LASTEXITCODE -ne 0) { Write-Error "Customer frontend build failed." }
+
+Write-Host "[INFO] Building Admin Web Frontend (Vite)..." -ForegroundColor Yellow
+npm --prefix "$projectRoot\frontend\admin" run build
+if ($LASTEXITCODE -ne 0) { Write-Error "Admin frontend build failed." }
+
+Write-Host "[INFO] Generating fresh build-info.json and computing bundle hashes..." -ForegroundColor Yellow
+node "$projectRoot\scripts\generate-build-info.cjs"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to generate build metadata." }
+
+# Verify Customer dist exists and has content
+$custDist = "$projectRoot\frontend\customer\dist"
+if (-not (Test-Path "$custDist\index.html")) {
+    Write-Error "Customer bundle verification failed: $custDist\index.html not found."
+}
+Write-Host "[OK] Web bundles compiled and verified." -ForegroundColor Green
+
+# 4. Navigate to android root
 $androidDir = $PSScriptRoot
 Set-Location $androidDir
 
-# 4. Clean if requested
+# 5. Clean if requested
 if ($Clean) {
     Write-Host "[INFO] Cleaning prior Gradle builds..." -ForegroundColor Yellow
     .\gradlew.bat clean
 }
 
-# 5. Build all flavors and packages
-Write-Host "[INFO] Compiling Customer Staging Debug APK..." -ForegroundColor Yellow
+# 6. Build all flavors and packages
+Write-Host "[INFO] Compiling Customer Staging Debug APK (v1.0.2)..." -ForegroundColor Yellow
 .\gradlew.bat :app-customer:assembleStagingDebug
 
-Write-Host "[INFO] Compiling Customer Production Release APK..." -ForegroundColor Yellow
+Write-Host "[INFO] Compiling Customer Production Release APK (v1.0.2)..." -ForegroundColor Yellow
 .\gradlew.bat :app-customer:assembleProductionRelease
 
-Write-Host "[INFO] Compiling Customer Production Release AAB (Google Play)..." -ForegroundColor Yellow
+Write-Host "[INFO] Compiling Customer Production Release AAB (Google Play v1.0.2)..." -ForegroundColor Yellow
 .\gradlew.bat :app-customer:bundleProductionRelease
 
-Write-Host "[INFO] Compiling Admin Staging Debug APK..." -ForegroundColor Yellow
+Write-Host "[INFO] Compiling Admin Staging Debug APK (v1.0.2)..." -ForegroundColor Yellow
 .\gradlew.bat :app-admin:assembleStagingDebug
 
-Write-Host "[INFO] Compiling Admin Production Release APK..." -ForegroundColor Yellow
+Write-Host "[INFO] Compiling Admin Production Release APK (v1.0.2)..." -ForegroundColor Yellow
 .\gradlew.bat :app-admin:assembleProductionRelease
 
-# 6. Copy to dist-apks
+# 7. Copy to dist-apks
 $distDir = Join-Path $androidDir "dist-apks"
 if (-not (Test-Path $distDir)) {
     New-Item -ItemType Directory -Force -Path $distDir | Out-Null
 }
 
-Copy-Item "$androidDir\app-customer\build\outputs\apk\staging\debug\app-customer-staging-debug.apk" "$distDir\SakshiClothing-customer-v1.0.0-staging-debug.apk" -Force
-Copy-Item "$androidDir\app-customer\build\outputs\apk\production\release\app-customer-production-release.apk" "$distDir\SakshiClothing-customer-v1.0.0-release.apk" -Force
-Copy-Item "$androidDir\app-customer\build\outputs\bundle\productionRelease\app-customer-production-release.aab" "$distDir\SakshiClothing-customer-v1.0.0-release.aab" -Force
-Copy-Item "$androidDir\app-admin\build\outputs\apk\staging\debug\app-admin-staging-debug.apk" "$distDir\SakshiAdmin-v1.0.0-staging-debug.apk" -Force
-Copy-Item "$androidDir\app-admin\build\outputs\apk\production\release\app-admin-production-release.apk" "$distDir\SakshiAdmin-v1.0.0-release.apk" -Force
+Copy-Item "$androidDir\app-customer\build\outputs\apk\staging\debug\app-customer-staging-debug.apk" "$distDir\SakshiClothing-customer-v1.0.2-staging-debug.apk" -Force
+Copy-Item "$androidDir\app-customer\build\outputs\apk\production\release\app-customer-production-release.apk" "$distDir\SakshiClothing-customer-v1.0.2-release.apk" -Force
+Copy-Item "$androidDir\app-customer\build\outputs\bundle\productionRelease\app-customer-production-release.aab" "$distDir\SakshiClothing-customer-v1.0.2-release.aab" -Force
+Copy-Item "$androidDir\app-admin\build\outputs\apk\staging\debug\app-admin-staging-debug.apk" "$distDir\SakshiAdmin-v1.0.2-staging-debug.apk" -Force
+Copy-Item "$androidDir\app-admin\build\outputs\apk\production\release\app-admin-production-release.apk" "$distDir\SakshiAdmin-v1.0.2-release.apk" -Force
 
-# 7. Extract Universal APK from AAB using bundletool (if present)
+# 8. Extract Universal APK from AAB using bundletool (if present)
 $bundletoolJar = Join-Path $androidDir "tools\bundletool.jar"
 $keystorePropsPath = Join-Path $androidDir "keystore.properties"
-$aabPath = "$distDir\SakshiClothing-customer-v1.0.0-release.aab"
-$universalApkPath = "$distDir\SakshiClothing-customer-v1.0.0-universal-from-aab.apk"
+$aabPath = "$distDir\SakshiClothing-customer-v1.0.2-release.aab"
+$universalApkPath = "$distDir\SakshiClothing-customer-v1.0.2-universal-from-aab.apk"
 
 if ((Test-Path $bundletoolJar) -and (Test-Path $keystorePropsPath) -and (Test-Path $aabPath)) {
     Write-Host "[INFO] Generating Universal APK from AAB using bundletool..." -ForegroundColor Yellow

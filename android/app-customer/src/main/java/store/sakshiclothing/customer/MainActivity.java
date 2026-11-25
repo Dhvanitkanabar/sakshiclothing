@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.ValueCallback;
@@ -26,6 +27,12 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import java.util.Locale;
 
 import store.sakshiclothing.customer.databinding.ActivityMainBinding;
 
@@ -45,6 +52,13 @@ public class MainActivity extends AppCompatActivity {
     private ConnectivityManager.NetworkCallback networkCallback;
     private boolean isNetworkCallbackRegistered = false;
 
+    private int currentSafeTop = 0;
+    private int currentSafeBottom = 0;
+    private int currentSafeLeft = 0;
+    private int currentSafeRight = 0;
+    private int currentImeHeight = 0;
+    private boolean currentKeyboardOpen = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -62,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
             binding = ActivityMainBinding.inflate(getLayoutInflater());
             setContentView(binding.getRoot());
 
+            setupEdgeToEdgeAndWindowInsets();
             initFilePicker();
             setupHardwareBackHandler();
             setupSwipeRefresh();
@@ -167,6 +182,64 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void setupEdgeToEdgeAndWindowInsets() {
+        try {
+            WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+
+            WindowInsetsControllerCompat insetsController =
+                    WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            if (insetsController != null) {
+                insetsController.setAppearanceLightStatusBars(true);
+                insetsController.setAppearanceLightNavigationBars(true);
+            }
+
+            ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, windowInsets) -> {
+                Insets systemBars = windowInsets.getInsets(
+                        WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+                );
+                Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+                boolean isKeyboardOpen = windowInsets.isVisible(WindowInsetsCompat.Type.ime());
+
+                float density = getResources().getDisplayMetrics().density;
+                if (density <= 0) density = 1.0f;
+
+                currentSafeTop = Math.round(systemBars.top / density);
+                currentSafeBottom = Math.round(systemBars.bottom / density);
+                currentSafeLeft = Math.round(systemBars.left / density);
+                currentSafeRight = Math.round(systemBars.right / density);
+                currentImeHeight = Math.round(ime.bottom / density);
+                currentKeyboardOpen = isKeyboardOpen;
+
+                injectSafeAreasToWebView();
+                return windowInsets;
+            });
+        } catch (Throwable t) {
+            Log.e(TAG, "Error setting up edge-to-edge insets", t);
+        }
+    }
+
+    private void injectSafeAreasToWebView() {
+        if (binding == null || binding.webView == null) return;
+        String js = String.format(Locale.US,
+                "(() => {" +
+                "  const root = document.documentElement;" +
+                "  root.style.setProperty('--safe-top', '%dpx');" +
+                "  root.style.setProperty('--safe-bottom', '%dpx');" +
+                "  root.style.setProperty('--safe-left', '%dpx');" +
+                "  root.style.setProperty('--safe-right', '%dpx');" +
+                "  root.style.setProperty('--ime-height', '%dpx');" +
+                "  root.setAttribute('data-keyboard-open', '%s');" +
+                "})();",
+                currentSafeTop, currentSafeBottom, currentSafeLeft, currentSafeRight, currentImeHeight,
+                currentKeyboardOpen ? "true" : "false"
+        );
+        binding.webView.post(() -> {
+            try {
+                binding.webView.evaluateJavascript(js, null);
+            } catch (Throwable ignored) {}
+        });
+    }
+
     private void setupSwipeRefresh() {
         try {
             binding.swipeRefreshLayout.setColorSchemeResources(
@@ -181,10 +254,41 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
+            binding.swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) -> {
+                return binding.webView.getScrollY() > 0 || binding.webView.canScrollVertically(-1);
+            });
+
             binding.webView.getViewTreeObserver().addOnScrollChangedListener(() -> {
                 try {
                     binding.swipeRefreshLayout.setEnabled(binding.webView.getScrollY() == 0);
                 } catch (Throwable ignored) {}
+            });
+
+            binding.webView.setOnTouchListener(new View.OnTouchListener() {
+                private float startX = 0f;
+                private float startY = 0f;
+
+                @Override
+                public boolean onTouch(View v, MotionEvent event) {
+                    switch (event.getAction()) {
+                        case MotionEvent.ACTION_DOWN:
+                            startX = event.getX();
+                            startY = event.getY();
+                            break;
+                        case MotionEvent.ACTION_MOVE:
+                            float dx = Math.abs(event.getX() - startX);
+                            float dy = Math.abs(event.getY() - startY);
+                            if (dx > dy && dx > 10f) {
+                                binding.swipeRefreshLayout.requestDisallowInterceptTouchEvent(true);
+                            }
+                            break;
+                        case MotionEvent.ACTION_UP:
+                        case MotionEvent.ACTION_CANCEL:
+                            binding.swipeRefreshLayout.requestDisallowInterceptTouchEvent(false);
+                            break;
+                    }
+                    return false;
+                }
             });
         } catch (Throwable t) {
             Log.w(TAG, "SwipeRefresh setup non-fatal error: " + t.getMessage());
@@ -308,7 +412,8 @@ public class MainActivity extends AppCompatActivity {
             settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
             // Restrict Chrome DevTools remote debugging to debug builds only
-            WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+            boolean isDebug = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+            WebView.setWebContentsDebuggingEnabled(isDebug);
 
             String currentUa = settings.getUserAgentString();
             if (currentUa == null) currentUa = "";
@@ -447,6 +552,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                injectSafeAreasToWebView();
                 binding.progressBar.setVisibility(View.GONE);
                 binding.swipeRefreshLayout.setRefreshing(false);
                 binding.offlineContainer.setVisibility(View.GONE);
