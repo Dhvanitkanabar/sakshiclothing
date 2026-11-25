@@ -36,6 +36,11 @@ import {
   CurtainSection,
   MOTION_CONFIG 
 } from '../lib/motion';
+import ShopByOccasion from '../components/home/ShopByOccasion';
+import ColourStory from '../components/home/ColourStory';
+import RecentlyViewedRail from '../components/home/RecentlyViewedRail';
+import RewardsTeaser from '../components/home/RewardsTeaser';
+import OfferCountdown from '../components/home/OfferCountdown';
 
 const AnimatedCounter: React.FC<{ value: number; prefix?: string; suffix?: string; colorClass?: string }> = ({ 
   value, 
@@ -291,7 +296,7 @@ export const Home: React.FC = () => {
 
       <SEOHead
         title="Sakshi Clothing | Everyday Indian Fashion & Imitation Jewellery | Surat"
-        description={`Everyday sarees, kurti sets, and skin-friendly imitation jewellery dispatched directly from Surat. Free shipping above ₹${BUSINESS_CONFIG.policies.freeShippingThreshold} with Cash on Delivery.`}
+        description={`Everyday sarees, kurti sets, and skin-friendly imitation jewellery dispatched directly from Surat. Free shipping above ₹${BUSINESS_CONFIG.policies.freeShippingThreshold} with instant UPI checkout.`}
         jsonLd={getOrganizationSchema()}
       />
 
@@ -442,8 +447,8 @@ export const Home: React.FC = () => {
             </span>
             <span className="text-[#C6A15B]">✦</span>
             <span className="flex items-center gap-2">
-              <Banknote size={14} className="text-[#C6A15B]" />
-              <span>Cash on Delivery (COD) Available Across India</span>
+              <ShieldCheck size={14} className="text-[#C6A15B]" />
+              <span>Instant UPI & Razorpay Checkout</span>
             </span>
             <span className="text-[#C6A15B]">✦</span>
             <span className="flex items-center gap-2">
@@ -473,13 +478,16 @@ export const Home: React.FC = () => {
             </span>
             <span className="text-[#C6A15B]">✦</span>
             <span className="flex items-center gap-2">
-              <Banknote size={14} className="text-[#C6A15B]" />
-              <span>Cash on Delivery (COD) Available Across India</span>
+              <ShieldCheck size={14} className="text-[#C6A15B]" />
+              <span>Instant UPI & Razorpay Checkout</span>
             </span>
             <span className="text-[#C6A15B]">✦</span>
           </div>
         </section>
       </Reveal>
+
+      {/* Seasonal Festive Countdown Bar */}
+      <OfferCountdown />
 
       {/* Transition: Self-drawing thin gold line */}
       <SectionTransition type="goldLine" />
@@ -508,7 +516,7 @@ export const Home: React.FC = () => {
         </Reveal>
 
         {/* Responsive Category Cards Staggered from Right */}
-        <StaggerGroup stagger={0.08} className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible no-scrollbar pb-4 sm:pb-0 snap-x snap-mandatory">
+        <StaggerGroup stagger={0.08} className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible no-scrollbar pb-4 sm:pb-0 snap-x snap-mandatory touch-pan-x overscroll-x-contain touch-rail">
           {[
             {
               name: 'Women',
@@ -539,7 +547,7 @@ export const Home: React.FC = () => {
               tag: 'Comfort First'
             }
           ].map((cat) => (
-            <StaggerItem key={cat.name} variant="fromRight" className="w-[240px] sm:w-auto shrink-0 snap-center">
+            <StaggerItem key={cat.name} variant="fromRight" className="w-[240px] sm:w-auto shrink-0 snap-start">
               <Link 
                 to={cat.link}
                 className="group flex flex-col bg-white rounded-3xl border border-[#E8E5DF] overflow-hidden p-3.5 transition-all duration-300 hover:border-[#7B1E2B]/40 hover:shadow-lg"
@@ -570,6 +578,9 @@ export const Home: React.FC = () => {
           ))}
         </StaggerGroup>
       </section>
+
+      {/* Shop By Occasion Snap Carousel & Grid */}
+      <ShopByOccasion />
 
       {/* Transition: Gentle curve */}
       <SectionTransition type="curve" fillFrom="#FAF8F5" fillTo="#FFFFFF" />
@@ -652,16 +663,16 @@ export const Home: React.FC = () => {
 
           {/* Swipeable Product Rail: items staggered from Left */}
           {displayedProducts.length > 0 ? (
-            <StaggerGroup stagger={0.06} className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-6 snap-x snap-mandatory">
+            <StaggerGroup stagger={0.06} className="w-full">
               <div 
                 ref={trendingRailRef}
-                className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory w-full"
+                className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-4 snap-x snap-mandatory touch-pan-x overscroll-x-contain touch-rail w-full"
               >
                 {displayedProducts.slice(0, 10).map((product, idx) => (
                   <StaggerItem
                     key={product.id || idx}
                     variant="fromLeft"
-                    className="w-[220px] sm:w-[270px] shrink-0 snap-center"
+                    className="w-[220px] sm:w-[270px] shrink-0 snap-start"
                   >
                     <ProductCard product={product} />
                   </StaggerItem>
@@ -694,6 +705,9 @@ export const Home: React.FC = () => {
 
         </div>
       </section>
+
+      {/* Dynamic Colour Story Palette & Filtering */}
+      <ColourStory products={products} />
 
       {/* Transition: Self-drawing thin gold line */}
       <SectionTransition type="goldLine" />
@@ -1047,7 +1061,7 @@ export const Home: React.FC = () => {
 
           {/* Testimonial rail from Left */}
           <Reveal variant="fromLeft" delay={0.1}>
-            <div className="animate-marquee flex gap-6">
+            <div className="flex gap-6 overflow-x-auto no-scrollbar pb-4 touch-pan-x overscroll-x-contain touch-rail">
               {reviews.map((r: any, idx: number) => (
                 <div 
                   key={r._id || idx}
@@ -1074,6 +1088,9 @@ export const Home: React.FC = () => {
           </Reveal>
         </section>
       )}
+
+      {/* Rewards Progress Ring Teaser */}
+      <RewardsTeaser />
 
       {/* Transition: Diagonal SVG divider */}
       <SectionTransition type="diagonal" fillFrom="#FFFFFF" fillTo="#FAF8F5" />
@@ -1147,6 +1164,9 @@ export const Home: React.FC = () => {
         </StaggerGroup>
       </section>
 
+      {/* Recently Viewed Items (LocalStorage Stored) */}
+      <RecentlyViewedRail />
+
       {/* Transition: Self-drawing thin gold line */}
       <SectionTransition type="goldLine" />
 
@@ -1159,9 +1179,9 @@ export const Home: React.FC = () => {
             <p className="text-[11px] text-[#5C5855]">Free above ₹{BUSINESS_CONFIG.policies.freeShippingThreshold}</p>
           </div>
           <div className="flex flex-col items-center gap-1.5 p-2">
-            <Banknote size={22} className="text-[#C6A15B]" />
-            <p className="font-semibold text-xs text-[#111111]">Cash on Delivery</p>
-            <p className="text-[11px] text-[#5C5855]">Available across India</p>
+            <ShieldCheck size={22} className="text-[#C6A15B]" />
+            <p className="font-semibold text-xs text-[#111111]">Instant UPI</p>
+            <p className="text-[11px] text-[#5C5855]">Fast & secure checkout</p>
           </div>
           <div className="flex flex-col items-center gap-1.5 p-2">
             <RotateCcw size={22} className="text-[#7B1E2B]" />

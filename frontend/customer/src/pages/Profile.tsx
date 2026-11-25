@@ -18,6 +18,7 @@ import {
 } from '../lib/api';
 import { Button } from '../components/ui/Button';
 import { Reveal } from '../lib/motion';
+import buildInfo from '../build-info.json';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type OrderStatus =
@@ -333,6 +334,7 @@ const Profile: React.FC = () => {
     { id: 'addresses', label: 'Saved Addresses', icon: MapPin },
     { id: 'loyalty', label: 'Privilege Points', icon: Award },
     { id: 'privacy', label: 'Privacy & Data', icon: Settings },
+    { id: 'about', label: 'About App', icon: Sparkles },
   ];
 
   return (
@@ -888,6 +890,44 @@ const Profile: React.FC = () => {
                 </motion.div>
               )}
 
+              {/* About App Tab */}
+              {activeTab === 'about' && (
+                <motion.div
+                  key="about"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -15 }}
+                  className="bg-white rounded-3xl p-6 md:p-8 border border-[#E8E5DF] shadow-xs space-y-6"
+                >
+                  <div className="space-y-1">
+                    <h3 className="text-lg font-serif font-bold text-[#1A1A1A]">Sakshi Clothing Application</h3>
+                    <p className="text-xs text-[#6B7280]">Verified build specifications & runtime environment</p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
+                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Web Build Version</p>
+                      <p className="text-sm font-bold text-[#1A1A1A] mt-1">v{buildInfo.version} (Code {buildInfo.versionCode})</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
+                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Git Commit</p>
+                      <p className="text-sm font-mono font-bold text-[#7B1E2B] mt-1">{buildInfo.commitHash}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
+                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Built At</p>
+                      <p className="text-sm text-[#1A1A1A] mt-1">{new Date(buildInfo.buildTime).toLocaleString()}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
+                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Bundle SHA-256 Hash</p>
+                      <p className="text-sm font-mono font-bold text-[#1A1A1A] mt-1">{buildInfo.bundleHash}</p>
+                    </div>
+                  </div>
+                  <div className="pt-4 border-t border-[#E8E5DF] flex items-center justify-between text-xs text-[#6B7280]">
+                    <span>Platform: {typeof (window as any).Capacitor !== 'undefined' ? 'Android Native (Capacitor)' : 'Web PWA'}</span>
+                    <span>Atelier: Surat, Gujarat</span>
+                  </div>
+                </motion.div>
+              )}
+
               {/* Privacy & Account Deletion Tab (Mandatory for App Store & Google Play) */}
               {activeTab === 'privacy' && (
                 <motion.div
@@ -954,6 +994,44 @@ const Profile: React.FC = () => {
                         Delete My Account & Personal Data
                       </button>
                     </div>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* About App Tab */}
+              {activeTab === 'about' && (
+                <motion.div
+                  key="about"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -15 }}
+                  className="bg-white rounded-3xl p-6 md:p-8 border border-[#E8E5DF] shadow-xs space-y-6"
+                >
+                  <div className="space-y-1">
+                    <h3 className="text-lg font-serif font-bold text-[#1A1A1A]">Sakshi Clothing Application</h3>
+                    <p className="text-xs text-[#6B7280]">Verified build specifications & runtime environment</p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
+                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Web Build Version</p>
+                      <p className="text-sm font-bold text-[#1A1A1A] mt-1">v{buildInfo.version} (Code {buildInfo.versionCode})</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
+                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Git Commit</p>
+                      <p className="text-sm font-mono font-bold text-[#7B1E2B] mt-1">{buildInfo.commitHash}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
+                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Built At</p>
+                      <p className="text-sm text-[#1A1A1A] mt-1">{new Date(buildInfo.buildTime).toLocaleString()}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
+                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Bundle SHA-256 Hash</p>
+                      <p className="text-sm font-mono font-bold text-[#1A1A1A] mt-1">{buildInfo.bundleHash}</p>
+                    </div>
+                  </div>
+                  <div className="pt-4 border-t border-[#E8E5DF] flex items-center justify-between text-xs text-[#6B7280]">
+                    <span>Platform: {typeof (window as any).Capacitor !== 'undefined' ? 'Android Native (Capacitor)' : 'Web PWA'}</span>
+                    <span>Atelier: Surat, Gujarat</span>
                   </div>
                 </motion.div>
               )}
