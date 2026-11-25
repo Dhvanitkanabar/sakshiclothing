@@ -200,6 +200,10 @@ export default function Sidebar({ mobileMenuOpen = false, setMobileMenuOpen }: S
 
       {/* Mobile Drawer (Sliding Overlay) */}
       <aside
+        style={{
+          paddingTop: 'var(--safe-top, 0px)',
+          paddingBottom: 'var(--safe-bottom, 0px)'
+        }}
         className={`fixed inset-y-0 left-0 w-72 bg-[#080d19] text-slate-300 z-50 lg:hidden shadow-2xl transform transition-transform duration-300 ease-in-out border-r border-slate-800/80 overflow-hidden no-scrollbar ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}

@@ -46,7 +46,10 @@ const Topbar = ({ onOpenMobileMenu }: TopbarProps) => {
   }, []);
 
   return (
-    <header className="bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex justify-between items-center sticky top-0 z-30 shadow-xs">
+    <header 
+      className="bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex justify-between items-center sticky top-0 z-30 shadow-xs transition-all"
+      style={{ paddingTop: 'calc(var(--safe-top, 0px) + 0.75rem)' }}
+    >
       <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
         <button
           type="button"

@@ -2,6 +2,13 @@
 
 @layer base {
   :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --header-h: 64px;
+    --ime-height: 0px;
+
     --insight-prediction: #6366f1;
     --insight-vitals: #f43f5e;
     --insight-actions: #0d9488;
@@ -24,10 +31,8 @@
     min-height: 100dvh;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
+    padding-left: var(--safe-left, env(safe-area-inset-left, 0px));
+    padding-right: var(--safe-right, env(safe-area-inset-right, 0px));
   }
 
   /* Prevent iOS Safari auto-zoom on input focus */

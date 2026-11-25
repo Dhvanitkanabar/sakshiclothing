@@ -29,9 +29,11 @@ const PaymentsManager = lazy(() => import('./pages/payments/PaymentsManager'));
 
 import { AuthProvider } from './context/AuthContext';
 import { Toaster } from 'sonner';
+import ErrorBoundary from './components/ErrorBoundary';
 
 function App() {
   return (
+    <ErrorBoundary>
       <AuthProvider>
       <Toaster position="top-right" richColors closeButton />
       <BrowserRouter>
@@ -75,6 +77,7 @@ function App() {
       </Suspense>
       </BrowserRouter>
       </AuthProvider>
+    </ErrorBoundary>
   );
 }
 

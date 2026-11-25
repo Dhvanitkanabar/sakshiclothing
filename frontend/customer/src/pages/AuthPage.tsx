@@ -1,6 +1,6 @@
-// Reading this as: High-Fashion Patron Authentication Portal for Sakshi Clothing, with Clerk OAuth/OTP integration, cinematic editorial backdrop, and accessible mobile ergonomics. Dials: VARIANCE [8] / MOTION [6] / DENSITY [4].
+// Reading this as: Luxury patron authentication sanctuary for Sakshi Clothing. Dials: VARIANCE [8] / MOTION [6] / DENSITY [4].
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, Navigate, Link } from 'react-router-dom';
 import { useSignIn, useSignUp, useUser } from '@clerk/clerk-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -10,7 +10,9 @@ import {
   Loader2, 
   ChevronLeft,
   ShieldCheck,
-  Sparkles
+  Sparkles,
+  Lock,
+  RotateCw
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -22,10 +24,13 @@ export const AuthPage: React.FC = () => {
 
   const [step, setStep] = useState<'start' | 'otp'>('start');
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [email, setEmail] = useState('');
-  const [otp, setOtp] = useState('');
+  const [email, setEmail] = useState(() => localStorage.getItem('sakshi_last_email') || '');
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  const otpInputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
   // Check if running inside native Android WebView or Capacitor wrapper
   // Google OAuth intentionally blocks embedded WebViews with 403 disallowed_useragent
@@ -37,12 +42,21 @@ export const AuthPage: React.FC = () => {
     /wv|WebView/i.test(navigator.userAgent)
   );
 
+  // Cooldown timer for OTP resend
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const interval = setInterval(() => {
+      setResendCooldown((prev) => prev - 1);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [resendCooldown]);
+
   // Destination to return after login
   const returnUrl = (location.state as any)?.from?.pathname || sessionStorage.getItem('authRedirectUrl') || '/';
 
   if (!clerkLoaded) {
     return (
-      <div className="h-screen w-screen bg-[#1A1A1A] flex items-center justify-center">
+      <div className="h-screen w-screen bg-[#111111] flex items-center justify-center">
         <Loader2 className="text-[#C6A15B] animate-spin" size={32} />
       </div>
     );
@@ -52,7 +66,7 @@ export const AuthPage: React.FC = () => {
     return <Navigate to={returnUrl} replace />;
   }
 
-  // Google OAuth
+  // Google OAuth (Web/Browser only — hidden in Android WebView to prevent 403)
   const handleGoogle = async () => {
     if (!signInLoaded || !signIn) return;
     setError('');
@@ -63,7 +77,7 @@ export const AuthPage: React.FC = () => {
         redirectUrlComplete: returnUrl,
       });
     } catch (err: any) {
-      setError(err.errors?.[0]?.longMessage || 'Google sign-in failed. Please try again.');
+      setError(err.errors?.[0]?.longMessage || 'Google sign-in is unavailable in this environment.');
     }
   };
 
@@ -78,7 +92,7 @@ export const AuthPage: React.FC = () => {
         redirectUrlComplete: returnUrl,
       });
     } catch (err: any) {
-      setError(err.errors?.[0]?.longMessage || 'Apple sign-in failed. Please try again.');
+      setError(err.errors?.[0]?.longMessage || 'Apple sign-in is unavailable in this environment.');
     }
   };
 
@@ -86,41 +100,108 @@ export const AuthPage: React.FC = () => {
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!signInLoaded || !signIn || !signUpLoaded || !signUp) return;
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
     setIsLoading(true);
     setError('');
+    localStorage.setItem('sakshi_last_email', cleanEmail);
+
     try {
-      await signIn.create({ strategy: 'email_code', identifier: email });
+      await signIn.create({ strategy: 'email_code', identifier: cleanEmail });
       setMode('signin');
       setStep('otp');
-      toast.success(`Verification code sent to ${email}`);
+      setResendCooldown(30);
+      toast.success(`Verification code sent to ${cleanEmail}`);
     } catch (err: any) {
       const code = err.errors?.[0]?.code;
       if (code === 'form_identifier_not_found') {
         try {
-          await signUp.create({ emailAddress: email });
+          await signUp.create({ emailAddress: cleanEmail });
           await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
           setMode('signup');
           setStep('otp');
-          toast.success(`Verification code sent to ${email}`);
+          setResendCooldown(30);
+          toast.success(`Verification code sent to ${cleanEmail}`);
         } catch (signUpErr: any) {
-          setError(signUpErr.errors?.[0]?.longMessage || 'Failed to send verification code.');
+          setError(signUpErr.errors?.[0]?.longMessage || 'Failed to send verification code. Please verify your email.');
         }
       } else {
-        setError(err.errors?.[0]?.longMessage || 'Failed to send verification code.');
+        setError(err.errors?.[0]?.longMessage || 'Failed to send verification code. Please try again.');
       }
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Verify OTP
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Resend OTP
+  const handleResendOtp = async () => {
+    if (resendCooldown > 0 || isLoading) return;
     setIsLoading(true);
     setError('');
     try {
       if (mode === 'signin') {
-        const result = await signIn!.attemptFirstFactor({ strategy: 'email_code', code: otp });
+        await signIn!.create({ strategy: 'email_code', identifier: email });
+      } else {
+        await signUp!.prepareEmailAddressVerification({ strategy: 'email_code' });
+      }
+      setResendCooldown(30);
+      toast.success('A fresh verification code has been dispatched.');
+    } catch (err: any) {
+      setError(err.errors?.[0]?.longMessage || 'Could not resend code. Please wait.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // OTP inputs handling: auto-advance & paste
+  const handleOtpChange = (index: number, val: string) => {
+    if (val.length > 1) {
+      // Pasting full code
+      const pasted = val.replace(/\D/g, '').slice(0, 6).split('');
+      const newOtp = [...otp];
+      pasted.forEach((char, i) => {
+        if (i < 6) newOtp[i] = char;
+      });
+      setOtp(newOtp);
+      const nextIdx = Math.min(pasted.length, 5);
+      otpInputsRef.current[nextIdx]?.focus();
+      return;
+    }
+
+    const cleanChar = val.replace(/\D/g, '');
+    const newOtp = [...otp];
+    newOtp[index] = cleanChar;
+    setOtp(newOtp);
+
+    if (cleanChar && index < 5) {
+      otpInputsRef.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !otp[index] && index > 0) {
+      otpInputsRef.current[index - 1]?.focus();
+    }
+  };
+
+  // Verify OTP
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const fullOtp = otp.join('');
+    if (fullOtp.length !== 6) {
+      setError('Please enter all 6 digits of the code.');
+      return;
+    }
+
+    setIsLoading(true);
+    setError('');
+    try {
+      if (mode === 'signin') {
+        const result = await signIn!.attemptFirstFactor({ strategy: 'email_code', code: fullOtp });
         if (result.status === 'complete') {
           await signInSetActive!({ session: result.createdSessionId });
           toast.success('Welcome back to Sakshi Clothing!');
@@ -128,7 +209,7 @@ export const AuthPage: React.FC = () => {
           window.location.href = returnUrl;
         }
       } else {
-        const result = await signUp!.attemptEmailAddressVerification({ code: otp });
+        const result = await signUp!.attemptEmailAddressVerification({ code: fullOtp });
         if (result.status === 'complete') {
           await signUpSetActive!({ session: result.createdSessionId });
           toast.success('Welcome to Sakshi Clothing!');
@@ -137,233 +218,287 @@ export const AuthPage: React.FC = () => {
         }
       }
     } catch (err: any) {
-      setError(err.errors?.[0]?.longMessage || 'Invalid code. Please try again.');
+      setError(err.errors?.[0]?.longMessage || 'Invalid or expired code. Please request a new one.');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#1A1A1A] text-white relative flex flex-col justify-between p-6 sm:p-8 select-none">
-      {/* Background with luxury vignette */}
-      <div className="absolute inset-0 z-0 overflow-hidden bg-gradient-to-br from-[#2D1627] via-[#1F141E] to-[#120F13]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(198,161,91,0.08),transparent_50%)]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1A1A1A] via-transparent to-[#1A1A1A]/80" />
-      </div>
-
-      {/* Top Header */}
-      <header className="relative z-10 max-w-7xl mx-auto w-full flex items-center justify-between">
+    <div className="min-h-[100dvh] w-full bg-[#120F13] text-[#FAF8F5] flex flex-col justify-between antialiased selection:bg-[#7B1E2B] selection:text-white">
+      
+      {/* ─── 1. SLIM NON-COLLIDING HEADER ROW ────────────────────────────── */}
+      <header 
+        className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between border-b border-white/10 shrink-0"
+        style={{
+          paddingTop: 'calc(var(--safe-top, 0px) + 0.75rem)'
+        }}
+      >
         <Link
           to="/"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white text-white hover:text-[#1A1A1A] text-xs font-semibold transition-all backdrop-blur-md border border-white/15 min-h-[44px]"
+          className="w-10 h-10 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 active:scale-95 transition-all min-h-[44px] min-w-[44px]"
+          aria-label="Back to store"
         >
-          <ArrowLeft size={14} />
-          <span>Back to Store</span>
+          <ArrowLeft size={18} />
         </Link>
 
-        {/* Center Logo */}
+        {/* Centered Brand Title */}
         <Link to="/" className="flex flex-col items-center group">
-          <span className="font-serif tracking-widest text-2xl font-normal text-white group-hover:text-[#C6A15B] transition-colors leading-none">
+          <span className="font-serif tracking-[0.2em] text-xl sm:text-2xl font-bold text-white group-hover:text-[#C6A15B] transition-colors leading-none">
             SAKSHI
           </span>
-          <span className="tracking-[0.3em] text-[8px] uppercase text-[#C6A15B] font-semibold mt-1">
-            EST. SURAT
+          <span className="tracking-[0.3em] text-[7.5px] uppercase text-[#C6A15B] font-semibold mt-1">
+            SURAT ATELIER
           </span>
         </Link>
 
+        {/* Skip to Browse */}
         <Link
           to="/shop"
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/15 text-white/80 hover:text-white text-xs font-semibold transition-all backdrop-blur-md border border-white/10 min-h-[44px]"
+          className="text-xs text-white/70 hover:text-[#C6A15B] font-medium tracking-wider uppercase px-3 py-2 rounded-lg hover:bg-white/5 transition-all min-h-[44px] flex items-center"
         >
-          <span>Guest Browse</span>
-          <ArrowRight size={13} />
+          Skip
         </Link>
       </header>
 
-      {/* Centered Luxury Card */}
-      <main className="relative z-10 max-w-[440px] w-full mx-auto my-auto py-8">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 15 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="bg-[#242120]/90 backdrop-blur-2xl border border-white/15 rounded-3xl p-8 sm:p-10 shadow-2xl text-center text-white"
-        >
-          {/* Card Header */}
-          <div className="mb-6">
-            {step === 'otp' && (
-              <button
-                type="button"
-                onClick={() => { setStep('start'); setOtp(''); setError(''); }}
-                className="inline-flex items-center gap-1 text-xs text-[#C6A15B] hover:text-white transition-colors mb-3 font-semibold min-h-[44px]"
-              >
-                <ChevronLeft size={14} /> Back
-              </button>
-            )}
-
-            <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-[#C6A15B] font-bold mb-1.5">
-              <Sparkles size={11} />
-              <span>Patron Access</span>
+      {/* ─── 2. MAIN WORKSPACE (SPLIT ON DESKTOP, COMPACT ON MOBILE) ─────── */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-10 flex items-center justify-center">
+        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          
+          {/* Left Editorial Panel (Tablet/Desktop Only) */}
+          <div className="hidden lg:flex lg:col-span-6 flex-col justify-between p-10 rounded-3xl bg-gradient-to-br from-[#261C28] via-[#1D161F] to-[#120F13] border border-[#3E2B40] shadow-2xl min-h-[520px]">
+            <div className="space-y-4">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7B1E2B]/40 text-[#C6A15B] text-[10px] font-bold tracking-widest uppercase border border-[#7B1E2B]/50">
+                <Sparkles size={12} />
+                <span>Patron Privileges</span>
+              </span>
+              <h2 className="font-serif text-3xl xl:text-4xl font-normal text-white leading-tight">
+                Handcrafted sarees, couture kurtis & micro-plated jewels.
+              </h2>
+              <p className="text-xs text-[#A89FA9] leading-relaxed">
+                Sign in with your email to view order status, download computerized GST tax invoices, save your favorite drapes, and redeem reward points.
+              </p>
             </div>
 
-            <h1 className="text-3xl font-serif font-normal text-white tracking-tight">
-              {step === 'start' ? 'Sign In or Join' : 'Verification Code'}
-            </h1>
-            <p className="text-xs text-white/70 mt-1.5 leading-relaxed">
-              {step === 'start'
-                ? 'Sign in to access your saved wardrobe, order tracking, and privilege rewards.'
-                : `Enter the 6-digit verification code sent to ${email}`}
-            </p>
+            <div className="pt-8 border-t border-white/10 space-y-2 text-xs text-[#DDD6DF]">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck size={16} className="text-[#C6A15B] shrink-0" />
+                <span>One-time password directly to your inbox</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Lock size={15} className="text-[#C6A15B] shrink-0" />
+                <span>Encrypted session tokens managed via Clerk</span>
+              </div>
+            </div>
           </div>
 
-          {/* Error Message */}
-          <AnimatePresence>
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="mb-5 p-3.5 bg-rose-950/80 border border-rose-800/60 rounded-xl text-rose-200 text-xs text-left"
-              >
-                {error}
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {/* Right Column: Clean Authentication Card */}
+          <div className="w-full lg:col-span-6 flex justify-center">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              className="w-full max-w-[420px] bg-[#1E1920] border border-[#3E2B40] rounded-3xl p-6 sm:p-9 shadow-2xl text-center"
+            >
+              {/* Card Header */}
+              <div className="mb-6 text-center">
+                {step === 'otp' && (
+                  <button
+                    type="button"
+                    onClick={() => { setStep('start'); setError(''); }}
+                    className="inline-flex items-center gap-1 text-xs text-[#C6A15B] hover:text-white transition-colors mb-3 font-semibold min-h-[44px]"
+                  >
+                    <ChevronLeft size={14} /> Back to email
+                  </button>
+                )}
 
-          {/* Step 1: Start (Google / Apple / Email) */}
-          {step === 'start' && (
-            <div className="space-y-3.5">
-              {/* Native App Notice */}
-              {isNativeApp ? (
-                <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-200/90 text-xs text-left flex items-start gap-2.5">
-                  <ShieldCheck size={16} className="text-[#C6A15B] shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-semibold text-white">Direct App Sign-In</p>
-                    <p className="text-[11px] text-white/70 mt-0.5">Enter your email below to receive a secure, 1-click verification code.</p>
-                  </div>
+                <h1 className="text-2xl sm:text-3xl font-serif font-normal text-white tracking-tight">
+                  {step === 'start' ? 'Sign In or Join' : 'Verify One-Time Code'}
+                </h1>
+                <p className="text-xs text-[#A89FA9] mt-1.5 leading-relaxed">
+                  {step === 'start'
+                    ? 'Enter your email to receive a private verification code.'
+                    : `Enter the 6-digit code dispatched to ${email}`}
+                </p>
+              </div>
+
+              {/* Error Alert */}
+              <AnimatePresence>
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="mb-4 p-3 bg-rose-950/80 border border-rose-800/60 rounded-xl text-rose-200 text-xs text-left leading-relaxed"
+                  >
+                    {error}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Step 1: Start (Email Primary, OAuth Secondary on Web) */}
+              {step === 'start' && (
+                <div className="space-y-4">
+                  
+                  {/* Email Primary Form */}
+                  <form onSubmit={handleSendOtp} className="space-y-3.5">
+                    <div className="space-y-1.5 text-left">
+                      <label htmlFor="auth-email" className="text-[11px] font-semibold text-[#DDD6DF] tracking-wider uppercase">
+                        Email Address
+                      </label>
+                      <input
+                        id="auth-email"
+                        type="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="yourname@domain.com"
+                        required
+                        className="w-full px-4 py-3 bg-[#140F16] border border-[#3E2B40] focus:border-[#C6A15B] rounded-xl text-base sm:text-sm text-white placeholder-[#7A727C] focus:outline-none transition-colors min-h-[48px]"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isLoading || !email}
+                      className="w-full py-3.5 px-4 bg-[#7B1E2B] hover:bg-[#621721] text-white border border-[#C6A15B]/30 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.99] min-h-[48px]"
+                    >
+                      {isLoading ? (
+                        <Loader2 size={16} className="animate-spin" />
+                      ) : (
+                        <>
+                          <span>Send Verification Code</span>
+                          <ArrowRight size={14} />
+                        </>
+                      )}
+                    </button>
+                  </form>
+
+                  {/* Secondary OAuth: Only rendered on Desktop / Standard Web where not blocked */}
+                  {!isNativeApp && (
+                    <div className="space-y-3 pt-2">
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-px bg-[#3E2B40]" />
+                        <span className="text-[10px] text-[#A89FA9] uppercase tracking-wider font-semibold">or continue with</span>
+                        <div className="flex-1 h-px bg-[#3E2B40]" />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={handleGoogle}
+                          disabled={isLoading}
+                          className="flex items-center justify-center gap-2 py-2.5 px-3 bg-white hover:bg-stone-100 text-[#1A1A1A] rounded-xl text-xs font-semibold transition-all shadow-xs min-h-[44px]"
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                          </svg>
+                          <span>Google</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleApple}
+                          disabled={isLoading}
+                          className="flex items-center justify-center gap-2 py-2.5 px-3 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold border border-white/15 transition-all min-h-[44px]"
+                        >
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.32.07 2.23.73 2.98.75.98-.2 1.93-.78 2.96-.84 1.35.07 2.37.62 3.08 1.58-2.91 1.75-2.49 5.53.42 6.68-.51 1.38-1.15 2.72-1.44 4.71zM12.03 7.25c-.14-2.48 2.15-4.54 4.53-4.25.33 2.8-2.55 4.96-4.53 4.25z"/>
+                          </svg>
+                          <span>Apple</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="text-[11px] text-[#A89FA9] text-center pt-2 leading-relaxed">
+                    By continuing, you agree to Sakshi Clothing{' '}
+                    <Link to="/terms" target="_blank" className="text-[#C6A15B] underline hover:text-white transition-colors">Terms of Service</Link>{' '}
+                    and{' '}
+                    <Link to="/privacy" target="_blank" className="text-[#C6A15B] underline hover:text-white transition-colors">Privacy Policy</Link>.
+                  </p>
                 </div>
-              ) : (
-                <>
-                  {/* Google Button */}
-                  <button
-                    type="button"
-                    onClick={handleGoogle}
-                    disabled={isLoading}
-                    className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white hover:bg-stone-100 text-[#1A1A1A] rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-xs active:scale-[0.99] min-h-[44px]"
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24">
-                      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                    </svg>
-                    <span>Continue with Google</span>
-                  </button>
-
-                  {/* Apple Button */}
-                  <button
-                    type="button"
-                    onClick={handleApple}
-                    disabled={isLoading}
-                    className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs sm:text-sm font-semibold border border-white/15 transition-all active:scale-[0.99] min-h-[44px]"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.32.07 2.23.73 2.98.75.98-.2 1.93-.78 2.96-.84 1.35.07 2.37.62 3.08 1.58-2.91 1.75-2.49 5.53.42 6.68-.51 1.38-1.15 2.72-1.44 4.71zM12.03 7.25c-.14-2.48 2.15-4.54 4.53-4.25.33 2.8-2.55 4.96-4.53 4.25z"/>
-                    </svg>
-                    <span>Continue with Apple</span>
-                  </button>
-
-                  {/* Divider */}
-                  <div className="flex items-center gap-3 my-3">
-                    <div className="flex-1 h-px bg-white/15" />
-                    <span className="text-[11px] text-white/50 uppercase tracking-wider font-semibold">or with email</span>
-                    <div className="flex-1 h-px bg-white/15" />
-                  </div>
-                </>
               )}
 
-              {/* Email Form */}
-              <form onSubmit={handleSendOtp} className="space-y-3">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@domain.com"
-                  required
-                  className="w-full px-4 py-3 bg-white/5 border border-white/15 focus:border-[#C6A15B] rounded-xl text-base sm:text-sm text-white placeholder-white/40 focus:outline-none transition-colors min-h-[44px]"
-                />
+              {/* Step 2: 6-Digit Auto-Advancing OTP Form */}
+              {step === 'otp' && (
+                <form onSubmit={handleVerifyOtp} className="space-y-5">
+                  <div className="flex justify-between gap-1.5 sm:gap-2">
+                    {otp.map((digit, idx) => (
+                      <input
+                        key={idx}
+                        ref={(el) => (otpInputsRef.current[idx] = el)}
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={6}
+                        value={digit}
+                        onChange={(e) => handleOtpChange(idx, e.target.value)}
+                        onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                        autoFocus={idx === 0}
+                        className="w-11 sm:w-12 h-13 sm:h-14 bg-[#140F16] border border-[#3E2B40] focus:border-[#C6A15B] rounded-xl text-center text-xl font-mono font-bold text-[#C6A15B] focus:outline-none transition-colors"
+                        aria-label={`Digit ${idx + 1}`}
+                      />
+                    ))}
+                  </div>
 
-                <button
-                  type="submit"
-                  disabled={isLoading || !email}
-                  className="w-full py-3 px-4 bg-[#7B1E2B] hover:bg-[#621721] text-white border border-[#C6A15B]/30 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-300 shadow-md flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.99] min-h-[44px]"
-                >
-                  {isLoading ? (
-                    <Loader2 size={16} className="animate-spin" />
-                  ) : (
-                    <>
-                      <span>Continue with Email</span>
-                      <ArrowRight size={14} />
-                    </>
-                  )}
-                </button>
-                <p className="text-[11px] text-white/50 text-center pt-1 leading-relaxed">
-                  By continuing, you agree to our{' '}
-                  <Link to="/terms" target="_blank" className="text-[#C6A15B] underline hover:text-white transition-colors">Terms</Link>{' '}
-                  and{' '}
-                  <Link to="/privacy" target="_blank" className="text-[#C6A15B] underline hover:text-white transition-colors">Privacy Policy</Link>.
-                </p>
-              </form>
-            </div>
-          )}
+                  <button
+                    type="submit"
+                    disabled={isLoading || otp.join('').length !== 6}
+                    className="w-full py-3.5 px-4 bg-[#7B1E2B] hover:bg-[#621721] text-white border border-[#C6A15B]/30 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.99] min-h-[48px]"
+                  >
+                    {isLoading ? (
+                      <Loader2 size={16} className="animate-spin" />
+                    ) : (
+                      <>
+                        <span>Verify & Continue</span>
+                        <ArrowRight size={14} />
+                      </>
+                    )}
+                  </button>
 
-          {/* Step 2: Verify OTP */}
-          {step === 'otp' && (
-            <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <input
-                type="text"
-                maxLength={6}
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                placeholder="000000"
-                autoFocus
-                className="w-full px-4 py-3 bg-white/5 border border-white/20 focus:border-[#C6A15B] rounded-xl text-center text-2xl font-mono font-bold tracking-[0.4em] text-[#C6A15B] focus:outline-none transition-colors min-h-[44px]"
-              />
-
-              <button
-                type="submit"
-                disabled={isLoading || otp.length !== 6}
-                className="w-full py-3 px-4 bg-[#7B1E2B] hover:bg-[#621721] text-white border border-[#C6A15B]/30 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-300 shadow-md flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.99] min-h-[44px]"
-              >
-                {isLoading ? (
-                  <Loader2 size={16} className="animate-spin" />
-                ) : (
-                  <>
-                    <span>Verify & Continue</span>
-                    <ArrowRight size={14} />
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => { setStep('start'); setOtp(''); setError(''); }}
-                className="text-xs text-white/60 hover:text-white transition-colors min-h-[44px] py-1"
-              >
-                Use a different email
-              </button>
-            </form>
-          )}
-        </motion.div>
+                  <div className="flex items-center justify-between text-xs text-[#A89FA9] pt-1">
+                    <button
+                      type="button"
+                      onClick={() => { setStep('start'); setError(''); }}
+                      className="hover:text-white transition-colors underline min-h-[44px] flex items-center"
+                    >
+                      Change email
+                    </button>
+                    
+                    <button
+                      type="button"
+                      onClick={handleResendOtp}
+                      disabled={resendCooldown > 0 || isLoading}
+                      className="inline-flex items-center gap-1 hover:text-[#C6A15B] transition-colors disabled:opacity-50 min-h-[44px]"
+                    >
+                      <RotateCw size={12} className={isLoading ? 'animate-spin' : ''} />
+                      <span>{resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend Code'}</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+            </motion.div>
+          </div>
+        </div>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 max-w-7xl mx-auto w-full flex items-center justify-between text-[11px] text-white/50">
-        <span className="flex items-center gap-1.5">
+      {/* ─── 3. BOTTOM FOOTER WITH MARGIN-TOP AUTO (NEVER OVERLAPS FORM) ──── */}
+      <footer 
+        className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 mt-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#A89FA9] border-t border-white/10 shrink-0"
+        style={{
+          paddingBottom: 'calc(var(--safe-bottom, 0px) + 0.75rem)'
+        }}
+      >
+        <span className="flex items-center gap-2 text-white/70">
           <ShieldCheck size={14} className="text-[#C6A15B]" />
-          <span>256-Bit Encrypted Secure Sign-In</span>
+          <span>Secure TLS sign-in & one-time code authentication</span>
         </span>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <Link to="/terms" className="hover:text-white transition-colors">
             Terms
           </Link>

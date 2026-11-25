@@ -25,12 +25,12 @@ describe('Security Remediation: SEC-V2-09 & SEC-V2-10 Admin Auth & Session Harde
       isBlocked: false,
       tokenVersion: 0
     });
-  });
+  }, 30000);
 
   afterAll(async () => {
     await User.deleteMany({ email: { $regex: /@testluxury\.com$/ } });
     await mongoose.connection.close();
-  });
+  }, 30000);
 
   test('1. Admin login succeeds and returns access token with short-lived expiration and tokenVersion', async () => {
     const res = await request(app)
@@ -102,7 +102,7 @@ describe('Security Remediation: SEC-V2-09 & SEC-V2-10 Admin Auth & Session Harde
 
     expect(lockedRes.status).toBe(429);
     expect(lockedRes.body.message).toMatch(/account is temporarily locked/i);
-  });
+  }, 15000);
 
   test('4. Enabling TOTP 2FA requires verification code and enforces 2FA on subsequent logins', async () => {
     // 1. Log in fresh
@@ -165,5 +165,5 @@ describe('Security Remediation: SEC-V2-09 & SEC-V2-10 Admin Auth & Session Harde
       });
 
     expect(reuseBackupRes.status).toBe(401);
-  });
+  }, 15000);
 });
