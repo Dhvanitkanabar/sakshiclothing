@@ -53,6 +53,33 @@ public class WebAppInterface {
     }
 
     @JavascriptInterface
+    public void setSystemBarTheme(String style, String colorHex) {
+        if (context instanceof androidx.appcompat.app.AppCompatActivity) {
+            androidx.appcompat.app.AppCompatActivity activity = (androidx.appcompat.app.AppCompatActivity) context;
+            activity.runOnUiThread(() -> {
+                try {
+                    androidx.core.view.WindowInsetsControllerCompat insetsController =
+                            androidx.core.view.WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView());
+                    boolean isDark = "dark".equalsIgnoreCase(style);
+                    if (insetsController != null) {
+                        // isAppearanceLightStatusBars(true) => dark icons (for light backgrounds)
+                        // isAppearanceLightStatusBars(false) => light/white icons (for dark backgrounds)
+                        insetsController.setAppearanceLightStatusBars(!isDark);
+                        insetsController.setAppearanceLightNavigationBars(!isDark);
+                    }
+                    if (colorHex != null && !colorHex.isEmpty()) {
+                        int color = android.graphics.Color.parseColor(colorHex);
+                        activity.getWindow().setStatusBarColor(color);
+                        activity.getWindow().setNavigationBarColor(color);
+                    }
+                } catch (Throwable t) {
+                    android.util.Log.w("SakshiCustomerApp", "setSystemBarTheme error: " + t.getMessage());
+                }
+            });
+        }
+    }
+
+    @JavascriptInterface
     public void vibrateTouch() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

@@ -96,9 +96,28 @@ export const AuthPage: React.FC = () => {
     }
   };
 
+  // 15-second strict timeout helper to guarantee the login spinner NEVER hangs indefinitely
+  const withTimeout = <T,>(promise: Promise<T>, ms = 15000, fallbackMessage: string): Promise<T> => {
+    return new Promise<T>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        reject(new Error(fallbackMessage));
+      }, ms);
+
+      promise
+        .then((res) => {
+          clearTimeout(timer);
+          resolve(res);
+        })
+        .catch((err) => {
+          clearTimeout(timer);
+          reject(err);
+        });
+    });
+  };
+
   // Send OTP
-  const handleSendOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSendOtp = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     if (!signInLoaded || !signIn || !signUpLoaded || !signUp) return;
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes('@')) {
@@ -111,7 +130,11 @@ export const AuthPage: React.FC = () => {
     localStorage.setItem('sakshi_last_email', cleanEmail);
 
     try {
-      await signIn.create({ strategy: 'email_code', identifier: cleanEmail });
+      await withTimeout(
+        signIn.create({ strategy: 'email_code', identifier: cleanEmail }),
+        15000,
+        'Verification server took longer than 15s to respond. Please tap Retry or reach out to our concierge.'
+      );
       setMode('signin');
       setStep('otp');
       setResendCooldown(30);
@@ -120,17 +143,25 @@ export const AuthPage: React.FC = () => {
       const code = err.errors?.[0]?.code;
       if (code === 'form_identifier_not_found') {
         try {
-          await signUp.create({ emailAddress: cleanEmail });
-          await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+          await withTimeout(
+            signUp.create({ emailAddress: cleanEmail }),
+            15000,
+            'Account registration took longer than 15s to respond. Please tap Retry.'
+          );
+          await withTimeout(
+            signUp.prepareEmailAddressVerification({ strategy: 'email_code' }),
+            15000,
+            'Verification dispatch took longer than 15s. Please tap Retry.'
+          );
           setMode('signup');
           setStep('otp');
           setResendCooldown(30);
           toast.success(`Verification code sent to ${cleanEmail}`);
         } catch (signUpErr: any) {
-          setError(signUpErr.errors?.[0]?.longMessage || 'Failed to send verification code. Please verify your email.');
+          setError(signUpErr.errors?.[0]?.longMessage || signUpErr.message || 'Failed to send verification code. Please verify your email.');
         }
       } else {
-        setError(err.errors?.[0]?.longMessage || 'Failed to send verification code. Please try again.');
+        setError(err.errors?.[0]?.longMessage || err.message || 'Failed to send verification code. Please try again.');
       }
     } finally {
       setIsLoading(false);
@@ -144,14 +175,22 @@ export const AuthPage: React.FC = () => {
     setError('');
     try {
       if (mode === 'signin') {
-        await signIn!.create({ strategy: 'email_code', identifier: email });
+        await withTimeout(
+          signIn!.create({ strategy: 'email_code', identifier: email }),
+          15000,
+          'Resend request timed out after 15s. Please tap Retry.'
+        );
       } else {
-        await signUp!.prepareEmailAddressVerification({ strategy: 'email_code' });
+        await withTimeout(
+          signUp!.prepareEmailAddressVerification({ strategy: 'email_code' }),
+          15000,
+          'Resend request timed out after 15s. Please tap Retry.'
+        );
       }
       setResendCooldown(30);
       toast.success('A fresh verification code has been dispatched.');
     } catch (err: any) {
-      setError(err.errors?.[0]?.longMessage || 'Could not resend code. Please wait.');
+      setError(err.errors?.[0]?.longMessage || err.message || 'Could not resend code. Please wait.');
     } finally {
       setIsLoading(false);
     }
@@ -189,8 +228,8 @@ export const AuthPage: React.FC = () => {
   };
 
   // Verify OTP
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleVerifyOtp = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     const fullOtp = otp.join('');
     if (fullOtp.length !== 6) {
       setError('Please enter all 6 digits of the code.');
@@ -201,7 +240,11 @@ export const AuthPage: React.FC = () => {
     setError('');
     try {
       if (mode === 'signin') {
-        const result = await signIn!.attemptFirstFactor({ strategy: 'email_code', code: fullOtp });
+        const result = await withTimeout(
+          signIn!.attemptFirstFactor({ strategy: 'email_code', code: fullOtp }),
+          15000,
+          'Code verification timed out after 15s. Please tap Retry.'
+        );
         if (result.status === 'complete') {
           await signInSetActive!({ session: result.createdSessionId });
           toast.success('Welcome back to Sakshi Clothing!');
@@ -209,7 +252,11 @@ export const AuthPage: React.FC = () => {
           window.location.href = returnUrl;
         }
       } else {
-        const result = await signUp!.attemptEmailAddressVerification({ code: fullOtp });
+        const result = await withTimeout(
+          signUp!.attemptEmailAddressVerification({ code: fullOtp }),
+          15000,
+          'Code verification timed out after 15s. Please tap Retry.'
+        );
         if (result.status === 'complete') {
           await signUpSetActive!({ session: result.createdSessionId });
           toast.success('Welcome to Sakshi Clothing!');
@@ -218,7 +265,7 @@ export const AuthPage: React.FC = () => {
         }
       }
     } catch (err: any) {
-      setError(err.errors?.[0]?.longMessage || 'Invalid or expired code. Please request a new one.');
+      setError(err.errors?.[0]?.longMessage || err.message || 'Invalid or expired code. Please request a new one.');
     } finally {
       setIsLoading(false);
     }
@@ -227,38 +274,44 @@ export const AuthPage: React.FC = () => {
   return (
     <div className="min-h-[100dvh] w-full bg-[#120F13] text-[#FAF8F5] flex flex-col justify-between antialiased selection:bg-[#7B1E2B] selection:text-white">
       
-      {/* ─── 1. SLIM NON-COLLIDING HEADER ROW ────────────────────────────── */}
+      {/* ─── 1. SLIM NON-COLLIDING HEADER ROW (3-COLUMN GRID) ────────────── */}
       <header 
-        className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between border-b border-white/10 shrink-0"
+        className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-3.5 grid grid-cols-3 items-center border-b border-white/10 shrink-0"
         style={{
           paddingTop: 'calc(var(--safe-top, 0px) + 0.75rem)'
         }}
       >
-        <Link
-          to="/"
-          className="w-10 h-10 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 active:scale-95 transition-all min-h-[44px] min-w-[44px]"
-          aria-label="Back to store"
-        >
-          <ArrowLeft size={18} />
-        </Link>
+        <div className="flex items-center justify-start">
+          <Link
+            to="/"
+            className="w-10 h-10 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 active:scale-95 transition-all min-h-[44px] min-w-[44px]"
+            aria-label="Back to store"
+          >
+            <ArrowLeft size={18} />
+          </Link>
+        </div>
 
-        {/* Centered Brand Title */}
-        <Link to="/" className="flex flex-col items-center group">
-          <span className="font-serif tracking-[0.2em] text-xl sm:text-2xl font-bold text-white group-hover:text-[#C6A15B] transition-colors leading-none">
-            SAKSHI
-          </span>
-          <span className="tracking-[0.3em] text-[7.5px] uppercase text-[#C6A15B] font-semibold mt-1">
-            SURAT ATELIER
-          </span>
-        </Link>
+        {/* Centered Brand Title (Guaranteed Centered, Never Squeezed) */}
+        <div className="flex items-center justify-center">
+          <Link to="/" className="flex flex-col items-center group">
+            <span className="font-serif tracking-[0.2em] text-xl sm:text-2xl font-bold text-white group-hover:text-[#C6A15B] transition-colors leading-none">
+              SAKSHI
+            </span>
+            <span className="tracking-[0.3em] text-[7.5px] uppercase text-[#C6A15B] font-semibold mt-1">
+              SURAT ATELIER
+            </span>
+          </Link>
+        </div>
 
         {/* Skip to Browse */}
-        <Link
-          to="/shop"
-          className="text-xs text-white/70 hover:text-[#C6A15B] font-medium tracking-wider uppercase px-3 py-2 rounded-lg hover:bg-white/5 transition-all min-h-[44px] flex items-center"
-        >
-          Skip
-        </Link>
+        <div className="flex items-center justify-end">
+          <Link
+            to="/shop"
+            className="text-xs text-white/70 hover:text-[#C6A15B] font-medium tracking-wider uppercase px-3 py-2 rounded-lg hover:bg-white/5 transition-all min-h-[44px] flex items-center"
+          >
+            Skip
+          </Link>
+        </div>
       </header>
 
       {/* ─── 2. MAIN WORKSPACE (SPLIT ON DESKTOP, COMPACT ON MOBILE) ─────── */}
@@ -322,16 +375,42 @@ export const AuthPage: React.FC = () => {
                 </p>
               </div>
 
-              {/* Error Alert */}
+              {/* Error Alert with Retry Action & Concierge Support Link */}
               <AnimatePresence>
                 {error && (
                   <motion.div
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="mb-4 p-3 bg-rose-950/80 border border-rose-800/60 rounded-xl text-rose-200 text-xs text-left leading-relaxed"
+                    className="mb-4 p-3.5 bg-rose-950/80 border border-rose-800/60 rounded-xl text-rose-200 text-xs text-left leading-relaxed space-y-2.5"
                   >
-                    {error}
+                    <p>{error}</p>
+                    <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-rose-800/40 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (step === 'start') {
+                            handleSendOtp();
+                          } else {
+                            handleVerifyOtp();
+                          }
+                        }}
+                        disabled={isLoading}
+                        className="text-[#C6A15B] font-semibold hover:underline flex items-center gap-1 min-h-[32px]"
+                      >
+                        <RotateCw size={12} className={isLoading ? 'animate-spin' : ''} />
+                        <span>Tap to Retry</span>
+                      </button>
+                      <span className="text-white/30">•</span>
+                      <a
+                        href="https://api.whatsapp.com/send?phone=919316533660&text=Hello%20Sakshi%20Clothing%2C%20I%20need%20help%20signing%20into%20my%20account"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-white/80 hover:text-white underline min-h-[32px] flex items-center"
+                      >
+                        Contact Concierge Support
+                      </a>
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>

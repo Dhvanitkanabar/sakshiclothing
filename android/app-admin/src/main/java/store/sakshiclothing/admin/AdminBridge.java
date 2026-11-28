@@ -40,6 +40,31 @@ public class AdminBridge {
     }
 
     @JavascriptInterface
+    public void setSystemBarTheme(String style, String colorHex) {
+        if (context instanceof androidx.appcompat.app.AppCompatActivity) {
+            androidx.appcompat.app.AppCompatActivity activity = (androidx.appcompat.app.AppCompatActivity) context;
+            activity.runOnUiThread(() -> {
+                try {
+                    androidx.core.view.WindowInsetsControllerCompat insetsController =
+                            androidx.core.view.WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView());
+                    boolean isDark = "dark".equalsIgnoreCase(style);
+                    if (insetsController != null) {
+                        insetsController.setAppearanceLightStatusBars(!isDark);
+                        insetsController.setAppearanceLightNavigationBars(!isDark);
+                    }
+                    if (colorHex != null && !colorHex.isEmpty()) {
+                        int color = android.graphics.Color.parseColor(colorHex);
+                        activity.getWindow().setStatusBarColor(color);
+                        activity.getWindow().setNavigationBarColor(color);
+                    }
+                } catch (Throwable t) {
+                    android.util.Log.w("SakshiAdminApp", "setSystemBarTheme error: " + t.getMessage());
+                }
+            });
+        }
+    }
+
+    @JavascriptInterface
     public void vibrateAction() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
