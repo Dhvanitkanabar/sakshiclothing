@@ -543,7 +543,7 @@ export const ProductDetails: React.FC = () => {
                     <div className="text-[11px] text-[#5C5855] flex flex-wrap gap-x-3 gap-y-0.5">
                       <span>Expected arrival: <strong className="text-[#111111]">{pincodeStatus.deliveryDateStr}</strong></span>
                       <span>•</span>
-                      <span>Cash on Delivery: <strong className="text-[#15803D]">Eligible</strong></span>
+                      <span>Payment: <strong className="text-[#15803D]">Prepaid UPI</strong></span>
                       <span>•</span>
                       <span>Free shipping above ₹{BUSINESS_CONFIG.policies.freeShippingThreshold}</span>
                     </div>
@@ -665,7 +665,7 @@ export const ProductDetails: React.FC = () => {
                       <strong>Free Shipping:</strong> On all orders above ₹{BUSINESS_CONFIG.policies.freeShippingThreshold} across India. Dispatched within 24 hours.
                     </p>
                     <p>
-                      <strong>Cash on Delivery (COD):</strong> {BUSINESS_CONFIG.policies.codAvailable ? 'Available nationwide across 19,000+ PIN codes with zero extra fees.' : 'Prepaid only.'}
+                      <strong>Payment Mode:</strong> Prepaid online orders only via secure UPI. Cash on Delivery is discontinued.
                     </p>
                     <p>
                       <strong>Strict No-Return Policy:</strong> {isJewellery ? BUSINESS_CONFIG.policies.jewelleryPolicy : BUSINESS_CONFIG.policies.clothingPolicy}

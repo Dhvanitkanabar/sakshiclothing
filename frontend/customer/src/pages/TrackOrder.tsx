@@ -334,7 +334,7 @@ const TrackOrder: React.FC = () => {
                   <p className="text-lg font-bold text-white">
                     {order.tracking?.estimatedDeliveryTime || '2 to 3 Business Days'}
                   </p>
-                  <p className="text-[11px] text-white/70 mt-0.5">Free Express Shipping</p>
+                  <p className="text-[11px] text-white/70 mt-0.5">Standard Courier Shipping</p>
                 </div>
 
                 {/* 2. Current Location */}

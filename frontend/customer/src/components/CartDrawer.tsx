@@ -271,7 +271,7 @@ export const CartDrawer: React.FC = () => {
                 
                 <div className="flex items-center justify-center gap-1.5 text-[10px] text-[#6B7280] text-center">
                   <ShieldCheck size={14} className="text-[#C6A15B]" />
-                  <span>No Returns (Damage Guaranteed) · Cash on Delivery Available</span>
+                  <span>Prepaid UPI Only · Damage Protection Guaranteed</span>
                 </div>
               </div>
             )}

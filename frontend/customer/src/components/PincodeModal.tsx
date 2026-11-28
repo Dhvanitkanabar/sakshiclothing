@@ -58,10 +58,10 @@ export const PincodeModal: React.FC<PincodeModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Check Delivery & COD Availability" maxWidth="md">
+    <Modal isOpen={isOpen} onClose={onClose} title="Check Delivery Availability" maxWidth="md">
       <div className="p-6 flex flex-col gap-5">
         <p className="text-xs sm:text-sm text-[#5C5855] leading-relaxed">
-          Orders are dispatched directly from our <strong>Surat warehouse</strong>. Enter your 6-digit postal PIN code to view delivery timelines and Cash on Delivery availability.
+          Orders are dispatched directly from our <strong>Surat warehouse</strong>. Enter your 6-digit postal PIN code to view delivery timelines and courier availability.
         </p>
 
         <form onSubmit={handleCheck} className="flex flex-col sm:flex-row items-stretch gap-2.5">
@@ -124,11 +124,11 @@ export const PincodeModal: React.FC<PincodeModalProps> = ({
               </div>
 
               <div className="flex items-start gap-2 bg-white p-3 rounded-xl border border-[#E8E5DF]/60">
-                <Banknote className="w-4 h-4 text-[#C6A15B] shrink-0 mt-0.5" />
+                <ShieldCheck className="w-4 h-4 text-[#C6A15B] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-[#111111]">Cash on Delivery</p>
-                  <p className="text-[#15803D] font-medium mt-0.5">Available</p>
-                  <p className="text-[10px] text-[#5C5855] mt-0.5">Free over ₹{result.freeShippingThreshold}</p>
+                  <p className="font-semibold text-[#111111]">Prepaid Courier</p>
+                  <p className="text-[#15803D] font-medium mt-0.5">Direct Dispatch</p>
+                  <p className="text-[10px] text-[#5C5855] mt-0.5">Free shipping over ₹{result.freeShippingThreshold}</p>
                 </div>
               </div>
             </div>

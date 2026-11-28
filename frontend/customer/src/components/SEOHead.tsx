@@ -14,7 +14,7 @@ export interface SEOHeadProps {
 }
 
 const DEFAULT_TITLE = 'Sakshi Clothing | Authentic Indian Couture & Imitation Jewellery';
-const DEFAULT_DESCRIPTION = 'Explore handcrafted sarees, bespoke lehengas, kurtis, and skin-friendly imitation jewellery from our Surat atelier. Express shipping across India with Cash on Delivery.';
+const DEFAULT_DESCRIPTION = 'Explore handcrafted sarees, bespoke lehengas, kurtis, and imitation jewellery from our Surat atelier. Direct courier delivery across India with secure UPI payments.';
 const DEFAULT_IMAGE = 'https://sakshiclothing.store/og-image.jpg';
 const SITE_URL = 'https://sakshiclothing.store';
 

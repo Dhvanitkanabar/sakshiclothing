@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { API_URL } from '../lib/api';
+import { MapPin, Check, Hand } from 'lucide-react';
 
 // Fix for default marker icons in React Leaflet with Vite
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
@@ -16,94 +18,148 @@ L.Icon.Default.mergeOptions({
 });
 
 interface MapPickerProps {
-  onLocationSelect: (addressData: { address: string; city: string; state: string; zip: string; country: string; coordinates?: { lat: number; lng: number } }) => void;
+  initialCoords?: { lat: number; lng: number } | null;
+  onLocationSelect: (addressData: { 
+    address: string; 
+    city: string; 
+    state: string; 
+    zip: string; 
+    country: string; 
+    coordinates?: { lat: number; lng: number } 
+  }) => void;
 }
 
-// Center initially on India / Mumbai or user's location
-const DEFAULT_CENTER = { lat: 19.0760, lng: 72.8777 }; 
+// Center default: Surat Atelier [21.1702, 72.8311]
+const DEFAULT_CENTER = { lat: 21.1702, lng: 72.8311 };
 
-const LocationMarker = ({ position, setPosition, onLocationSelect }: any) => {
+const LocationMarker = ({ 
+  position, 
+  setPosition, 
+  onLocationSelect, 
+  isActive 
+}: { 
+  position: L.LatLng | null; 
+  setPosition: (pos: L.LatLng) => void; 
+  onLocationSelect: any; 
+  isActive: boolean;
+}) => {
   const map = useMap();
 
   useMapEvents({
     click(e) {
+      if (!isActive) return;
       setPosition(e.latlng);
-      map.flyTo(e.latlng, map.getZoom());
-      fetchAddress(e.latlng.lat, e.latlng.lng);
+      map.flyTo(e.latlng, Math.max(map.getZoom(), 15));
+      fetchAddressViaBackendProxy(e.latlng.lat, e.latlng.lng);
     },
   });
 
-  const fetchAddress = async (lat: number, lng: number) => {
+  const fetchAddressViaBackendProxy = async (lat: number, lng: number) => {
     try {
-      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
-      const data = await response.json();
+      const response = await fetch(`${API_URL}/addresses/reverse-geocode?lat=${lat}&lng=${lng}`);
+      const result = await response.json();
       
-      if (data && data.address) {
-        const addr = data.address;
-        
-        // Construct street address
-        const streetParts = [];
-        if (addr.house_number) streetParts.push(addr.house_number);
-        if (addr.road) streetParts.push(addr.road);
-        if (addr.suburb) streetParts.push(addr.suburb);
-        
-        const street = streetParts.join(', ') || data.display_name.split(',')[0];
-        
+      if (result && result.data) {
         onLocationSelect({
-          address: street,
-          city: addr.city || addr.town || addr.village || addr.county || '',
-          state: addr.state || '',
-          zip: addr.postcode || '',
-          country: addr.country || 'India',
+          address: result.data.address || '',
+          city: result.data.city || '',
+          state: result.data.state || '',
+          zip: result.data.zip || '',
+          country: result.data.country || 'India',
           coordinates: { lat, lng }
         });
       }
     } catch (error) {
-      console.error("Error fetching address details:", error);
+      console.warn('[MapPicker] Reverse geocoding fallback notice:', error);
     }
   };
 
   return position === null ? null : (
-    <Marker position={position} />
+    <Marker 
+      position={position}
+      draggable={isActive}
+      eventHandlers={{
+        dragend: (e) => {
+          const marker = e.target;
+          const pos = marker.getLatLng();
+          setPosition(pos);
+          fetchAddressViaBackendProxy(pos.lat, pos.lng);
+        }
+      }}
+    />
   );
 };
 
-const MapPicker: React.FC<MapPickerProps> = ({ onLocationSelect }) => {
-  const [position, setPosition] = useState<L.LatLng | null>(null);
+export const MapPicker: React.FC<MapPickerProps> = ({ initialCoords, onLocationSelect }) => {
+  const [position, setPosition] = useState<L.LatLng | null>(
+    initialCoords ? new L.LatLng(initialCoords.lat, initialCoords.lng) : null
+  );
+  const [isActive, setIsActive] = useState(false);
+
+  const centerCoords = initialCoords || DEFAULT_CENTER;
 
   useEffect(() => {
-    // Attempt to get user's current location on mount
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const latlng = new L.LatLng(pos.coords.latitude, pos.coords.longitude);
-          setPosition(latlng);
-          // Don't auto-fetch address for user's initial load to save API calls, wait for them to click
-        },
-        () => {
-          // Fallback to default
-        }
-      );
+    if (initialCoords && (!position || position.lat !== initialCoords.lat || position.lng !== initialCoords.lng)) {
+      setPosition(new L.LatLng(initialCoords.lat, initialCoords.lng));
     }
-  }, []);
+  }, [initialCoords]);
 
   return (
-    <div className="w-full h-[400px] rounded-xl overflow-hidden shadow-inner border border-gray-200 z-0 relative">
+    <div className="w-full h-[210px] rounded-2xl overflow-hidden shadow-xs border border-[#E8E5DF] z-0 relative group">
       <MapContainer 
-        center={DEFAULT_CENTER} 
-        zoom={13} 
-        scrollWheelZoom={true} 
+        center={centerCoords} 
+        zoom={position ? 15 : 12} 
+        scrollWheelZoom={false} 
+        dragging={isActive}
+        touchZoom={isActive}
+        doubleClickZoom={isActive}
         style={{ height: '100%', width: '100%', zIndex: 0 }}
       >
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>'
+          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
         />
-        <LocationMarker position={position} setPosition={setPosition} onLocationSelect={onLocationSelect} />
+        <LocationMarker 
+          position={position} 
+          setPosition={setPosition} 
+          onLocationSelect={onLocationSelect} 
+          isActive={isActive} 
+        />
       </MapContainer>
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[400] bg-black/80 backdrop-blur text-white px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest pointer-events-none shadow-lg">
-        Tap anywhere to drop pin
-      </div>
+
+      {/* Tap-to-Activate Scroll Shield */}
+      {!isActive ? (
+        <button
+          type="button"
+          onClick={() => setIsActive(true)}
+          className="absolute inset-0 z-[400] bg-black/30 backdrop-blur-[1px] flex flex-col items-center justify-center gap-2 text-white p-4 transition-all hover:bg-black/40"
+        >
+          <div className="flex items-center gap-2 bg-[#1A1A1A]/90 border border-white/20 px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-lg">
+            <Hand size={14} className="text-[#C6A15B]" />
+            <span>Tap to adjust pin location</span>
+          </div>
+          <span className="text-[10px] text-white/80">Page scrolling is preserved until tapped</span>
+        </button>
+      ) : (
+        <div className="absolute top-2.5 right-2.5 z-[400] flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsActive(false)}
+            className="flex items-center gap-1.5 bg-[#7B1E2B] hover:bg-[#621721] text-white px-3 py-1.5 rounded-full text-xs font-semibold shadow-md active:scale-95 transition-all"
+          >
+            <Check size={13} />
+            <span>Lock Pin</span>
+          </button>
+        </div>
+      )}
+
+      {/* Pin Active indicator */}
+      {isActive && (
+        <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-[400] bg-black/80 backdrop-blur px-3 py-1 rounded-full text-[10px] text-white font-medium shadow pointer-events-none flex items-center gap-1.5">
+          <MapPin size={11} className="text-[#C6A15B]" />
+          <span>Tap anywhere on the map or drag pin</span>
+        </div>
+      )}
     </div>
   );
 };

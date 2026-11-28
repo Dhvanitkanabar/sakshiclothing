@@ -5,6 +5,17 @@ export const DebugOverlay: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [metrics, setMetrics] = useState<Record<string, any>>({});
   const [isMinimized, setIsMinimized] = useState(false);
+  const [backendHealth, setBackendHealth] = useState<string>('Checking...');
+
+  useEffect(() => {
+    // Probe backend health once
+    fetch(`${import.meta.env.VITE_API_URL || 'https://sakshi-clothing-backend.onrender.com/api/v1'}/health`)
+      .then(r => r.json())
+      .then(d => {
+        setBackendHealth(`${d.version || 'unknown'} (${d.status || 'ok'}) • minApp: ${d.minAppVersion || '1.0.0'}`);
+      })
+      .catch(() => setBackendHealth('Unreachable / Offline'));
+  }, []);
 
   useEffect(() => {
     // Check URL parameter or localStorage
@@ -143,6 +154,7 @@ export const DebugOverlay: React.FC = () => {
             <div>v{buildInfo.version} (code {buildInfo.versionCode}) • {buildInfo.commitHash}</div>
             <div className="text-[8px] text-emerald-400/80">Built: {new Date(buildInfo.buildTime).toLocaleString()}</div>
             <div className="text-[8px] text-cyan-400/80 font-mono">Hash: {buildInfo.bundleHash}</div>
+            <div className="text-[8px] text-yellow-300 font-mono">Backend: {backendHealth}</div>
           </div>
         </div>
         <div><strong className="text-white">Window:</strong> {metrics.windowSize}</div>

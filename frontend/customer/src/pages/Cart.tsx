@@ -219,8 +219,8 @@ export const Cart: React.FC = () => {
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-[#6B7280]">
-                  <span>Cash on Delivery</span>
-                  <span className="font-semibold text-[#15803D]">Available (No extra charge)</span>
+                  <span>Payment Method</span>
+                  <span className="font-semibold text-[#15803D]">Instant UPI via Razorpay</span>
                 </div>
                 <div className="border-t border-[#E8E5DF] pt-3 flex justify-between items-center text-base sm:text-lg font-bold text-[#1A1A1A]">
                   <span>Estimated Total</span>
@@ -242,15 +242,15 @@ export const Cart: React.FC = () => {
               <div className="pt-2 border-t border-[#F0ECE4] space-y-2 text-[11px] text-[#6B7280]">
                 <p className="flex items-center gap-2">
                   <ShieldCheck size={14} className="text-[#7B1E2B] shrink-0" />
-                  <span>256-bit Encrypted SSL Checkout</span>
+                  <span>TLS-Encrypted Checkout</span>
                 </p>
                 <p className="flex items-center gap-2">
                   <RotateCcw size={14} className="text-[#7B1E2B] shrink-0" />
                   <span>No returns (damaged or wrong items covered within 48h)</span>
                 </p>
                 <p className="flex items-center gap-2">
-                  <Banknote size={14} className="text-[#7B1E2B] shrink-0" />
-                  <span>Cash on Delivery & Razorpay UPI Available</span>
+                  <ShieldCheck size={14} className="text-[#7B1E2B] shrink-0" />
+                  <span>Prepaid UPI Payment via Razorpay</span>
                 </p>
               </div>
             </div>

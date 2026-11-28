@@ -17,6 +17,8 @@ import SEOHead from '../components/SEOHead';
 import { BUSINESS_CONFIG } from '../config/business';
 import { formatPrice } from '../utils/format';
 import { Reveal } from '../lib/motion';
+import { mapErrorMessage } from '../lib/errorMapper';
+import { lookupIndianPincode } from '../lib/pincodeLookup';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -207,7 +209,8 @@ export const Checkout: React.FC = () => {
         setDetectingLocation(false);
       },
       (err) => {
-        toast.error(`Location detection failed: ${err.message}`);
+        console.warn('[Geolocation Notification]:', err?.message);
+        toast.info('Location access is off. You can enter your 6-digit PIN code for instant auto-fill.');
         setDetectingLocation(false);
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -432,7 +435,8 @@ export const Checkout: React.FC = () => {
         toast.dismiss();
 
         if (!initiateRes.success || !initiateRes.data?.razorpayOrder) {
-          toast.error(initiateRes.message || 'Failed to initialize order on server.');
+          const friendly = mapErrorMessage(initiateRes.message || 'Failed to initialize order on server.');
+          toast.error(friendly.userMessage);
           setLoading(false);
           return;
         }
@@ -537,7 +541,7 @@ export const Checkout: React.FC = () => {
               Secure Checkout
             </h1>
             <p className="text-[#6B7280] text-xs sm:text-sm">
-              Free Express Shipping on ₹{BUSINESS_CONFIG.policies.freeShippingThreshold}+ · Cash on Delivery & Online UPI/Cards · No Returns (Damaged/Defective covered within 48h).
+              Free shipping on orders ₹{BUSINESS_CONFIG.policies.freeShippingThreshold}+ · Pay online with UPI · No returns (damaged or defective items covered within 48h).
             </p>
           </header>
         </Reveal>
@@ -661,14 +665,30 @@ export const Checkout: React.FC = () => {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#1A1A1A]">Postal Code</label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#1A1A1A]">Postal PIN Code</label>
                         <input
                           required={isAddingNew}
                           type="text"
+                          maxLength={6}
+                          inputMode="numeric"
                           value={formData.zip}
-                          onChange={(e) => setFormData({ ...formData, zip: e.target.value })}
+                          onChange={(e) => {
+                            const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                            setFormData(prev => {
+                              const updated = { ...prev, zip: val };
+                              if (val.length === 6) {
+                                const lookup = lookupIndianPincode(val);
+                                if (lookup) {
+                                  if (lookup.city && (!prev.city || prev.city === 'Mumbai')) updated.city = lookup.city;
+                                  if (lookup.state && !prev.state) updated.state = lookup.state;
+                                  toast.success(`PIN ${val} auto-mapped to ${lookup.city ? `${lookup.city}, ` : ''}${lookup.state}`);
+                                }
+                              }
+                              return updated;
+                            });
+                          }}
                           className="w-full px-4 py-3 rounded-xl border border-[#E8E5DF] focus:border-[#7B1E2B] focus:ring-1 focus:ring-[#7B1E2B] outline-none text-base text-[#1A1A1A] bg-white font-sans"
-                          placeholder="400001"
+                          placeholder="e.g. 395001"
                         />
                       </div>
                       <div className="md:col-span-2 space-y-1.5">
@@ -724,40 +744,11 @@ export const Checkout: React.FC = () => {
                       </div>
                     </div>
                   </div>
-
-                  {/* Option 2: Cash on Delivery (COD) */}
-                  {BUSINESS_CONFIG.policies.codAvailable && (
-                    <div
-                      onClick={() => setPaymentGateway('cod')}
-                      className={`p-5 rounded-2xl border-2 transition-all cursor-pointer ${
-                        paymentGateway === 'cod' 
-                          ? 'border-[#7B1E2B] bg-[#FDF4F5]/60 shadow-xs' 
-                          : 'border-[#E8E5DF] bg-white hover:border-[#7B1E2B]/40'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3.5">
-                          <div className="w-11 h-11 bg-[#FAF8F5] text-[#1A1A1A] border border-[#E8E5DF] rounded-xl flex items-center justify-center shadow-xs">
-                            <Banknote size={20} className="text-[#7B1E2B]" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold text-[#1A1A1A]">Cash on Delivery (COD)</p>
-                            <p className="text-xs text-[#6B7280] mt-0.5">Pay in cash when order is delivered to your doorstep</p>
-                          </div>
-                        </div>
-                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                          paymentGateway === 'cod' ? 'border-[#7B1E2B]' : 'border-[#9CA3AF]'
-                        }`}>
-                          {paymentGateway === 'cod' && <div className="w-2.5 h-2.5 rounded-full bg-[#7B1E2B]" />}
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </div>
 
                 <div className="mt-4 p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF] text-xs text-[#6B7280] flex items-center gap-2">
                   <Lock size={14} className="text-[#7B1E2B] shrink-0" />
-                  <span>256-bit Encrypted SSL & PCI-DSS compliant secure UPI payment gateway via Razorpay.</span>
+                  <span>Secure TLS & PCI-DSS compliant online UPI payment gateway via Razorpay.</span>
                 </div>
               </section>
 
@@ -781,9 +772,9 @@ export const Checkout: React.FC = () => {
                 <button
                   disabled={loading || quoteLoading}
                   type="submit"
-                  className="w-full min-h-[50px] bg-[#7B1E2B] hover:bg-[#621721] text-white py-4 rounded-full font-semibold uppercase tracking-wider text-xs shadow-md disabled:opacity-50 transition-all active:scale-98"
+                  className="w-full min-h-[50px] bg-[#7B1E2B] hover:bg-[#621721] text-white py-4 px-4 rounded-full font-semibold uppercase tracking-wider text-xs shadow-md disabled:opacity-50 transition-all active:scale-98 flex items-center justify-center gap-2 whitespace-nowrap"
                 >
-                  {loading ? 'Processing...' : (paymentGateway === 'cod' ? `Place Order (COD) — ${formatPrice(finalTotal)}` : `Confirm & Pay with UPI — ${formatPrice(finalTotal)}`)}
+                  {loading ? 'Processing...' : `Confirm & Pay ${formatPrice(finalTotal)}`}
                 </button>
                 <p className="text-[11px] text-[#6B7280] text-center px-1 leading-relaxed">
                   By placing your order, you agree to our{' '}
@@ -930,9 +921,9 @@ export const Checkout: React.FC = () => {
                       }
                     }
                   }}
-                  className="w-full min-h-[50px] bg-[#7B1E2B] hover:bg-[#621721] text-white py-4 rounded-full font-semibold uppercase tracking-wider text-xs shadow-md disabled:opacity-50 transition-all active:scale-98 select-none"
+                  className="w-full min-h-[50px] bg-[#7B1E2B] hover:bg-[#621721] text-white py-4 px-4 rounded-full font-semibold uppercase tracking-wider text-xs shadow-md disabled:opacity-50 transition-all active:scale-98 select-none flex items-center justify-center gap-2 whitespace-nowrap"
                 >
-                  {loading ? 'Processing...' : (paymentGateway === 'cod' ? `Place Order (COD) — ${formatPrice(finalTotal)}` : `Confirm & Pay with UPI — ${formatPrice(finalTotal)}`)}
+                  {loading ? 'Processing...' : `Confirm & Pay ${formatPrice(finalTotal)}`}
                 </button>
                 <p className="text-[11px] text-[#6B7280] text-center px-1 leading-relaxed">
                   By placing your order, you agree to our{' '}
@@ -944,7 +935,7 @@ export const Checkout: React.FC = () => {
 
               <div className="flex items-center justify-center gap-2 text-[11px] text-[#6B7280] pt-1">
                 <ShieldCheck size={14} className="text-[#C6A15B]" />
-                <span>No Returns (Transit Breakage/Defects Guaranteed) · COD Available</span>
+                <span>No Returns (Transit Breakage/Defects Guaranteed) · Secure UPI Payments</span>
               </div>
             </div>
           </Reveal>
@@ -986,17 +977,8 @@ export const Checkout: React.FC = () => {
                 <div>
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-0.5">Payment Method</p>
                   <p className="font-medium text-[#1A1A1A] flex items-center gap-2">
-                    {paymentGateway === 'razorpay' ? (
-                      <>
-                        <Smartphone size={15} className="text-[#7B1E2B]" />
-                        <span>UPI (Google Pay, PhonePe, Paytm, QR)</span>
-                      </>
-                    ) : (
-                      <>
-                        <Banknote size={15} className="text-[#7B1E2B]" />
-                        <span>Cash on Delivery (COD)</span>
-                      </>
-                    )}
+                    <Smartphone size={15} className="text-[#7B1E2B]" />
+                    <span>UPI (Google Pay, PhonePe, Paytm, QR)</span>
                   </p>
                 </div>
                 <div className="pt-3 border-t border-[#E8E5DF] flex justify-between items-center">
@@ -1021,9 +1003,9 @@ export const Checkout: React.FC = () => {
                   variant="primary"
                   disabled={loading} 
                   onClick={executePayment} 
-                  className="flex-1 min-h-[44px]"
+                  className="flex-1 min-h-[44px] whitespace-nowrap"
                 >
-                  {loading ? 'Processing...' : (paymentGateway === 'cod' ? 'Confirm & Place Order' : `Confirm & Pay ${formatPrice(finalTotal)}`)}
+                  {loading ? 'Processing...' : `Confirm & Pay ${formatPrice(finalTotal)}`}
                 </Button>
               </div>
             </motion.div>

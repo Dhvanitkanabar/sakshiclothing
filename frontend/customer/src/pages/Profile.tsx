@@ -909,6 +909,10 @@ const Profile: React.FC = () => {
                       <p className="text-sm font-bold text-[#1A1A1A] mt-1">v{buildInfo.version} (Code {buildInfo.versionCode})</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
+                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Target API Server</p>
+                      <p className="text-sm font-mono font-semibold text-[#15803D] mt-1">Live • v1.0.3 Handshake</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
                       <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Git Commit</p>
                       <p className="text-sm font-mono font-bold text-[#7B1E2B] mt-1">{buildInfo.commitHash}</p>
                     </div>
@@ -1015,6 +1019,10 @@ const Profile: React.FC = () => {
                     <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
                       <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Web Build Version</p>
                       <p className="text-sm font-bold text-[#1A1A1A] mt-1">v{buildInfo.version} (Code {buildInfo.versionCode})</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
+                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Target API Server</p>
+                      <p className="text-sm font-mono font-semibold text-[#15803D] mt-1">Live • v1.0.3 Handshake</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
                       <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Git Commit</p>
