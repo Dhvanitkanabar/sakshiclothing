@@ -1,8 +1,8 @@
 {
-  "version": "1.0.2",
-  "versionCode": 3,
-  "commitHash": "7c10347",
-  "buildTime": "2026-11-25T04:37:55.775Z",
-  "bundleHash": "1eee090ae4c09563",
+  "version": "1.0.3",
+  "versionCode": 4,
+  "commitHash": "b7bef5a",
+  "buildTime": "2026-11-28T05:11:05.877Z",
+  "bundleHash": "6bbe63d70cbb4f08",
   "environment": "production"
 }
