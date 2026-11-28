@@ -94,15 +94,27 @@ const startServer = async () => {
       // Initialize background stock cleanup daemon (every 15 minutes)
       startStockCleanupCron(15 * 60 * 1000);
 
-      // Prevent Render instance from sleeping: Self-ping heartbeat every 10 minutes
-      const keepAliveUrl = process.env.RENDER_EXTERNAL_URL 
+      // Prevent Render instance from sleeping: Self-ping heartbeat every 8 minutes (Render sleeps after 15m)
+      const primaryKeepAlive = process.env.RENDER_EXTERNAL_URL 
         ? `${process.env.RENDER_EXTERNAL_URL}/health` 
         : 'https://sakshi-clothing-backend.onrender.com/health';
-      setInterval(() => {
-        fetch(keepAliveUrl)
-          .then(r => logger.info(`[KeepAlive Heartbeat] Pinged ${keepAliveUrl} -> status ${r.status}`))
-          .catch(err => logger.warn(`[KeepAlive Heartbeat] Ping error: ${err.message}`));
-      }, 10 * 60 * 1000);
+
+      const pingTargets = [primaryKeepAlive];
+      if (process.env.RENDER_EXTERNAL_URL && !pingTargets.includes('https://sakshi-clothing-backend.onrender.com/health')) {
+        pingTargets.push('https://sakshi-clothing-backend.onrender.com/health');
+      }
+
+      const executeKeepAlive = () => {
+        pingTargets.forEach(target => {
+          fetch(target, { headers: { 'User-Agent': 'Sakshi-KeepAlive-Cron/1.0.3' } })
+            .then(r => logger.info(`[KeepAlive Heartbeat] Pinged ${target} -> status ${r.status}`))
+            .catch(err => logger.warn(`[KeepAlive Heartbeat] Ping warning for ${target}: ${err.message}`));
+        });
+      };
+
+      // Trigger first ping 30s after startup, then every 8 minutes
+      setTimeout(executeKeepAlive, 30 * 1000);
+      setInterval(executeKeepAlive, 8 * 60 * 1000);
     });
 
     // Handle Unhandled Rejections

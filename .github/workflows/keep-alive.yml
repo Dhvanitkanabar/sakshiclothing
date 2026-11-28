@@ -1,0 +1,23 @@
+name: Backend Keep-Alive Heartbeat
+
+on:
+  schedule:
+    # Run every 10 minutes to prevent Render free tier from idling out after 15m
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Render Backend Health Endpoint
+        run: |
+          echo "Sending keep-alive heartbeat to Render backend..."
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "https://sakshi-clothing-backend.onrender.com/health")
+          echo "Render Backend responded with HTTP $STATUS"
+          if [ "$STATUS" -ne 200 ]; then
+            echo "Warning: Expected HTTP 200, received $STATUS"
+          else
+            echo "Backend is warm and healthy."
+          fi

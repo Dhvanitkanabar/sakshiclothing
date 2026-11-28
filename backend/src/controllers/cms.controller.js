@@ -136,15 +136,48 @@ class CmsController {
 
   getAppVersion = asyncHandler(async (req, res) => {
     const minVersion = process.env.APP_MIN_VERSION || '1.0.0';
-    const latestVersion = process.env.APP_LATEST_VERSION || '1.0.0';
-    const forceUpdate = process.env.APP_FORCE_UPDATE === 'true';
+    const latestVersion = process.env.APP_LATEST_VERSION || '1.0.3';
+    const forceUpdateEnv = process.env.APP_FORCE_UPDATE === 'true';
+    const maintenanceMode = process.env.MAINTENANCE_MODE === 'true';
+
+    const clientVersion = req.query.clientVersion || req.headers['x-app-version'] || '1.0.0';
+
+    const parseSemver = (v) => {
+      const parts = String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
+      return [parts[0] || 0, parts[1] || 0, parts[2] || 0];
+    };
+
+    const compareSemver = (v1, v2) => {
+      const [maj1, min1, pat1] = parseSemver(v1);
+      const [maj2, min2, pat2] = parseSemver(v2);
+      if (maj1 !== maj2) return maj1 - maj2;
+      if (min1 !== min2) return min1 - min2;
+      return pat1 - pat2;
+    };
+
+    const isBelowMin = compareSemver(clientVersion, minVersion) < 0;
+    const isBelowLatest = compareSemver(clientVersion, latestVersion) < 0;
+    const updateRequired = forceUpdateEnv || isBelowMin;
+    const updateRecommended = !updateRequired && isBelowLatest;
 
     return res.status(HTTP_STATUS.OK).json(new ApiResponse(HTTP_STATUS.OK, {
+      clientVersion,
       minVersion,
       latestVersion,
-      forceUpdate,
-      title: 'Sakshi Couture App Update Available',
-      message: 'A newer release of Sakshi Clothing is ready with heightened performance, smoother gestures, and fresh collections.',
+      updateRequired,
+      updateRecommended,
+      serviceUpdating: maintenanceMode,
+      featureFlags: {
+        ordersInitiate: true,
+        upiPayments: true,
+        emailOtp: true,
+        twoFactorAuth: true,
+        safeInsetLayout: true
+      },
+      title: updateRequired ? 'Critical App Update Required' : 'Sakshi Clothing Update Available',
+      message: updateRequired 
+        ? 'A required update is needed to continue shopping securely with our latest payment and session protocols.'
+        : 'A newer release of Sakshi Clothing is ready with heightened performance, smoother gestures, and fresh collections.',
       releaseNotes: 'Refined native animations, enhanced secure checkout flow, and catalog optimizations.',
       playStoreUrl: 'https://play.google.com/store/apps/details?id=store.sakshiclothing.customer',
       appStoreUrl: 'https://apps.apple.com/app/sakshi-clothing/id1234567890'
