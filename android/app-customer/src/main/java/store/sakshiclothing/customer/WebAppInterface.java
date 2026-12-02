@@ -80,6 +80,15 @@ public class WebAppInterface {
     }
 
     @JavascriptInterface
+    public String getAppVersion() {
+        try {
+            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+        } catch (Throwable t) {
+            return "1.0.3";
+        }
+    }
+
+    @JavascriptInterface
     public void vibrateTouch() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

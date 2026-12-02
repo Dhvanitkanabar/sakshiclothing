@@ -1,5 +1,5 @@
 # =========================================================================
-# Sakshi Clothing — Automated Android Build Script (PowerShell)
+# Sakshi Clothing - Automated Android Build Script (PowerShell)
 # Builds Staging Debug and Production Release APKs and AABs for Customer & Admin
 # =========================================================================
 
@@ -11,7 +11,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 Write-Host "=========================================================" -ForegroundColor Cyan
-Write-Host "  Sakshi Clothing — Android Binary Build Pipeline" -ForegroundColor Cyan
+Write-Host "  Sakshi Clothing - Android Binary Build Pipeline" -ForegroundColor Cyan
 Write-Host "=========================================================" -ForegroundColor Cyan
 
 # 1. Environment Detection & JDK Setup
@@ -36,7 +36,7 @@ if (-not $detectedJdk) {
 
 $env:JAVA_HOME = $detectedJdk
 $env:Path = "$detectedJdk\bin;" + $env:Path
-Write-Host "Using Java Home: $detectedJdk" -ForegroundColor Green
+Write-Host "[OK] Using Java Home: $detectedJdk" -ForegroundColor Green
 
 # 2. Check Android SDK
 $androidSdk = "C:\Users\dhvan\AppData\Local\Android\Sdk"
@@ -47,28 +47,33 @@ if (-not (Test-Path $androidSdk)) {
         Write-Error "Android SDK not found at $androidSdk or ANDROID_HOME."
     }
 }
-Write-Host "Using Android SDK: $androidSdk" -ForegroundColor Green
+Write-Host "[OK] Using Android SDK: $androidSdk" -ForegroundColor Green
 
-# 3. Build Web Frontends & Sync Metadata (Stops Stale Bundles)
+# 3. Build Web Frontends & Sync Metadata (Order: Web Build -> Sync -> Gradle)
 $projectRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
-Write-Host "Building Customer Web Frontend (Vite)..." -ForegroundColor Yellow
+Write-Host "[INFO] Building Customer Web Frontend (Vite)..." -ForegroundColor Yellow
 npm --prefix "$projectRoot\frontend\customer" run build
 if ($LASTEXITCODE -ne 0) { Write-Error "Customer frontend build failed." }
 
-Write-Host "Building Admin Web Frontend (Vite)..." -ForegroundColor Yellow
+Write-Host "[INFO] Building Admin Web Frontend (Vite)..." -ForegroundColor Yellow
 npm --prefix "$projectRoot\frontend\admin" run build
 if ($LASTEXITCODE -ne 0) { Write-Error "Admin frontend build failed." }
 
-Write-Host "Generating fresh build-info.json and computing bundle hashes..." -ForegroundColor Yellow
+Write-Host "[INFO] Generating fresh build-info.json & version.json with SHA-256 bundle hashes..." -ForegroundColor Yellow
 node "$projectRoot\scripts\generate-build-info.cjs"
 if ($LASTEXITCODE -ne 0) { Write-Error "Failed to generate build metadata." }
 
-# Verify Customer dist exists and has content
+# Verify Customer dist & matching bundle hash exist
 $custDist = "$projectRoot\frontend\customer\dist"
 if (-not (Test-Path "$custDist\index.html")) {
     Write-Error "Customer bundle verification failed: $custDist\index.html not found."
 }
-Write-Host "Web bundles compiled and verified." -ForegroundColor Green
+$srcInfo = Get-Content "$projectRoot\frontend\customer\src\build-info.json" -Raw | ConvertFrom-Json
+$pubVersion = Get-Content "$projectRoot\frontend\customer\public\version.json" -Raw | ConvertFrom-Json
+if ($srcInfo.bundleHash -ne $pubVersion.bundleHash) {
+    Write-Error "Bundle hash mismatch between build-info.json and version.json."
+}
+Write-Host "[OK] Web bundles compiled and verified (Hash: $($srcInfo.bundleHash))." -ForegroundColor Green
 
 # 4. Navigate to android root
 $androidDir = $PSScriptRoot
@@ -76,25 +81,30 @@ Set-Location $androidDir
 
 # 5. Clean if requested
 if ($Clean) {
-    Write-Host "Cleaning prior Gradle builds..." -ForegroundColor Yellow
+    Write-Host "[INFO] Cleaning prior Gradle builds..." -ForegroundColor Yellow
     .\gradlew.bat clean
 }
 
 # 6. Build all flavors and packages
-Write-Host "Compiling Customer Staging Debug APK (v1.0.3)..." -ForegroundColor Yellow
+Write-Host "[INFO] Compiling Customer Staging Debug APK (v1.0.3)..." -ForegroundColor Yellow
 .\gradlew.bat :app-customer:assembleStagingDebug
+if ($LASTEXITCODE -ne 0) { Write-Error "Customer Staging Debug build failed." }
 
-Write-Host "Compiling Customer Production Release APK (v1.0.3)..." -ForegroundColor Yellow
+Write-Host "[INFO] Compiling Customer Production Release APK (v1.0.3)..." -ForegroundColor Yellow
 .\gradlew.bat :app-customer:assembleProductionRelease
+if ($LASTEXITCODE -ne 0) { Write-Error "Customer Production Release build failed." }
 
-Write-Host "Compiling Customer Production Release AAB (Google Play v1.0.3)..." -ForegroundColor Yellow
+Write-Host "[INFO] Compiling Customer Production Release AAB (Google Play v1.0.3)..." -ForegroundColor Yellow
 .\gradlew.bat :app-customer:bundleProductionRelease
+if ($LASTEXITCODE -ne 0) { Write-Error "Customer Production AAB build failed." }
 
-Write-Host "Compiling Admin Staging Debug APK (v1.0.3)..." -ForegroundColor Yellow
+Write-Host "[INFO] Compiling Admin Staging Debug APK (v1.0.3)..." -ForegroundColor Yellow
 .\gradlew.bat :app-admin:assembleStagingDebug
+if ($LASTEXITCODE -ne 0) { Write-Error "Admin Staging Debug build failed." }
 
-Write-Host "Compiling Admin Production Release APK (v1.0.3)..." -ForegroundColor Yellow
+Write-Host "[INFO] Compiling Admin Production Release APK (v1.0.3)..." -ForegroundColor Yellow
 .\gradlew.bat :app-admin:assembleProductionRelease
+if ($LASTEXITCODE -ne 0) { Write-Error "Admin Production Release build failed." }
 
 # 7. Copy to dist-apks
 $distDir = Join-Path $androidDir "dist-apks"
@@ -118,7 +128,7 @@ $aabPath = "$distDir\SakshiClothing-customer-v1.0.3-release.aab"
 $universalApkPath = "$distDir\SakshiClothing-customer-v1.0.3-universal-from-aab.apk"
 
 if ((Test-Path $bundletoolJar) -and (Test-Path $keystorePropsPath) -and (Test-Path $aabPath)) {
-    Write-Host "Generating Universal APK from AAB using bundletool..." -ForegroundColor Yellow
+    Write-Host "[INFO] Generating Universal APK from AAB using bundletool..." -ForegroundColor Yellow
     $ksProps = ConvertFrom-StringData (Get-Content $keystorePropsPath -Raw)
     $keystorePath = Join-Path $androidDir $ksProps.storeFile
     $ksPass = $ksProps.storePassword
@@ -135,13 +145,13 @@ if ((Test-Path $bundletoolJar) -and (Test-Path $keystorePropsPath) -and (Test-Pa
         --ks-pass="pass:$ksPass" `
         --ks-key-alias=$keyAlias `
         --key-pass="pass:$keyPass"
-    
+
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zipArchive = [System.IO.Compression.ZipFile]::OpenRead($apksZip)
     $entry = $zipArchive.Entries | Where-Object { $_.Name -eq "universal.apk" }
     if ($entry) {
         [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $universalApkPath, $true)
-        Write-Host "Universal APK extracted successfully from AAB." -ForegroundColor Green
+        Write-Host "[OK] Universal APK extracted successfully from AAB." -ForegroundColor Green
     }
     $zipArchive.Dispose()
     if (Test-Path $apksZip) { Remove-Item $apksZip -Force }

@@ -143,7 +143,9 @@ const defaultAllowedOrigins = [
   process.env.ADMIN_URL,
   'https://www.sakshiclothing.store',
   'https://sakshiclothing.store',
+  'https://staging.sakshiclothing.store',
   'https://admin.sakshiclothing.store',
+  'https://admin-staging.sakshiclothing.store',
   'https://sakshi-clothing-customer.vercel.app',
   'https://sakshi-clothing-admin.vercel.app',
   'http://localhost:5173',
@@ -190,7 +192,7 @@ const corsOptions = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'x-razorpay-signature', 'svix-id', 'svix-timestamp', 'svix-signature'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-App-Version', 'x-razorpay-signature', 'svix-id', 'svix-timestamp', 'svix-signature'],
   optionsSuccessStatus: 204
 };
 app.use(cors(corsOptions));

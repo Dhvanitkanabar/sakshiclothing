@@ -1,8 +1,10 @@
 package store.sakshiclothing.customer;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -15,6 +17,7 @@ import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -27,6 +30,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -48,6 +52,9 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private ValueCallback<Uri[]> fileUploadCallback;
     private ActivityResultLauncher<Intent> filePickerLauncher;
+    private ActivityResultLauncher<String> locationPermissionLauncher;
+    private GeolocationPermissions.Callback pendingGeoCallback;
+    private String pendingGeoOrigin;
     private ConnectivityManager connectivityManager;
     private ConnectivityManager.NetworkCallback networkCallback;
     private boolean isNetworkCallbackRegistered = false;
@@ -117,6 +124,17 @@ public class MainActivity extends AppCompatActivity {
                     } finally {
                         fileUploadCallback = null;
                     }
+                }
+        );
+
+        locationPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                isGranted -> {
+                    if (pendingGeoCallback != null && pendingGeoOrigin != null) {
+                        pendingGeoCallback.invoke(pendingGeoOrigin, isGranted, false);
+                    }
+                    pendingGeoCallback = null;
+                    pendingGeoOrigin = null;
                 }
         );
     }
@@ -223,6 +241,7 @@ public class MainActivity extends AppCompatActivity {
         String js = String.format(Locale.US,
                 "(() => {" +
                 "  const root = document.documentElement;" +
+                "  if (!root) return;" +
                 "  root.style.setProperty('--safe-top', '%dpx');" +
                 "  root.style.setProperty('--safe-bottom', '%dpx');" +
                 "  root.style.setProperty('--safe-left', '%dpx');" +
@@ -399,6 +418,7 @@ public class MainActivity extends AppCompatActivity {
             settings.setJavaScriptEnabled(true);
             settings.setDomStorageEnabled(true);
             settings.setDatabaseEnabled(true);
+            settings.setGeolocationEnabled(true);
             settings.setLoadWithOverviewMode(true);
             settings.setUseWideViewPort(true);
             settings.setBuiltInZoomControls(false);
@@ -418,7 +438,7 @@ public class MainActivity extends AppCompatActivity {
             String currentUa = settings.getUserAgentString();
             if (currentUa == null) currentUa = "";
             if (!currentUa.contains("SakshiClothingAndroidApp")) {
-                settings.setUserAgentString(currentUa + " SakshiClothingAndroidApp/1.0.0");
+                settings.setUserAgentString(currentUa + " SakshiClothingAndroidApp/1.0.3");
             }
         } catch (Throwable t) {
             Log.e(TAG, "WebSettings setup error", t);
@@ -432,7 +452,7 @@ public class MainActivity extends AppCompatActivity {
             Log.e(TAG, "JavaScript interface registration error", t);
         }
 
-        // 4. WebChromeClient for File Upload & Window Popups
+        // 4. WebChromeClient for File Upload, Geolocation Permissions & Window Popups
         webView.setWebChromeClient(new FileUploadChromeClient(
                 binding.progressBar,
                 (callback, params) -> {
@@ -453,6 +473,25 @@ public class MainActivity extends AppCompatActivity {
                             fileUploadCallback = null;
                         }
                         return false;
+                    }
+                },
+                (origin, callback) -> {
+                    boolean trustedOrigin = origin != null && (
+                            origin.contains("sakshiclothing.store") ||
+                            origin.startsWith("http://localhost") ||
+                            origin.startsWith("https://localhost")
+                    );
+                    if (!trustedOrigin) {
+                        callback.invoke(origin, false, false);
+                        return;
+                    }
+                    if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                            == PackageManager.PERMISSION_GRANTED) {
+                        callback.invoke(origin, true, false);
+                    } else {
+                        pendingGeoOrigin = origin;
+                        pendingGeoCallback = callback;
+                        locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION);
                     }
                 }
         ));

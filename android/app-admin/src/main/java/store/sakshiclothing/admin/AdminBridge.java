@@ -65,6 +65,15 @@ public class AdminBridge {
     }
 
     @JavascriptInterface
+    public String getAppVersion() {
+        try {
+            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+        } catch (Throwable t) {
+            return "1.0.3";
+        }
+    }
+
+    @JavascriptInterface
     public void vibrateAction() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

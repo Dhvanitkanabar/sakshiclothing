@@ -233,6 +233,7 @@ public class MainActivity extends AppCompatActivity {
         String js = String.format(Locale.US,
                 "(() => {" +
                 "  const root = document.documentElement;" +
+                "  if (!root) return;" +
                 "  root.style.setProperty('--safe-top', '%dpx');" +
                 "  root.style.setProperty('--safe-bottom', '%dpx');" +
                 "  root.style.setProperty('--safe-left', '%dpx');" +

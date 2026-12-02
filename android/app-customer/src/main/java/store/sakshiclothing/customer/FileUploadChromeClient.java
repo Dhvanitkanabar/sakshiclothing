@@ -3,6 +3,7 @@ package store.sakshiclothing.customer;
 import android.net.Uri;
 import android.os.Message;
 import android.view.View;
+import android.webkit.GeolocationPermissions;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
@@ -14,12 +15,22 @@ public class FileUploadChromeClient extends WebChromeClient {
         boolean onChoose(ValueCallback<Uri[]> callback, FileChooserParams params);
     }
 
+    public interface GeolocationListener {
+        void onGeolocationPrompt(String origin, GeolocationPermissions.Callback callback);
+    }
+
     private final ProgressBar progressBar;
     private final FileChooserListener fileChooserListener;
+    private final GeolocationListener geolocationListener;
 
-    public FileUploadChromeClient(ProgressBar progressBar, FileChooserListener fileChooserListener) {
+    public FileUploadChromeClient(
+            ProgressBar progressBar,
+            FileChooserListener fileChooserListener,
+            GeolocationListener geolocationListener
+    ) {
         this.progressBar = progressBar;
         this.fileChooserListener = fileChooserListener;
+        this.geolocationListener = geolocationListener;
     }
 
     @Override
@@ -35,6 +46,15 @@ public class FileUploadChromeClient extends WebChromeClient {
                 }
             }
         } catch (Throwable ignored) {}
+    }
+
+    @Override
+    public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+        if (geolocationListener != null) {
+            geolocationListener.onGeolocationPrompt(origin, callback);
+        } else if (callback != null) {
+            callback.invoke(origin, false, false);
+        }
     }
 
     @Override
