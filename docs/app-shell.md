@@ -133,3 +133,20 @@ Every horizontal rail (Categories, Trending, Lookbook, Reviews, Admin Tabs) adhe
 }
 ```
 Native `SwipeRefreshLayout` in `MainActivity.java` checks horizontal scroll bounds via `canScrollHorizontally` so diagonal swipes never trigger false page refreshes.
+
+
+---
+
+## 6. Map Tile Provider, Proxy Geocoding & Offline PIN Lookup
+
+- **Why Public OpenStreetMap Tiles Are Not Used Directly:** OpenStreetMap's `tile.openstreetmap.org` usage policy prohibits heavy uncached production/mobile app traffic without an attribution & tile-proxy agreement and throttles custom WebView origins. `MapPicker.tsx` defaults to **CARTO Voyager** (`basemaps.cartocdn.com`) with proper OpenStreetMap & CARTO attribution and supports any production tile CDN (such as MapTiler) via `VITE_MAP_TILE_URL`.
+- **Backend Reverse Geocode Proxy:** `GET /api/v1/addresses/reverse-geocode` proxies reverse geocoding through the backend (`address.controller.js`) with a custom `User-Agent`, `24h` in-memory LRU caching by rounded coordinates, and graceful fallback.
+- **Zero-Dependency Offline PIN Lookup:** `frontend/customer/src/lib/pincodeLookup.ts` resolves 6-digit Indian PIN codes to City, State, and regional center coordinates offline via 3-digit and 2-digit Indian Postal cluster tables, avoiding any runtime dependency on free public PIN code APIs.
+
+---
+
+## 7. Android WebView Clerk Authentication Architecture
+
+1. **Hosted Site Container (`server.url`):** `android/app-customer` loads `customer_store_url` (`https://staging.sakshiclothing.store` in staging, `https://sakshiclothing.store` in production) instead of bundling static local `https://localhost` assets. Because production Clerk publishable keys are cryptographically bound to the registered domain and TLS cookies, loading the live domain guarantees Clerk session cookies (`CookieManager.setAcceptThirdPartyCookies(webView, true)`) and CORS checks work identically to desktop/mobile browsers.
+2. **Trade-off:** Instant over-the-air UI updates and domain-bound Clerk/Razorpay origin integrity vs. requiring initial network connectivity (handled natively by `MainActivity.showOfflineView()` and `ConnectivityManager.NetworkCallback` auto-reconnect).
+3. **Timeout Guarantees & OAuth Suppression:** `AuthPage.tsx` enforces a strict 12s hydration timeout on `!clerkLoaded` and 15s `withTimeout` guards on every OTP request/verification call, while hiding Google/Apple OAuth inside embedded WebViews (`isNativeApp`) where Google's `403 disallowed_useragent` blocks embedded auth.

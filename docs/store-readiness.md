@@ -61,6 +61,7 @@ This guide provides the complete, copy-paste ready metadata, Data Safety disclos
 | **Phone Number** | Yes | No | Delivery coordination, SMS/WhatsApp updates | No | Required for shipping |
 | **Physical Address** | Yes | No | Order delivery and shipping | No | Required for shipping |
 | **Purchase History** | Yes | No | Order tracking, customer support, returns | No | Required |
+| **Approximate Location** | Optional (user action) | No | Transiently pre-fills checkout street address & PIN code via backend proxy | Yes (ephemeral) | Optional |
 | **Photos and Videos** | Yes (optional) | No | Unboxing damage claims & verification | No | Optional (user-initiated) |
 | **Crash Logs / Diagnostics** | No third-party ad SDKs | No | — | — | — |
 
@@ -101,9 +102,9 @@ To assist Google Play reviewers evaluating the full application flow:
 - **Demo Account:** `appstore-reviewer@sakshiclothing.store`
 - **Notes for Reviewer:**
   ```text
-  1. PHYSICAL GOODS EXEMPTION (Guideline 3.1.5): Sakshi Clothing sells physical merchandise (traditional textiles and jewellery) shipped to customer residences. In accordance with Apple Review Guideline 3.1.5, third-party payment processing (Razorpay UPI/Cards/COD) is used in lieu of In-App Purchases.
+  1. PHYSICAL GOODS EXEMPTION (Guideline 3.1.5): Sakshi Clothing sells physical merchandise (traditional textiles and jewellery) shipped to customer residences. In accordance with Apple Review Guideline 3.1.5, third-party payment processing (Razorpay UPI) is used in lieu of In-App Purchases.
   2. ACCOUNT DELETION (Guideline 5.1.1): Users can delete their account directly within the app by navigating to Profile -> Privacy & Account Deletion -> Request Account Deletion.
-  3. MEDIA PERMISSIONS: Camera and photo library access are requested only when a customer files a damage claim requiring unboxing photo/video evidence.
+  3. LOCATION & MEDIA PERMISSIONS: Coarse location is requested only if the user taps "Use Device Location" during checkout to pre-fill address fields. Camera and photo library access are requested only when a customer files a damage claim requiring unboxing photo/video evidence.
   ```
 
 ---
