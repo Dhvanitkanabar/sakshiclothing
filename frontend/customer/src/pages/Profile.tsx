@@ -124,6 +124,21 @@ const Profile: React.FC = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [apiHealth, setApiHealth] = useState<{ version?: string; commitHash?: string; status?: string } | null>(null);
+  const [nativeAppVer, setNativeAppVer] = useState<string | null>(null);
+
+  useEffect(() => {
+    const bridge = (window as any).SakshiNativeApp || (window as any).Android;
+    if (bridge && typeof bridge.getAppVersion === 'function') {
+      try {
+        setNativeAppVer(bridge.getAppVersion());
+      } catch {}
+    }
+    fetch(`${API_URL}/health`)
+      .then((r) => r.json())
+      .then((d) => setApiHealth(d))
+      .catch(() => setApiHealth({ status: 'unreachable' }));
+  }, []);
 
   // Transit Damage Claim State
   const [claimModalOrder, setClaimModalOrder] = useState<Order | null>(null);
@@ -909,8 +924,12 @@ const Profile: React.FC = () => {
                       <p className="text-sm font-bold text-[#1A1A1A] mt-1">v{buildInfo.version} (Code {buildInfo.versionCode})</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
-                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Target API Server</p>
-                      <p className="text-sm font-mono font-semibold text-[#15803D] mt-1">Live • v1.0.3 Handshake</p>
+                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Backend API Version</p>
+                      <p className="text-sm font-mono font-semibold text-[#15803D] mt-1">
+                        {apiHealth?.version
+                          ? `v${apiHealth.version} • ${apiHealth.status || 'healthy'}`
+                          : apiHealth?.status || 'Checking...'}
+                      </p>
                     </div>
                     <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
                       <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Git Commit</p>
@@ -924,6 +943,12 @@ const Profile: React.FC = () => {
                       <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Bundle SHA-256 Hash</p>
                       <p className="text-sm font-mono font-bold text-[#1A1A1A] mt-1">{buildInfo.bundleHash}</p>
                     </div>
+                    {nativeAppVer && (
+                      <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
+                        <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Android App Version</p>
+                        <p className="text-sm font-mono font-bold text-[#1A1A1A] mt-1">v{nativeAppVer}</p>
+                      </div>
+                    )}
                   </div>
                   <div className="pt-4 border-t border-[#E8E5DF] flex items-center justify-between text-xs text-[#6B7280]">
                     <span>Platform: {typeof (window as any).Capacitor !== 'undefined' ? 'Android Native (Capacitor)' : 'Web PWA'}</span>
@@ -1021,8 +1046,12 @@ const Profile: React.FC = () => {
                       <p className="text-sm font-bold text-[#1A1A1A] mt-1">v{buildInfo.version} (Code {buildInfo.versionCode})</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
-                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Target API Server</p>
-                      <p className="text-sm font-mono font-semibold text-[#15803D] mt-1">Live • v1.0.3 Handshake</p>
+                      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Backend API Version</p>
+                      <p className="text-sm font-mono font-semibold text-[#15803D] mt-1">
+                        {apiHealth?.version
+                          ? `v${apiHealth.version} • ${apiHealth.status || 'healthy'}`
+                          : apiHealth?.status || 'Checking...'}
+                      </p>
                     </div>
                     <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
                       <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Git Commit</p>
@@ -1036,6 +1065,12 @@ const Profile: React.FC = () => {
                       <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Bundle SHA-256 Hash</p>
                       <p className="text-sm font-mono font-bold text-[#1A1A1A] mt-1">{buildInfo.bundleHash}</p>
                     </div>
+                    {nativeAppVer && (
+                      <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF]">
+                        <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider">Android App Version</p>
+                        <p className="text-sm font-mono font-bold text-[#1A1A1A] mt-1">v{nativeAppVer}</p>
+                      </div>
+                    )}
                   </div>
                   <div className="pt-4 border-t border-[#E8E5DF] flex items-center justify-between text-xs text-[#6B7280]">
                     <span>Platform: {typeof (window as any).Capacitor !== 'undefined' ? 'Android Native (Capacitor)' : 'Web PWA'}</span>

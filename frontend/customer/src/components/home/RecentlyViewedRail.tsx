@@ -44,7 +44,7 @@ export const RecentlyViewedRail: React.FC = () => {
 
         <div className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-3 snap-x snap-mandatory touch-pan-x overscroll-x-contain touch-rail">
           {recentProducts.map((product) => (
-            <div key={product._id} className="w-[240px] sm:w-[260px] shrink-0 snap-start">
+            <div key={product.id || (product as any)._id} className="w-[240px] sm:w-[260px] shrink-0 snap-start">
               <ProductCard product={product} />
             </div>
           ))}

@@ -9,6 +9,7 @@ import { SearchX, SlidersHorizontal, X, Sparkles, ArrowRight, RotateCcw } from '
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import SEOHead from '../components/SEOHead';
+import Portal from '../components/Portal';
 import { Reveal, StaggerGroup, StaggerItem } from '../lib/motion';
 
 const CATEGORY_META: Record<string, { badge: string; title: string; description: string; subcategories: string[] }> = {
@@ -85,7 +86,7 @@ export const Shop: React.FC = () => {
     return {
       badge: "SAKSHI CLOTHING & JEWELLERY",
       title: "All Collections",
-      description: "Explore our complete edit of Indian ethnic drapes, bridal couture, and hypoallergenic imitation artificial jewellery.",
+      description: "Explore our complete edit of Indian ethnic drapes, celebration wear, and brass-base imitation jewellery.",
       subcategories: ['All']
     };
   }, [selectedCategory]);
@@ -208,7 +209,7 @@ export const Shop: React.FC = () => {
             {isJewellerySelected && (
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#F4EEDF] text-[#A4813D] rounded-full text-[11px] font-semibold border border-[#C6A15B]/30 mt-1">
                 <Sparkles size={13} />
-                <span>100% Skin-Friendly Imitation Jewellery · Brass Base & Premium Plating</span>
+                <span>Skin-Comfort Imitation Jewellery · Brass Base & Plated Finish</span>
               </div>
             )}
           </div>
@@ -216,11 +217,14 @@ export const Shop: React.FC = () => {
       </Reveal>
 
       {/* ─── 2. STICKY FILTER & SORT BAR ─────────────────────────────── */}
-      <div className="sticky top-14 sm:top-16 z-30 bg-[#FBF9F6]/95 backdrop-blur-md border-y border-[#E8E5DF] py-3 px-4 sm:px-8 shadow-xs">
+      <div
+        className="sticky z-30 bg-[#FBF9F6]/95 backdrop-blur-md border-y border-[#E8E5DF] py-3 px-4 sm:px-8 shadow-xs"
+        style={{ top: 'calc(var(--safe-top, env(safe-area-inset-top, 0px)) + var(--header-h, 60px))' }}
+      >
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           
           {/* Scrollable Category & Subcategory Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1 py-1">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar touch-rail flex-1 py-1">
             {categories.map((cat) => {
               const isSelected = selectedCategory.toLowerCase() === cat.toLowerCase();
               return (
@@ -276,9 +280,10 @@ export const Shop: React.FC = () => {
       </div>
 
       {/* ─── 3. MOBILE & DESKTOP FILTER DRAWER ────────────────────────── */}
+      <Portal>
       <AnimatePresence>
         {isFilterOpen && (
-          <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
+          <div className="fixed inset-0 z-[80] overflow-hidden" role="dialog" aria-modal="true" aria-label="Filter and Sort">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -291,7 +296,11 @@ export const Shop: React.FC = () => {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-              className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-white z-50 p-6 flex flex-col justify-between shadow-2xl overflow-y-auto"
+              style={{
+                paddingTop: 'calc(var(--safe-top, 0px) + 1.5rem)',
+                paddingBottom: 'calc(var(--safe-bottom, 0px) + 1.5rem)'
+              }}
+              className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-white z-[80] p-6 flex flex-col justify-between shadow-2xl overflow-y-auto"
             >
               <div className="space-y-6">
                 <div className="flex items-center justify-between border-b border-[#E8E5DF] pb-4">
@@ -382,6 +391,7 @@ export const Shop: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
+      </Portal>
 
       {/* ─── 4. MAIN PRODUCT GRID ───────────────────────────────────── */}
       <main className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">

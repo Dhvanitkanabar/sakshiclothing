@@ -8,6 +8,8 @@ export interface PincodeInfo {
   city: string;
   state: string;
   district?: string;
+  lat?: number;
+  lng?: number;
 }
 
 // 3-digit prefix district mapping for major hubs and standard postal clusters
@@ -197,6 +199,22 @@ const TWO_DIGIT_STATES: Record<string, string> = {
   '85': 'Bihar'
 };
 
+const PIN_CENTERS: Record<string, { lat: number; lng: number }> = {
+  '395': { lat: 21.1702, lng: 72.8311 },
+  '394': { lat: 21.2179, lng: 72.8856 },
+  '380': { lat: 23.0225, lng: 72.5714 },
+  '390': { lat: 22.3072, lng: 73.1812 },
+  '360': { lat: 22.3039, lng: 70.8022 },
+  '400': { lat: 19.0760, lng: 72.8777 },
+  '411': { lat: 18.5204, lng: 73.8567 },
+  '110': { lat: 28.6139, lng: 77.2090 },
+  '560': { lat: 12.9716, lng: 77.5946 },
+  '600': { lat: 13.0827, lng: 80.2707 },
+  '500': { lat: 17.3850, lng: 78.4867 },
+  '700': { lat: 22.5726, lng: 88.3639 },
+  '302': { lat: 26.9124, lng: 75.7873 },
+};
+
 /**
  * Instantly resolve a 6-digit Indian PIN code to City and State
  */
@@ -205,10 +223,12 @@ export function lookupIndianPincode(pincode: string): PincodeInfo | null {
   if (cleanPin.length !== 6) return null;
 
   const prefix3 = cleanPin.substring(0, 3);
+  const center = PIN_CENTERS[prefix3];
   if (THREE_DIGIT_DISTRICTS[prefix3]) {
     return {
       city: THREE_DIGIT_DISTRICTS[prefix3].city,
-      state: THREE_DIGIT_DISTRICTS[prefix3].state
+      state: THREE_DIGIT_DISTRICTS[prefix3].state,
+      ...(center ? { lat: center.lat, lng: center.lng } : {})
     };
   }
 

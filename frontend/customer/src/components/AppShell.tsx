@@ -53,18 +53,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children, theme = 'light' })
         isDarkRoute ? 'bg-[#120F13] text-[#FAF8F5]' : 'bg-[#FAF8F5] text-[#1A1A1A]'
       }`}
     >
-      <main 
-        className="flex-1 w-full flex flex-col"
-        style={{
-          paddingBottom: isAuthRoute 
-            ? '0px' 
-            : 'calc(var(--bottom-nav-h, 60px) + var(--safe-bottom, 0px) + 24px)'
-        }}
-      >
+      <main className="flex-1 w-full flex flex-col">
         {children}
       </main>
-      {/* Universal Body-Level Portal Target for Modals, Drawers & Overlays */}
-      <div id="app-portal-root" className="relative z-[70]" />
+      {/* Body-level unclipped portal mount (z-index managed by individual overlays) */}
+      <div id="app-portal-root" />
     </div>
   );
 };

@@ -369,7 +369,7 @@ const TrackOrder: React.FC = () => {
                     </button>
                   </div>
                   <p className="text-[11px] text-white/70 mt-0.5">
-                    {order.tracking?.courierName || 'Express Courier Partner'}
+                    {order.tracking?.courierName || 'Standard Courier Partner'}
                   </p>
                 </div>
               </div>

@@ -29,8 +29,22 @@ export const AuthPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [clerkTimedOut, setClerkTimedOut] = useState(false);
 
   const otpInputsRef = useRef<(HTMLInputElement | null)[]>([]);
+
+  // 12-second safeguard if Clerk JS SDK fails to hydrate inside WebView
+  useEffect(() => {
+    if (clerkLoaded) {
+      setClerkTimedOut(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setClerkTimedOut(true);
+      console.error('[AuthPage] Clerk authentication client timed out after 12s.');
+    }, 12000);
+    return () => clearTimeout(timer);
+  }, [clerkLoaded]);
 
   // Check if running inside native Android WebView or Capacitor wrapper
   // Google OAuth intentionally blocks embedded WebViews with 403 disallowed_useragent
@@ -55,8 +69,39 @@ export const AuthPage: React.FC = () => {
   const returnUrl = (location.state as any)?.from?.pathname || sessionStorage.getItem('authRedirectUrl') || '/';
 
   if (!clerkLoaded) {
+    if (clerkTimedOut) {
+      return (
+        <div className="min-h-[100dvh] w-full bg-[#120F13] text-[#FAF8F5] flex flex-col items-center justify-center p-6 text-center space-y-5">
+          <div className="w-14 h-14 rounded-full bg-[#7B1E2B]/30 border border-[#C6A15B]/40 flex items-center justify-center text-[#C6A15B]">
+            <ShieldCheck size={26} />
+          </div>
+          <div className="max-w-sm space-y-2">
+            <h1 className="font-serif text-2xl text-white">Sign-In Service Unreachable</h1>
+            <p className="text-xs text-[#A89FA9] leading-relaxed">
+              Authentication is taking longer than expected to initialize. Please check your internet connection and tap Retry.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="flex-1 min-h-[48px] px-5 py-3 bg-[#7B1E2B] hover:bg-[#621721] text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
+            >
+              <RotateCw size={14} />
+              <span>Retry</span>
+            </button>
+            <Link
+              to="/shop"
+              className="flex-1 min-h-[48px] px-5 py-3 bg-white/10 hover:bg-white/15 text-white rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center justify-center"
+            >
+              Browse Store
+            </Link>
+          </div>
+        </div>
+      );
+    }
     return (
-      <div className="h-screen w-screen bg-[#111111] flex items-center justify-center">
+      <div className="min-h-[100dvh] w-full bg-[#120F13] flex items-center justify-center">
         <Loader2 className="text-[#C6A15B] animate-spin" size={32} />
       </div>
     );
@@ -318,6 +363,19 @@ export const AuthPage: React.FC = () => {
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-10 flex items-center justify-center">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           
+          {/* Mobile Brand Gradient Strip (Compact) */}
+          <div className="lg:hidden w-full max-w-[420px] mx-auto px-5 py-4 rounded-2xl bg-gradient-to-r from-[#261C28] via-[#37142E] to-[#1D161F] border border-[#3E2B40] flex items-center justify-between gap-3">
+            <div className="text-left">
+              <span className="text-[9.5px] font-bold uppercase tracking-[0.22em] text-[#C6A15B] block">
+                Patron Access · Surat
+              </span>
+              <p className="font-serif text-sm text-white font-medium mt-0.5">
+                Orders, GST Invoices & Rewards
+              </p>
+            </div>
+            <Sparkles size={18} className="text-[#C6A15B] shrink-0" />
+          </div>
+
           {/* Left Editorial Panel (Tablet/Desktop Only) */}
           <div className="hidden lg:flex lg:col-span-6 flex-col justify-between p-10 rounded-3xl bg-gradient-to-br from-[#261C28] via-[#1D161F] to-[#120F13] border border-[#3E2B40] shadow-2xl min-h-[520px]">
             <div className="space-y-4">
@@ -509,17 +567,18 @@ export const AuthPage: React.FC = () => {
                     {otp.map((digit, idx) => (
                       <input
                         key={idx}
-                        ref={(el) => (otpInputsRef.current[idx] = el)}
+                        ref={(el) => { otpInputsRef.current[idx] = el; }}
                         type="text"
                         inputMode="numeric"
+                        autoComplete={idx === 0 ? 'one-time-code' : 'off'}
                         pattern="[0-9]*"
                         maxLength={6}
                         value={digit}
                         onChange={(e) => handleOtpChange(idx, e.target.value)}
                         onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                         autoFocus={idx === 0}
-                        className="w-11 sm:w-12 h-13 sm:h-14 bg-[#140F16] border border-[#3E2B40] focus:border-[#C6A15B] rounded-xl text-center text-xl font-mono font-bold text-[#C6A15B] focus:outline-none transition-colors"
-                        aria-label={`Digit ${idx + 1}`}
+                        className="w-11 sm:w-12 h-12 sm:h-14 bg-[#140F16] border border-[#3E2B40] focus:border-[#C6A15B] focus:ring-2 focus:ring-[#C6A15B]/30 rounded-xl text-center text-xl font-mono font-bold text-[#C6A15B] focus:outline-none transition-colors"
+                        aria-label={`Verification code digit ${idx + 1}`}
                       />
                     ))}
                   </div>
@@ -574,7 +633,7 @@ export const AuthPage: React.FC = () => {
       >
         <span className="flex items-center gap-2 text-white/70">
           <ShieldCheck size={14} className="text-[#C6A15B]" />
-          <span>Secure TLS sign-in & one-time code authentication</span>
+          <span>Secure sign-in & one-time code authentication</span>
         </span>
 
         <div className="flex items-center gap-4">

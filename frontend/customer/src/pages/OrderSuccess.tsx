@@ -181,7 +181,7 @@ export const OrderSuccess: React.FC = () => {
             <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E8E5DF] space-y-1">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1A1A1A]">
                 <Truck size={14} className="text-[#7B1E2B]" />
-                <span>Express Courier</span>
+                <span>Standard Courier</span>
               </div>
               <p className="text-[11px] text-[#6B7280] leading-relaxed">
                 Dispatches within 24 hours. Estimated delivery in 2-4 business days.

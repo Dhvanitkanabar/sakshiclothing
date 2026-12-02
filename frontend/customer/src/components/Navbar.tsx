@@ -31,6 +31,7 @@ import type { Product } from '../types';
 import { BUSINESS_CONFIG } from '../config/business';
 import { getSavedPincode, checkPincodeDelivery, PincodeResult } from '../utils/pincode';
 import PincodeModal from './PincodeModal';
+import Portal from './Portal';
 
 // Patron Account Pill & Dropdown
 const UserDropdownMenu = () => {
@@ -395,15 +396,22 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      {/* ─── SCROLL PROGRESS INDICATOR ─────────────────────────────────── */}
+      {/* ─── SAFE-TOP STATUS BAR SCRIM & SCROLL PROGRESS INDICATOR ───────── */}
+      <div
+        aria-hidden="true"
+        className={`fixed top-0 left-0 right-0 z-[45] pointer-events-none transition-colors duration-200 ${
+          isScrolled ? 'bg-white/98 backdrop-blur-md' : 'bg-[#7B1E2B]'
+        }`}
+        style={{ height: 'var(--safe-top, env(safe-area-inset-top, 0px))' }}
+      />
       <motion.div
-        className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#7B1E2B] via-[#C6A15B] to-[#7B1E2B] origin-left z-50 pointer-events-none"
-        style={{ scaleX }}
+        className="fixed left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#7B1E2B] via-[#C6A15B] to-[#7B1E2B] origin-left z-50 pointer-events-none"
+        style={{ scaleX, top: 'var(--safe-top, env(safe-area-inset-top, 0px))' }}
       />
 
       {/* ─── 1. TOP ANNOUNCEMENT TICKER WITH WORKING PIN CHECK ───────────── */}
       <div 
-        className="w-full bg-[#7B1E2B] text-white text-[11px] font-sans border-b border-[#621721] relative z-50 transition-all duration-300"
+        className="w-full bg-[#7B1E2B] text-white text-[11px] font-sans border-b border-[#621721] relative z-40 transition-all duration-300"
         style={{ paddingTop: 'var(--safe-top, env(safe-area-inset-top, 0px))' }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-8 sm:h-9 flex items-center justify-between gap-2">
@@ -452,20 +460,20 @@ export const Navbar: React.FC = () => {
 
       {/* ─── 2. CLEAN WHITE STICKY NAVBAR THAT SHRINKS ON SCROLL ───────── */}
       <header 
-        className={`w-full sticky top-0 z-40 transition-all duration-300 ${
+        className={`w-full sticky z-40 transition-colors duration-200 ${
           isScrolled
-            ? 'bg-white/98 backdrop-blur-md border-b border-[#E8E5DF] shadow-xs py-2'
+            ? 'bg-white/98 backdrop-blur-md border-b border-[#E8E5DF] shadow-xs py-2.5'
             : 'bg-white border-b border-[#E8E5DF] py-3.5'
         }`}
-        style={isScrolled ? { paddingTop: 'var(--safe-top, env(safe-area-inset-top, 0px))' } : undefined}
+        style={{ top: 'var(--safe-top, env(safe-area-inset-top, 0px))' }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-3 sm:px-8 flex items-center justify-between gap-1.5 sm:gap-4">
           
           {/* ZONE 1 (LEFT): Mobile Menu Trigger + Brand Logo */}
-          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-4 min-w-0">
             <button
               onClick={() => setIsMenuOpen(true)}
-              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 -ml-1 rounded-full text-[#111111] hover:bg-[#FDF4F5] hover:text-[#7B1E2B] transition-colors active:scale-95"
+              className="lg:hidden min-w-[40px] min-h-[44px] flex items-center justify-center p-2 -ml-1 rounded-full text-[#111111] hover:bg-[#FDF4F5] hover:text-[#7B1E2B] transition-colors active:scale-95 shrink-0"
               aria-label="Open Navigation Menu"
             >
               <Menu size={22} />
@@ -474,27 +482,28 @@ export const Navbar: React.FC = () => {
             {/* SAKSHI Brand Wordmark */}
             <div 
               onClick={() => {
-                if (!window.__sakshiTapCount) window.__sakshiTapCount = 0;
-                window.__sakshiTapCount += 1;
-                clearTimeout(window.__sakshiTapTimer);
-                window.__sakshiTapTimer = setTimeout(() => { window.__sakshiTapCount = 0; }, 1500);
-                if (window.__sakshiTapCount >= 5) {
-                  window.__sakshiTapCount = 0;
+                const win = window as any;
+                if (!win.__sakshiTapCount) win.__sakshiTapCount = 0;
+                win.__sakshiTapCount += 1;
+                clearTimeout(win.__sakshiTapTimer);
+                win.__sakshiTapTimer = setTimeout(() => { win.__sakshiTapCount = 0; }, 1500);
+                if (win.__sakshiTapCount >= 5) {
+                  win.__sakshiTapCount = 0;
                   window.dispatchEvent(new CustomEvent('sakshi-toggle-debug-overlay'));
                 }
               }}
-              className="inline-block"
+              className="inline-block min-w-0"
             >
-              <Link to="/" className="flex flex-col group select-none focus:outline-none">
+              <Link to="/" className="flex flex-col group select-none focus:outline-none min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className={`font-serif font-bold tracking-[0.16em] text-[#111111] group-hover:text-[#7B1E2B] transition-all duration-300 ${
-                    isScrolled ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'
+                  <span className={`font-serif font-bold tracking-[0.12em] sm:tracking-[0.16em] text-[#111111] group-hover:text-[#7B1E2B] transition-all duration-300 ${
+                    isScrolled ? 'text-xl sm:text-2xl' : 'text-xl sm:text-3xl'
                   }`}>
                     SAKSHI
                   </span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#7B1E2B] group-hover:bg-[#C6A15B] transition-colors" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#7B1E2B] group-hover:bg-[#C6A15B] transition-colors shrink-0" />
                 </div>
-                <span className="text-[9px] font-sans font-semibold tracking-[0.22em] uppercase text-[#5C5855] group-hover:text-[#7B1E2B] transition-colors">
+                <span className="text-[8px] sm:text-[9px] font-sans font-semibold tracking-[0.12em] sm:tracking-[0.22em] uppercase text-[#5C5855] group-hover:text-[#7B1E2B] transition-colors truncate">
                   Fashion & Imitation Jewels
                 </span>
               </Link>
@@ -594,7 +603,7 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* ZONE 3 (RIGHT): Search, Wishlist, Cart & Profile */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
             {/* Live Search Trigger Button */}
             <button
               onClick={() => setIsSearchOpen(true)}
@@ -605,10 +614,10 @@ export const Navbar: React.FC = () => {
               <Search size={19} />
             </button>
 
-            {/* Wishlist Link */}
+            {/* Wishlist Link (hidden on narrow mobile where BottomNav Saved tab serves this role) */}
             <Link
               to="/wishlist"
-              className="min-w-[44px] min-h-[44px] rounded-full transition-colors flex items-center justify-center text-[#111111] hover:text-[#7B1E2B] hover:bg-[#FDF4F5] relative active:scale-95"
+              className="hidden sm:flex min-w-[44px] min-h-[44px] rounded-full transition-colors items-center justify-center text-[#111111] hover:text-[#7B1E2B] hover:bg-[#FDF4F5] relative active:scale-95"
               aria-label="Saved Wishlist"
               title="Saved items"
             >
@@ -655,7 +664,7 @@ export const Navbar: React.FC = () => {
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-full text-xs font-semibold uppercase tracking-wider transition-all active:scale-95 bg-[#7B1E2B] hover:bg-[#621721] text-white shadow-xs"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-w-[44px] min-h-[44px] rounded-full text-xs font-semibold uppercase tracking-wider transition-all active:scale-95 bg-[#7B1E2B] hover:bg-[#621721] text-white shadow-xs"
                 aria-label="Sign In"
               >
                 <User size={14} />
@@ -667,11 +676,15 @@ export const Navbar: React.FC = () => {
         </div>
       </header>
 
-      {/* ─── 3. REAL-TIME SEARCH MODAL WITH LIVE SUGGESTIONS ───────────── */}
+      {/* ─── 3, 4 & 5. PORTAL MODALS & DRAWERS (IMMUNE TO TRANSFORMS) ───── */}
+      <Portal>
       <AnimatePresence>
         {isSearchOpen && (
           <div
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-start justify-center pt-12 sm:pt-20 px-4 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search Products"
+            className="fixed inset-0 z-[90] bg-black/50 backdrop-blur-xs flex items-start justify-center pt-12 sm:pt-20 px-4 overflow-y-auto"
             style={{ paddingTop: 'calc(var(--safe-top, 0px) + 2.5rem)' }}
             onClick={() => setIsSearchOpen(false)}
           >
@@ -853,6 +866,9 @@ export const Navbar: React.FC = () => {
             />
 
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile Navigation Menu"
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
@@ -861,7 +877,7 @@ export const Navbar: React.FC = () => {
                 paddingTop: 'calc(var(--safe-top, 0px) + 1.5rem)',
                 paddingBottom: 'calc(var(--safe-bottom, 0px) + 1.5rem)'
               }}
-              className="fixed inset-y-0 left-0 w-full max-w-[340px] bg-white z-50 p-6 flex flex-col justify-between text-[#111111] shadow-2xl lg:hidden overflow-y-auto"
+              className="fixed inset-y-0 left-0 w-full max-w-[340px] bg-white z-[80] p-6 flex flex-col justify-between text-[#111111] shadow-2xl lg:hidden overflow-y-auto"
             >
               <div className="space-y-4">
                 {/* Drawer Header */}
@@ -1028,6 +1044,7 @@ export const Navbar: React.FC = () => {
           }
         }}
       />
+      </Portal>
     </>
   );
 };

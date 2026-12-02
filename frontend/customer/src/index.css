@@ -85,12 +85,14 @@
     scroll-behavior: smooth;
     background-color: var(--bg-primary);
     color: var(--text-primary);
+    overflow-x: clip;
   }
 
   body {
     font-family: var(--font-sans);
     background-color: var(--bg-primary);
     color: var(--text-primary);
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
@@ -103,6 +105,19 @@
     padding-right: var(--safe-right, env(safe-area-inset-right, 0px));
   }
 
+  /* Desktop has no bottom nav, so --bottom-nav-h is 0px on lg+ screens */
+  @media (min-width: 1024px) {
+    :root {
+      --bottom-nav-h: 0px;
+    }
+  }
+
+  /* Guarantee Sonner Toasts sit safely below status bar clock and display cutout */
+  [data-sonner-toaster][data-y-position="top"] {
+    top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 12px) !important;
+    z-index: var(--z-toast, 110) !important;
+  }
+
   /* Automatically hide mobile navigation when IME virtual keyboard is active */
   [data-keyboard-open="true"] nav[aria-label="Mobile Navigation"] {
     display: none !important;
@@ -113,7 +128,13 @@
     -webkit-overflow-scrolling: touch;
     touch-action: pan-x pan-y;
     overscroll-behavior-x: contain;
-    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .touch-rail::-webkit-scrollbar {
+    display: none;
   }
 
   /* iOS inline video defaults */

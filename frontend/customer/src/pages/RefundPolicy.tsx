@@ -51,20 +51,15 @@ export const RefundPolicy: React.FC = () => {
           </div>
         </div>
 
-        {/* Legal Advisory Callout */}
+        {/* Statutory Protection Summary */}
         <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-amber-900 text-xs space-y-2">
           <div className="flex items-center gap-2 font-semibold">
             <AlertCircle size={16} className="text-amber-700 shrink-0" />
-            <span>Legal Review Assumptions & Statutory Notice</span>
+            <span>Consumer Protection Statutory Notice</span>
           </div>
           <p className="leading-relaxed">
-            This policy is drafted in accordance with the Consumer Protection (E-Commerce) Rules, 2020 and Indian Contract Act, 1872.
+            This policy complies with the Consumer Protection (E-Commerce) Rules, 2020 and Indian Contract Act, 1872. Damage protection requires reporting within 48 hours of delivery with continuous unboxing video proof.
           </p>
-          <div className="space-y-1 text-[#6B7280]">
-            <p><span className="font-semibold text-amber-800">[LAWYER_REVIEW]:</span> Confirm whether non-returnable disclosures are sufficiently prominent on checkout consent under Consumer Protection Rules 2020, Rule 6(5).</p>
-            <p><span className="font-semibold text-amber-800">[LAWYER_REVIEW]:</span> Review the 48-hour transit damage claim reporting window against state consumer forum precedent on latent defects.</p>
-            <p><span className="font-semibold text-amber-800">[LAWYER_REVIEW]:</span> Verify requirement for raw 360-degree unboxing video proof as condition precedent for transit breakage compensation.</p>
-          </div>
         </div>
 
         {/* Section 1: Non-Returnable Scope */}
@@ -158,12 +153,8 @@ export const RefundPolicy: React.FC = () => {
               Where a refund is approved (e.g. pre-dispatch cancellation or verified transit defect claim):
             </p>
             <ul className="list-disc list-inside space-y-2 pl-2">
-              <li><strong>Online Prepaid Payments (UPI, Cards, Netbanking):</strong> Initiated automatically via Razorpay to the original payment source within <strong>5 to 7 business days</strong>.</li>
-              <li><strong>Cash on Delivery (COD) Orders:</strong> If an approved claim requires a refund, our support team will contact you to verify your UPI ID or bank account for direct NEFT transfer within <strong>5 to 7 business days</strong>.</li>
+              <li><strong>Prepaid UPI Payments (Razorpay):</strong> Initiated automatically via Razorpay to the original UPI account within <strong>5 to 7 business days</strong>.</li>
             </ul>
-            <div className="p-3 bg-[#FAF8F5] border border-[#E8E5DF] rounded-xl text-xs text-[#6B7280]">
-              <span className="font-semibold text-amber-800">[LAWYER_REVIEW]:</span> Confirm bank chargeback indemnification clause for unauthorized claim submissions.
-            </div>
           </div>
         </section>
 

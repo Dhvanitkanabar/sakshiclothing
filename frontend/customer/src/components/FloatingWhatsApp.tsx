@@ -1,33 +1,48 @@
-// Reading this as: Floating WhatsApp Action Button for Sakshi Clothing Indian Fashion & Jewellery, providing instant customer support and order inquiries directly to our Surat team. Dials: VARIANCE [8] / MOTION [6] / DENSITY [4].
+// Reading this as: Floating WhatsApp Action Button for Sakshi Clothing Indian Fashion & Jewellery, providing instant customer support while never overlapping bottom navigation, modals, or checkout bars. Dials: VARIANCE [8] / MOTION [6] / DENSITY [4].
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { MessageCircle } from 'lucide-react';
+import { useCart } from '../context/CartContext';
 import { BUSINESS_CONFIG } from '../config/business';
 
 export const FloatingWhatsApp: React.FC = () => {
   const [showTooltip, setShowTooltip] = useState(false);
+  const [hasOpenModal, setHasOpenModal] = useState(false);
   const location = useLocation();
+  const { isCartOpen } = useCart();
 
-  const isHiddenPage = 
+  useEffect(() => {
+    const checkModalState = () => {
+      const activeModal = document.querySelector('[aria-modal="true"], [role="dialog"], [data-blocks-fab="true"]');
+      setHasOpenModal(Boolean(activeModal));
+    };
+
+    checkModalState();
+    const observer = new MutationObserver(checkModalState);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-modal', 'role', 'data-blocks-fab'] });
+    return () => observer.disconnect();
+  }, [location.pathname]);
+
+  const isHiddenPage =
     location.pathname === '/checkout' ||
     location.pathname === '/cart' ||
     location.pathname === '/order-success' ||
+    location.pathname === '/payment-retry' ||
     location.pathname.startsWith('/product/') ||
     location.pathname.startsWith('/login') ||
     location.pathname.startsWith('/signup') ||
     location.pathname.startsWith('/auth');
 
-  if (isHiddenPage) return null;
+  if (isHiddenPage || isCartOpen || hasOpenModal) return null;
 
   const whatsappUrl = `${BUSINESS_CONFIG.whatsappUrl}?text=${encodeURIComponent(
     'Hello Sakshi Clothing team, I would like to inquire about your clothing and jewellery collection.'
   )}`;
 
   return (
-    <aside 
-      aria-label="Quick Customer Support" 
-      className="fixed z-[60] flex items-center gap-3 right-5 lg:right-6 lg:bottom-6 transition-all duration-300"
+    <aside
+      aria-label="Quick Customer Support"
+      className="fixed z-[60] flex items-center gap-3 right-5 lg:right-6 transition-all duration-300"
       style={{
         bottom: 'calc(var(--bottom-nav-h, 60px) + var(--safe-bottom, 0px) + 16px)'
       }}

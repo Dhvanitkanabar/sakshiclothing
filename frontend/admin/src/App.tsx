@@ -35,7 +35,7 @@ function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-      <Toaster position="top-right" richColors closeButton />
+      <Toaster position="top-right" richColors closeButton offset="calc(var(--safe-top, 0px) + 12px)" />
       <BrowserRouter>
       <Suspense fallback={<div className="flex h-screen items-center justify-center">Loading Admin...</div>}>
         <Routes>

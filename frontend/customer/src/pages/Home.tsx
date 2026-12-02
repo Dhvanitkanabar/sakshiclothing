@@ -288,15 +288,9 @@ export const Home: React.FC = () => {
 
   return (
     <div className="bg-[#FAF8F5] text-[#111111] min-h-screen selection:bg-[#7B1E2B] selection:text-white overflow-x-hidden font-sans">
-      {/* Dynamic Top Scroll Progress Indicator */}
-      <motion.div
-        style={{ scaleX: pageScrollProgress }}
-        className="fixed top-0 left-0 right-0 h-1 bg-[#7B1E2B] origin-left z-[150] pointer-events-none"
-      />
-
       <SEOHead
         title="Sakshi Clothing | Everyday Indian Fashion & Imitation Jewellery | Surat"
-        description={`Everyday sarees, kurti sets, and skin-friendly imitation jewellery dispatched directly from Surat. Free shipping above ₹${BUSINESS_CONFIG.policies.freeShippingThreshold} with instant UPI checkout.`}
+        description={`Everyday sarees, kurti sets, and imitation jewellery dispatched directly from Surat. Free shipping above ₹${BUSINESS_CONFIG.policies.freeShippingThreshold} with instant UPI checkout.`}
         jsonLd={getOrganizationSchema()}
       />
 
@@ -438,7 +432,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* ─── 2. SECTION 2 (EVEN): OFFER MARQUEE STRIP (SLIDE FROM RIGHT) ── */}
-      <Reveal variant="fromRight" className="w-full">
+      <Reveal variant="fromRight" className="w-full overflow-x-clip">
         <section className="bg-white border-b border-[#E8E5DF] py-3.5 overflow-hidden select-none">
           <div className="animate-marquee flex items-center gap-8 text-xs font-medium text-[#5C5855]">
             <span className="flex items-center gap-2">
@@ -486,8 +480,8 @@ export const Home: React.FC = () => {
         </section>
       </Reveal>
 
-      {/* Seasonal Festive Countdown Bar */}
-      <OfferCountdown />
+      {/* Seasonal Festive Countdown Bar (rendered only if admin sets an active campaign endDate) */}
+      <OfferCountdown offer={(homepageData as any)?.activeOffer || null} />
 
       {/* Transition: Self-drawing thin gold line */}
       <SectionTransition type="goldLine" />
@@ -953,26 +947,31 @@ export const Home: React.FC = () => {
                 </div>
               </Reveal>
 
-              {/* Macro Showcase Frame with Arched Mask from Left */}
+              {/* Macro Showcase Frame with Real Product Data */}
               <Reveal variant="maskReveal" delay={0.1} className="lg:col-span-6">
                 <div className="relative mx-auto max-w-md lg:max-w-none">
                   <div className="relative aspect-[4/5] rounded-t-[5rem] rounded-b-3xl overflow-hidden border-2 border-[#C6A15B]/40 shadow-2xl bg-[#621721]">
                     <img
-                      src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=900&q=80"
-                      alt="Imitation Jewellery Macro Detail"
+                      src={jewelleryProducts[0]?.image || 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=900&q=80'}
+                      alt={jewelleryProducts[0]?.name || 'Imitation Jewellery Macro Detail'}
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
-                    
-                    <div className="absolute bottom-5 left-5 right-5 bg-black/60 backdrop-blur-md rounded-2xl p-4 border border-white/15 text-white flex items-center justify-between">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#C6A15B]">Featured Accent</p>
-                        <p className="font-serif text-sm font-semibold truncate">Kundan Choker & Drop Earrings</p>
-                      </div>
-                      <span className="text-xs font-bold text-white bg-[#C6A15B] px-3 py-1 rounded-full">
-                        ₹999
-                      </span>
-                    </div>
+
+                    {jewelleryProducts[0] && (
+                      <Link
+                        to={`/product/${jewelleryProducts[0].id}`}
+                        className="absolute bottom-5 left-5 right-5 bg-black/65 backdrop-blur-md rounded-2xl p-4 border border-white/15 text-white flex items-center justify-between gap-3 hover:bg-black/80 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#C6A15B]">Featured Accent</p>
+                          <p className="font-serif text-sm font-semibold truncate">{jewelleryProducts[0].name}</p>
+                        </div>
+                        <span className="text-xs font-bold text-white bg-[#C6A15B] px-3 py-1 rounded-full shrink-0">
+                          ₹{Number(jewelleryProducts[0].price).toLocaleString('en-IN')}
+                        </span>
+                      </Link>
+                    )}
                   </div>
                 </div>
               </Reveal>
@@ -1042,7 +1041,7 @@ export const Home: React.FC = () => {
       {/* Transition: Animated Marquee Strip Divider */}
       <SectionTransition 
         type="marqueeRibbon" 
-        marqueeText="SURAT WEAVING HERITAGE · ART SILK & COTTON KURTIS · HYPOALLERGENIC JEWELS" 
+        marqueeText="SURAT WEAVING HERITAGE · ART SILK & COTTON KURTIS · IMITATION JEWELLERY" 
       />
 
       {/* ─── 8. SECTION 8 (EVEN): REVIEWS MARQUEE ───────────────────────── */}
@@ -1061,11 +1060,11 @@ export const Home: React.FC = () => {
 
           {/* Testimonial rail from Left */}
           <Reveal variant="fromLeft" delay={0.1}>
-            <div className="flex gap-6 overflow-x-auto no-scrollbar pb-4 touch-pan-x overscroll-x-contain touch-rail">
+            <div className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-4 px-5 sm:px-8 snap-x snap-mandatory touch-pan-x overscroll-x-contain touch-rail">
               {reviews.map((r: any, idx: number) => (
                 <div 
                   key={r._id || idx}
-                  className="w-[300px] sm:w-[350px] shrink-0 bg-[#FAF8F5] rounded-3xl p-6 border border-[#E8E5DF] flex flex-col justify-between space-y-4"
+                  className="w-[280px] sm:w-[350px] shrink-0 snap-start bg-[#FAF8F5] rounded-3xl p-6 border border-[#E8E5DF] flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center gap-1 text-[#C6A15B]">
@@ -1171,7 +1170,7 @@ export const Home: React.FC = () => {
       <SectionTransition type="goldLine" />
 
       {/* ─── 10. SECTION 10 (EVEN): SURAT ASSURANCE BADGES (FROM RIGHT) ──── */}
-      <Reveal variant="fromRight" className="max-w-7xl mx-auto px-5 sm:px-8 py-6">
+      <Reveal variant="fromRight" className="max-w-7xl mx-auto px-5 sm:px-8 py-6 overflow-x-clip">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 rounded-3xl bg-white border border-[#E8E5DF] shadow-xs text-center">
           <div className="flex flex-col items-center gap-1.5 p-2">
             <Truck size={22} className="text-[#7B1E2B]" />

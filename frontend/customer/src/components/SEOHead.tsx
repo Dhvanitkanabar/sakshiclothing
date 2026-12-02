@@ -119,7 +119,7 @@ export const getOrganizationSchema = () => ({
   name: BUSINESS_CONFIG.storeName,
   url: SITE_URL,
   logo: `${SITE_URL}/favicon.svg`,
-  description: 'Specialist retailer of handcrafted Indian textiles, sarees, lehengas, and hypoallergenic imitation artificial jewellery.',
+  description: 'Indian ethnic apparel, festive sarees, kurtis, and imitation jewellery from Surat.',
   email: BUSINESS_CONFIG.supportEmail,
   telephone: BUSINESS_CONFIG.supportPhone,
   priceRange: '₹₹',

@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { AlertCircle, RefreshCw, ArrowLeft, ShieldCheck, CreditCard } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../components/ui/Button';
+import { mapErrorMessage } from '../lib/errorMapper';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -39,7 +40,8 @@ const PaymentRetry: React.FC = () => {
       const intentData = await intentRes.json();
 
       if (!intentData.success) {
-        toast.error(intentData.message || 'Failed to initialize payment gateway.');
+        const friendly = mapErrorMessage(intentData.message || 'Failed to initialize payment gateway.');
+        toast.error(`${friendly.userMessage} (${friendly.referenceCode})`);
         setLoading(false);
         return;
       }
@@ -125,7 +127,7 @@ const PaymentRetry: React.FC = () => {
 
         <div className="pt-4 border-t border-[#E8E5DF] flex items-center justify-center gap-2 text-[11px] text-[#6B7280]">
           <ShieldCheck size={14} className="text-[#C6A15B]" />
-          <span>100% Encrypted & Insured Checkout</span>
+          <span>TLS-Encrypted & Insured Checkout</span>
         </div>
       </motion.div>
     </div>

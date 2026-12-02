@@ -1,7 +1,7 @@
 /**
  * Sakshi Clothing — Indian Postal PIN Code Delivery Estimator
  * Dispatches from Surat Atelier / Warehouse (PIN 394105, Gujarat)
- * Supports all 19,000+ serviceable India Post / Delhivery / Shiprocket PIN codes.
+ * Supports all serviceable India Post / Delhivery / Shiprocket PIN codes.
  */
 
 import { BUSINESS_CONFIG } from '../config/business';
@@ -11,7 +11,7 @@ export interface PincodeResult {
   isServiceable: boolean;
   city?: string;
   state?: string;
-  region: 'Surat Local' | 'Gujarat Express' | 'West India' | 'North India' | 'South India' | 'East & North-East' | 'National';
+  region: 'Surat Local' | 'Gujarat Regional' | 'West India' | 'North India' | 'South India' | 'East & North-East' | 'National';
   estimatedDays: string;
   deliveryDateStr: string;
   codAvailable: boolean;
@@ -63,9 +63,9 @@ export function checkPincodeDelivery(rawPin: string): PincodeResult {
       region: 'Surat Local',
       estimatedDays: '1–2 Business Days',
       deliveryDateStr: `by ${addDays(2)}`,
-      codAvailable: true,
+      codAvailable: false,
       freeShippingThreshold: BUSINESS_CONFIG.policies.freeShippingThreshold,
-      message: 'Same-City Express Delivery available directly from our Surat hub.',
+      message: 'Local prepaid courier dispatch from our Surat hub.',
     };
   }
 
@@ -76,12 +76,12 @@ export function checkPincodeDelivery(rawPin: string): PincodeResult {
       isServiceable: true,
       city: 'Gujarat Hub',
       state: 'Gujarat',
-      region: 'Gujarat Express',
+      region: 'Gujarat Regional',
       estimatedDays: '2–3 Business Days',
       deliveryDateStr: `by ${addDays(3)}`,
-      codAvailable: true,
+      codAvailable: false,
       freeShippingThreshold: BUSINESS_CONFIG.policies.freeShippingThreshold,
-      message: 'Express intra-state courier transit with Cash on Delivery.',
+      message: 'Intra-state prepaid courier transit from Surat.',
     };
   }
 
@@ -95,9 +95,9 @@ export function checkPincodeDelivery(rawPin: string): PincodeResult {
       region: 'West India',
       estimatedDays: '2–4 Business Days',
       deliveryDateStr: `by ${addDays(4)}`,
-      codAvailable: true,
+      codAvailable: false,
       freeShippingThreshold: BUSINESS_CONFIG.policies.freeShippingThreshold,
-      message: 'Fast Western transit via air & surface express.',
+      message: 'Western regional prepaid courier transit.',
     };
   }
 
@@ -111,9 +111,9 @@ export function checkPincodeDelivery(rawPin: string): PincodeResult {
       region: 'North India',
       estimatedDays: '3–5 Business Days',
       deliveryDateStr: `by ${addDays(5)}`,
-      codAvailable: true,
+      codAvailable: false,
       freeShippingThreshold: BUSINESS_CONFIG.policies.freeShippingThreshold,
-      message: 'Pan-India standard delivery with real-time tracking.',
+      message: 'Pan-India standard prepaid delivery with live tracking.',
     };
   }
 
@@ -127,9 +127,9 @@ export function checkPincodeDelivery(rawPin: string): PincodeResult {
       region: 'South India',
       estimatedDays: '3–5 Business Days',
       deliveryDateStr: `by ${addDays(5)}`,
-      codAvailable: true,
+      codAvailable: false,
       freeShippingThreshold: BUSINESS_CONFIG.policies.freeShippingThreshold,
-      message: 'Express air-cargo transit to all major southern metros & towns.',
+      message: 'Prepaid air & surface courier transit to southern metros & towns.',
     };
   }
 
@@ -142,9 +142,9 @@ export function checkPincodeDelivery(rawPin: string): PincodeResult {
     region: 'East & North-East',
     estimatedDays: '4–7 Business Days',
     deliveryDateStr: `by ${addDays(7)}`,
-    codAvailable: true,
+    codAvailable: false,
     freeShippingThreshold: BUSINESS_CONFIG.policies.freeShippingThreshold,
-    message: 'Nationwide coverage across 19,000+ PIN codes with COD.',
+    message: 'Pan-India prepaid courier coverage with online UPI checkout.',
   };
 }
 

@@ -35,7 +35,7 @@ export const ColourStory: React.FC<ColourStoryProps> = ({ products }) => {
     : products.filter(p => 
         p.name.toLowerCase().includes(activeSwatch.name.toLowerCase().split(' ')[1] || '') ||
         p.category?.toLowerCase().includes('jewel') ||
-        p.tags?.some((t: string) => t.toLowerCase().includes(activeSwatch.id))
+        (p as any).tags?.some((t: string) => t.toLowerCase().includes(activeSwatch.id))
       ).slice(0, 8);
 
   const displayList = filteredProducts.length > 0 ? filteredProducts : products.slice(0, 8);
@@ -91,7 +91,7 @@ export const ColourStory: React.FC<ColourStoryProps> = ({ products }) => {
         {/* Product Grid / Rail */}
         <div className="flex sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible no-scrollbar pb-4 sm:pb-0 snap-x snap-mandatory touch-pan-x overscroll-x-contain touch-rail">
           {displayList.map((product) => (
-            <div key={product._id} className="w-[260px] sm:w-auto shrink-0 snap-start">
+            <div key={product.id || (product as any)._id} className="w-[260px] sm:w-auto shrink-0 snap-start">
               <ProductCard product={product} />
             </div>
           ))}

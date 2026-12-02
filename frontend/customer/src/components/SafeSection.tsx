@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface SafeSectionProps extends React.HTMLAttributes<HTMLElement> {
-  as?: keyof JSX.IntrinsicElements;
+  as?: 'section' | 'div' | 'article' | 'aside' | 'main';
   children: React.ReactNode;
   className?: string;
 }

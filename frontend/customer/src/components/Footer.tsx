@@ -343,7 +343,7 @@ export const Footer: React.FC = () => {
 
         {/* 4. LARGE EDITORIAL WORDMARK REVEAL */}
         <Reveal variant="scaleIn" delay={0.08}>
-          <div className="pt-8 pb-4 border-t border-[#37142E] overflow-hidden select-none">
+          <div className="pt-2 pb-4 overflow-hidden select-none">
             <div className="text-center">
               <span className="font-serif text-5xl sm:text-7xl md:text-9xl font-bold tracking-[0.22em] text-white/5 uppercase block transform hover:text-[#C6A15B]/15 transition-colors duration-700">
                 SAKSHI
@@ -371,7 +371,7 @@ export const Footer: React.FC = () => {
             </div>
 
             {/* Truthful Payment Badges (UPI Only) */}
-            <div className="flex items-center gap-2 text-[10px] text-[#DDD6DF]">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-[10px] text-[#DDD6DF]">
               <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40] text-emerald-400 font-semibold">UPI Only</span>
               <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40]">Google Pay</span>
               <span className="px-2.5 py-1 rounded bg-[#261C28] border border-[#3E2B40]">PhonePe</span>

@@ -59,9 +59,6 @@ export const Terms: React.FC = () => {
           <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
             By browsing, creating an account, or purchasing products on this platform, you irrevocably agree to be bound by these Terms and Conditions, our Privacy Policy, Refund Policy, and Shipping Policy.
           </p>
-          <div className="p-3 bg-[#FAF8F5] border border-[#E8E5DF] rounded-xl text-xs text-[#6B7280]">
-            <span className="font-semibold text-amber-800">[TODO: LAWYER_REVIEW]:</span> Confirm legal constitution of business entity (Proprietorship vs. LLP vs. Pvt Ltd) before final execution.
-          </div>
         </section>
 
         {/* Section 2: Artificial / Imitation Jewellery Disclosure */}
@@ -92,11 +89,8 @@ export const Terms: React.FC = () => {
             <li><strong>Currency:</strong> All prices listed on the platform are in Indian Rupees (INR ₹).</li>
             <li><strong>Tax-Inclusive:</strong> {BUSINESS_CONFIG.legal.taxInclusiveNotice} Registered GSTIN: <strong>{BUSINESS_CONFIG.legal.gstNumber}</strong>.</li>
             <li><strong>Server-Side Pricing:</strong> In accordance with our security protocols, order totals are authoritatively calculated and verified on our server against our product database. Any attempt to modify client-side payloads will result in immediate rejection.</li>
-            <li><strong>Payment Gateways:</strong> Payments are processed securely via Reserve Bank of India (RBI) authorized payment aggregators (Razorpay). Sakshi Clothing never stores raw credit/debit card numbers or CVV codes on our servers.</li>
+            <li><strong>Payment Gateways:</strong> Payments are processed securely via Reserve Bank of India (RBI) authorized payment aggregators (Razorpay UPI). Sakshi Clothing never stores financial credentials on our servers.</li>
           </ul>
-          <div className="p-3 bg-[#FAF8F5] border border-[#E8E5DF] rounded-xl text-xs text-[#6B7280]">
-            <span className="font-semibold text-amber-800">[TODO: CA_REVIEW]:</span> Confirm HSN code mapping (5007/6204 for apparel, 7117 for imitation jewellery) and GST return filing frequency.
-          </div>
         </section>
 
         {/* Section 4: User Accounts & Authentication */}
@@ -115,7 +109,7 @@ export const Terms: React.FC = () => {
             5. Order Fulfillment, Cancellation & Shipping
           </h2>
           <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-            Order acceptance occurs upon verification of payment or verification of Cash on Delivery details. Delivery timelines, shipping costs, and cancellation terms are governed strictly by our official <strong>Shipping Policy</strong> and <strong>Refund Policy</strong>.
+            Order acceptance occurs upon verification of prepaid UPI payment. Delivery timelines, shipping costs, and cancellation terms are governed strictly by our official <strong>Shipping Policy</strong> and <strong>Refund Policy</strong>.
           </p>
         </section>
 
@@ -130,9 +124,6 @@ export const Terms: React.FC = () => {
           <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
             These terms are governed by the substantive laws of India. Any legal dispute, arbitration, or litigation shall be subject to the exclusive jurisdiction of the competent courts in <strong>Surat, Gujarat, India</strong>.
           </p>
-          <div className="p-3 bg-[#FAF8F5] border border-[#E8E5DF] rounded-xl text-xs text-[#6B7280]">
-            <span className="font-semibold text-amber-800">[TODO: LAWYER_REVIEW]:</span> Validate unilateral arbitration clause enforceability under the Arbitration and Conciliation Act, 1996.
-          </div>
         </section>
 
         {/* Section 7: Grievance Redressal Mechanism */}

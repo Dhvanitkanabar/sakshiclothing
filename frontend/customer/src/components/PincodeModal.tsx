@@ -1,7 +1,7 @@
 // Reading this as: PIN Code Delivery Modal for Sakshi Clothing Indian Fashion & Jewellery, with real-time postal validation and Surat dispatch estimates. Dials: VARIANCE [8] / MOTION [6] / DENSITY [4].
 
 import React, { useState, useEffect } from 'react';
-import { MapPin, Truck, CheckCircle2, AlertCircle, Banknote, Sparkles, X } from 'lucide-react';
+import { MapPin, Truck, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react';
 import { checkPincodeDelivery, savePincode, getSavedPincode, PincodeResult, clearSavedPincode } from '../utils/pincode';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';

@@ -176,12 +176,12 @@ const OrderDetails = () => {
       if (data.success) {
         setOrder(data.data);
         broadcastOrderSync(data.data);
-        alert(`Order status updated to ${STATUS_LABELS[status] || status} & notification sent to customer.`);
+        toast.success(`Order status updated to ${STATUS_LABELS[status] || status} & notification sent to customer.`);
       } else {
-        alert(data.message || 'Failed to update status');
+        toast.error(data.message || 'Failed to update status');
       }
     } catch {
-      alert('Network error updating status');
+      toast.error('Network error updating status');
     }
   };
 

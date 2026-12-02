@@ -16,7 +16,8 @@ export const CookieConsent: React.FC = () => {
       const isNativeApp = !!(
         (window as any).SakshiNativeApp || 
         (window as any).Android || 
-        (window as any).Capacitor?.isNativePlatform?.()
+        (window as any).Capacitor?.isNativePlatform?.() ||
+        navigator.userAgent.includes('SakshiClothingAndroidApp')
       );
       if (isNativeApp) return;
 
@@ -47,14 +48,15 @@ export const CookieConsent: React.FC = () => {
   return (
     <AnimatePresence>
       <motion.aside
-        initial={{ y: 80, opacity: 0 }}
+        initial={{ y: 12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 80, opacity: 0 }}
-        transition={{ duration: 0.35, ease: 'easeOut' }}
+        exit={{ y: 12, opacity: 0 }}
+        transition={{ duration: 0.25, ease: 'easeOut' }}
         aria-label="Cookie and Privacy Consent Banner"
+        data-blocks-fab="true"
         className="fixed left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-[90]"
         style={{
-          bottom: 'calc(var(--bottom-nav-h, 60px) + var(--safe-bottom, 0px) + 12px)'
+          bottom: 'calc(var(--bottom-nav-h, 60px) + var(--safe-bottom, 0px) + 16px)'
         }}
       >
         <div className="bg-[#1C161D] text-[#E5E0D8] p-5 rounded-2xl border border-[#3E2B40] shadow-2xl space-y-3.5 backdrop-blur-md">

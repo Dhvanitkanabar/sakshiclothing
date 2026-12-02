@@ -35,6 +35,23 @@
     padding-right: var(--safe-right, env(safe-area-inset-right, 0px));
   }
 
+  /* Guarantee Sonner Toasts sit safely below status bar */
+  [data-sonner-toaster][data-y-position="top"] {
+    top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 12px) !important;
+    z-index: 110 !important;
+  }
+
+  .touch-rail {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .touch-rail::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Prevent iOS Safari auto-zoom on input focus */
   @media screen and (max-width: 768px) {
     input, select, textarea {

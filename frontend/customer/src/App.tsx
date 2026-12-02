@@ -62,12 +62,13 @@ const AnimatedRoutes = () => {
         if (document.body) document.body.scrollTop = 0;
       }}
     >
+      {/* Animate opacity only at route wrapper level so fixed children never break containment */}
       <motion.div
         key={location.pathname}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        transition={{ duration: 0.4, ease: "easeInOut" }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
       >
         <Suspense fallback={<div className="flex h-screen items-center justify-center">Loading...</div>}>
           <Routes location={location}>
@@ -143,7 +144,12 @@ export default function App() {
 const AppContent = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const isAuthPage = location.pathname.startsWith('/login') || location.pathname.startsWith('/signup');
+  const isAuthPage = location.pathname.startsWith('/login') || location.pathname.startsWith('/signup') || location.pathname.startsWith('/auth');
+  const hasStickyBottomBar =
+    location.pathname === '/checkout' ||
+    location.pathname === '/cart' ||
+    location.pathname === '/order-success' ||
+    location.pathname.startsWith('/product/');
 
   useEffect(() => {
     nativeApp.init(navigate);
@@ -157,7 +163,11 @@ const AppContent = () => {
       <div 
         className="flex-grow w-full flex flex-col"
         style={{
-          paddingBottom: isAuthPage ? '0px' : 'calc(var(--bottom-nav-h, 60px) + var(--safe-bottom, 0px) + 24px)'
+          paddingBottom: isAuthPage
+            ? '0px'
+            : hasStickyBottomBar
+            ? 'calc(var(--safe-bottom, 0px) + 84px)'
+            : 'calc(var(--bottom-nav-h, 60px) + var(--safe-bottom, 0px) + 24px)'
         }}
       >
         <AnimatedRoutes />
@@ -172,11 +182,23 @@ const AppContent = () => {
         <IosInstallPrompt />
         <CookieConsent />
         <VersionUpdateModal />
-        <Toaster position="top-center" richColors />
+        <Toaster
+          position="top-center"
+          richColors
+          offset="calc(var(--safe-top, 0px) + 12px)"
+        />
       </Portal>
 
-      <SpeedInsights />
-      <Analytics />
+      {typeof window !== 'undefined' &&
+        window.location.hostname !== 'localhost' &&
+        window.location.hostname !== '127.0.0.1' &&
+        !(window as any).SakshiNativeApp &&
+        !nativeApp.isNative() && (
+          <>
+            <SpeedInsights />
+            <Analytics />
+          </>
+        )}
     </AppShell>
   );
 };

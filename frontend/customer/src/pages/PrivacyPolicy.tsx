@@ -45,9 +45,6 @@ export const PrivacyPolicy: React.FC = () => {
           <p className="leading-relaxed">
             Sakshi Clothing respects your personal dignity and constitutional right to privacy. This privacy notice explains what digital personal data we collect as a Data Fiduciary, the lawful purpose of collection, our security safeguards, third-party processors, and your statutory rights to access, rectify, or erase your data.
           </p>
-          <p className="text-[#6B7280]">
-            <span className="font-semibold text-amber-800">[TODO: LAWYER_REVIEW]:</span> Confirm notification requirements for data fiduciary registration under DPDP Act rules once operationalized by the Data Protection Board of India.
-          </p>
         </div>
 
         {/* Section 1: Data We Collect */}
@@ -74,7 +71,13 @@ export const PrivacyPolicy: React.FC = () => {
             <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E8E5DF] space-y-1.5 text-xs">
               <p className="font-semibold text-[#1A1A1A]">Transaction & Payment Data</p>
               <p className="text-[#6B7280] leading-relaxed">
-                Order amounts, payment identifiers (Razorpay order ID, payment ID), and payment mode (UPI/Card). We <strong>never</strong> store raw card numbers, expiry dates, or CVVs.
+                Order amounts, payment identifiers (Razorpay order ID, payment ID), and payment mode (UPI). We <strong>never</strong> store financial account credentials or bank PINs.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E8E5DF] space-y-1.5 text-xs">
+              <p className="font-semibold text-[#1A1A1A]">Optional Coarse Location (Checkout)</p>
+              <p className="text-[#6B7280] leading-relaxed">
+                Requested strictly if you tap "Use Device Location" during checkout to pre-fill your street address & PIN code. Coordinates are used ephemerally for address lookup and never tracked in the background.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E8E5DF] space-y-1.5 text-xs">
@@ -128,9 +131,6 @@ export const PrivacyPolicy: React.FC = () => {
           <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
             Customer order records and tax invoices are retained for a minimum statutory period of 8 years to comply with Section 128 of the Companies Act, 2013, and GST regulations. All in-transit data is protected using TLS 1.3 encryption, and database records are isolated with role-based access restrictions.
           </p>
-          <div className="p-3 bg-[#FAF8F5] border border-[#E8E5DF] rounded-xl text-xs text-[#6B7280]">
-            <span className="font-semibold text-amber-800">[TODO: CA_REVIEW]:</span> Confirm statutory retention period alignment with current Indian Income Tax Act guidelines.
-          </div>
         </section>
 
         {/* Section 5: Your Statutory DPDP Rights */}

@@ -11,7 +11,7 @@ export const ShippingPolicy: React.FC = () => {
     <div className="min-h-screen bg-[#FBF9F6] text-[#1A1A1A] py-12 sm:py-20 px-4 sm:px-6 lg:px-8">
       <SEOHead
         title="Shipping & Delivery Policy | Sakshi Clothing"
-        description={`Express 2-5 business day delivery across India from our Surat atelier with free shipping above ₹${BUSINESS_CONFIG.policies.freeShippingThreshold}.`}
+        description={`Pan-India 2-5 business day delivery from our Surat atelier with free shipping above ₹${BUSINESS_CONFIG.policies.freeShippingThreshold}.`}
       />
       <div className="max-w-4xl mx-auto space-y-10">
         
@@ -32,7 +32,7 @@ export const ShippingPolicy: React.FC = () => {
             Shipping & Delivery Policy
           </h1>
           <p className="text-xs sm:text-sm text-[#6B7280] leading-relaxed">
-            Effective Date: November 21, 2026 · Express Shipping from Surat, Gujarat to 19,000+ PIN Codes
+            Effective Date: November 21, 2026 · Pan-India Courier Shipping from Surat, Gujarat to 19,000+ PIN Codes
           </p>
         </header>
 
@@ -53,7 +53,7 @@ export const ShippingPolicy: React.FC = () => {
             </div>
             <h3 className="font-semibold text-sm text-[#1A1A1A]">2-5 Days Delivery</h3>
             <p className="text-xs text-[#6B7280] leading-relaxed">
-              Express air shipping to metro cities (Mumbai, Delhi, Bengaluru, etc.) and ground delivery for regional centers.
+              Air shipping to metro cities (Mumbai, Delhi, Bengaluru, etc.) and ground delivery for regional centers.
             </p>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-[#E8E5DF] space-y-2 shadow-xs">
@@ -100,21 +100,16 @@ export const ShippingPolicy: React.FC = () => {
           </p>
         </section>
 
-        {/* Section 2: Cash on Delivery Guidelines */}
+        {/* Section 2: Prepaid UPI Payment Requirement */}
         <section className="bg-white p-6 sm:p-8 rounded-2xl border border-[#E8E5DF] space-y-4 shadow-xs">
           <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#1A1A1A] flex items-center gap-2">
             <Banknote size={20} className="text-[#7B1E2B]" />
-            <span>2. Cash on Delivery (COD) Terms</span>
+            <span>2. Prepaid UPI Payment Policy</span>
           </h2>
           <div className="space-y-3 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
             <p>
-              We provide Cash on Delivery (COD) service across 19,000+ PIN codes in India. When placing a COD order:
+              All orders are processed via secure prepaid UPI checkout (Google Pay, PhonePe, Paytm, BHIM) through Razorpay. Cash on Delivery is currently disabled.
             </p>
-            <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs">
-              <li>Our team or automated verification bot may verify your contact number via OTP prior to dispatch.</li>
-              <li>Please keep exact cash or dynamic UPI QR ready at the time of doorstep delivery.</li>
-              <li>Repeated unaccepted COD deliveries may result in account COD privilege suspension.</li>
-            </ul>
           </div>
         </section>
 

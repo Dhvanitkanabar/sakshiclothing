@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
+import Portal from '../Portal';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -53,44 +54,50 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      role="dialog"
-      aria-modal="true"
-    >
+    <Portal>
       <div
-        ref={modalRef}
-        className={`
-          w-full ${maxWidths[maxWidth]} bg-white rounded-3xl border border-[#E8E5DF] shadow-2xl
-          overflow-hidden max-h-[90dvh] flex flex-col transform transition-all
-        `}
+        className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
+        style={{
+          paddingTop: 'calc(var(--safe-top, 0px) + 1rem)',
+          paddingBottom: 'calc(var(--safe-bottom, 0px) + 1rem)'
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+        role="dialog"
+        aria-modal="true"
       >
-        {(title || showCloseButton) && (
-          <div className="flex items-center justify-between px-6 py-4.5 border-b border-[#E8E5DF] bg-[#FAF8F5]">
-            {title ? (
-              <h3 className="font-serif text-lg md:text-xl font-medium text-[#1A1A1A]">
-                {title}
-              </h3>
-            ) : (
-              <div />
-            )}
-            {showCloseButton && (
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close dialog"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#6B7280] hover:text-[#1A1A1A] hover:bg-black/5 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            )}
-          </div>
-        )}
-        <div className="p-6 overflow-y-auto">{children}</div>
+        <div
+          ref={modalRef}
+          className={`
+            w-full ${maxWidths[maxWidth]} bg-white rounded-3xl border border-[#E8E5DF] shadow-2xl
+            overflow-hidden max-h-[85dvh] flex flex-col transform transition-all
+          `}
+        >
+          {(title || showCloseButton) && (
+            <div className="flex items-center justify-between px-6 py-4.5 border-b border-[#E8E5DF] bg-[#FAF8F5]">
+              {title ? (
+                <h3 className="font-serif text-lg md:text-xl font-medium text-[#1A1A1A]">
+                  {title}
+                </h3>
+              ) : (
+                <div />
+              )}
+              {showCloseButton && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close dialog"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#6B7280] hover:text-[#1A1A1A] hover:bg-black/5 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+          )}
+          <div className="p-6 overflow-y-auto">{children}</div>
+        </div>
       </div>
-    </div>
+    </Portal>
   );
 };

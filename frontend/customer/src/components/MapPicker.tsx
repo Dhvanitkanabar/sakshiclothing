@@ -19,28 +19,41 @@ L.Icon.Default.mergeOptions({
 
 interface MapPickerProps {
   initialCoords?: { lat: number; lng: number } | null;
-  onLocationSelect: (addressData: { 
-    address: string; 
-    city: string; 
-    state: string; 
-    zip: string; 
-    country: string; 
-    coordinates?: { lat: number; lng: number } 
+  onLocationSelect: (addressData: {
+    address: string;
+    city: string;
+    state: string;
+    zip: string;
+    country: string;
+    coordinates?: { lat: number; lng: number };
   }) => void;
 }
 
 // Center default: Surat Atelier [21.1702, 72.8311]
 const DEFAULT_CENTER = { lat: 21.1702, lng: 72.8311 };
 
-const LocationMarker = ({ 
-  position, 
-  setPosition, 
-  onLocationSelect, 
-  isActive 
-}: { 
-  position: L.LatLng | null; 
-  setPosition: (pos: L.LatLng) => void; 
-  onLocationSelect: any; 
+// Production tile URL (CARTO Voyager by default; overridable via VITE_MAP_TILE_URL for MapTiler/private tile CDNs)
+const TILE_URL =
+  import.meta.env.VITE_MAP_TILE_URL ||
+  'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+
+const MapRecenterController: React.FC<{ center: { lat: number; lng: number } }> = ({ center }) => {
+  const map = useMap();
+  useEffect(() => {
+    map.flyTo([center.lat, center.lng], 13, { duration: 0.6 });
+  }, [center.lat, center.lng, map]);
+  return null;
+};
+
+const LocationMarker = ({
+  position,
+  setPosition,
+  onLocationSelect,
+  isActive
+}: {
+  position: L.LatLng | null;
+  setPosition: (pos: L.LatLng) => void;
+  onLocationSelect: any;
   isActive: boolean;
 }) => {
   const map = useMap();
@@ -58,7 +71,7 @@ const LocationMarker = ({
     try {
       const response = await fetch(`${API_URL}/addresses/reverse-geocode?lat=${lat}&lng=${lng}`);
       const result = await response.json();
-      
+
       if (result && result.data) {
         onLocationSelect({
           address: result.data.address || '',
@@ -75,7 +88,7 @@ const LocationMarker = ({
   };
 
   return position === null ? null : (
-    <Marker 
+    <Marker
       position={position}
       draggable={isActive}
       eventHandlers={{
@@ -106,24 +119,25 @@ export const MapPicker: React.FC<MapPickerProps> = ({ initialCoords, onLocationS
 
   return (
     <div className="w-full h-[210px] rounded-2xl overflow-hidden shadow-xs border border-[#E8E5DF] z-0 relative group">
-      <MapContainer 
-        center={centerCoords} 
-        zoom={position ? 15 : 12} 
-        scrollWheelZoom={false} 
+      <MapContainer
+        center={centerCoords}
+        zoom={position ? 15 : 12}
+        scrollWheelZoom={false}
         dragging={isActive}
         touchZoom={isActive}
         doubleClickZoom={isActive}
         style={{ height: '100%', width: '100%', zIndex: 0 }}
       >
+        <MapRecenterController center={centerCoords} />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          url={TILE_URL}
         />
-        <LocationMarker 
-          position={position} 
-          setPosition={setPosition} 
-          onLocationSelect={onLocationSelect} 
-          isActive={isActive} 
+        <LocationMarker
+          position={position}
+          setPosition={setPosition}
+          onLocationSelect={onLocationSelect}
+          isActive={isActive}
         />
       </MapContainer>
 
@@ -153,7 +167,6 @@ export const MapPicker: React.FC<MapPickerProps> = ({ initialCoords, onLocationS
         </div>
       )}
 
-      {/* Pin Active indicator */}
       {isActive && (
         <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-[400] bg-black/80 backdrop-blur px-3 py-1 rounded-full text-[10px] text-white font-medium shadow pointer-events-none flex items-center gap-1.5">
           <MapPin size={11} className="text-[#C6A15B]" />

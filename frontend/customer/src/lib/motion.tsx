@@ -169,6 +169,15 @@ export interface RevealProps {
   id?: string;
 }
 
+export const useLowEndMotionTier = (): boolean => {
+  if (typeof navigator === 'undefined') return false;
+  const nav = navigator as any;
+  const lowCores = typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4;
+  const lowMem = typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 2;
+  const saveData = Boolean(nav.connection?.saveData);
+  return lowCores || lowMem || saveData;
+};
+
 export const Reveal: React.FC<RevealProps> = ({
   children,
   variant = 'fromBottom',
@@ -181,16 +190,17 @@ export const Reveal: React.FC<RevealProps> = ({
   id,
 }) => {
   const prefersReduced = useReducedMotion();
+  const isLowEnd = useLowEndMotionTier();
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
   const variants = useMemo(
-    () => createVariants(variant, isMobile, prefersReduced || false),
-    [variant, isMobile, prefersReduced]
+    () => createVariants(isLowEnd ? 'fadeOnly' : variant, isMobile, prefersReduced || false),
+    [variant, isMobile, prefersReduced, isLowEnd]
   );
 
   const transition: Transition = {
-    duration: prefersReduced ? 0 : (duration ?? MOTION_CONFIG.durations.default),
-    delay: prefersReduced ? 0 : delay,
+    duration: prefersReduced ? 0 : isLowEnd ? 0.25 : (duration ?? MOTION_CONFIG.durations.default),
+    delay: prefersReduced || isLowEnd ? 0 : delay,
     ease: MOTION_CONFIG.easings.gentle,
   };
 
@@ -310,7 +320,7 @@ export const SectionTransition: React.FC<SectionTransitionProps> = ({
   fillFrom = '#FAF8F5',
   fillTo = '#FAF8F5',
   className = '',
-  marqueeText = 'HANDCRAFTED IN SURAT · 100% QUALITY INSPECTED · PAN-INDIA COURIER DISPATCH',
+  marqueeText = 'CURATED IN SURAT · QUALITY INSPECTED · PAN-INDIA COURIER DISPATCH',
 }) => {
   const prefersReduced = useReducedMotion();
 

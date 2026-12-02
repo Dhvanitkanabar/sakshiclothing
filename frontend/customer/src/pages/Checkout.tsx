@@ -7,10 +7,11 @@ import { useAuth } from '../context/AuthContext';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  ShieldCheck, CreditCard, ArrowLeft, Lock, Tag, Award, MapPin, Edit3,
-  Smartphone, Navigation, Banknote, CheckCircle2
+  ShieldCheck, ArrowLeft, Lock, Tag, MapPin, Edit3,
+  Smartphone, Navigation, CheckCircle2, MessageCircle
 } from 'lucide-react';
 import MapPicker from '../components/MapPicker';
+import Portal from '../components/Portal';
 import { fetchAddresses, addAddress, placeOrder, initiateOrderCheckout, fetchCartQuote, CartQuote } from '../lib/api';
 import { Button } from '../components/ui/Button';
 import SEOHead from '../components/SEOHead';
@@ -63,10 +64,11 @@ export const Checkout: React.FC = () => {
   const [couponCode, setCouponCode] = useState('');
   const [loyaltyPoints, setLoyaltyPoints] = useState(0);
   const [useLoyalty, setUseLoyalty] = useState(false);
-  const [paymentGateway, setPaymentGateway] = useState<'razorpay' | 'cod'>('razorpay');
+  const paymentGateway = 'razorpay';
 
-  // Exact Delivery GPS Coordinates State
+  // Optional transient GPS coordinates (captured only when user uses device location or drops a map pin)
   const [detectedCoords, setDetectedCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [pinCenterCoords, setPinCenterCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [detectingLocation, setDetectingLocation] = useState(false);
   const [noReturnPolicyAcknowledged, setNoReturnPolicyAcknowledged] = useState(false);
 
@@ -115,10 +117,9 @@ export const Checkout: React.FC = () => {
   const freeThreshold = quoteTotals?.freeShippingThreshold || BUSINESS_CONFIG.policies.freeShippingThreshold || 300;
   const isFreeShipping = quoteTotals ? quoteTotals.isFreeShipping : (subtotalAfterDiscount >= freeThreshold);
   const shippingFee = quoteTotals ? quoteTotals.shippingCharges : (isFreeShipping ? 0 : 49);
-  const codFee = quoteTotals ? quoteTotals.codCharges : (paymentGateway === 'cod' ? (BUSINESS_CONFIG.policies.codHandlingFee || 0) : 0);
   const finalTotal = quoteTotals
     ? Math.max(0, quoteTotals.grandTotal - loyaltyDiscount)
-    : Math.max(0, subtotalAfterDiscount + shippingFee + codFee);
+    : Math.max(0, subtotalAfterDiscount + shippingFee);
 
   useEffect(() => {
     // Load Razorpay checkout script
@@ -176,44 +177,43 @@ export const Checkout: React.FC = () => {
 
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
-      toast.error('Geolocation is not supported by your browser');
+      toast.info('Location is unavailable on this device. Enter your 6-digit PIN code instead.');
       return;
     }
     setDetectingLocation(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;
-        setDetectedCoords({ lat: latitude, lng: longitude });
-        toast.success(`Exact GPS pin captured: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
-        
-        try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`);
-          const data = await res.json();
-          if (data && data.address) {
-            const addr = data.address;
-            const streetParts = [];
-            if (addr.house_number) streetParts.push(addr.house_number);
-            if (addr.road) streetParts.push(addr.road);
-            if (addr.suburb) streetParts.push(addr.suburb);
-            const street = streetParts.join(', ') || data.display_name.split(',')[0];
+        setPinCenterCoords({ lat: latitude, lng: longitude });
 
+        try {
+          const res = await fetch(`${API_URL}/addresses/reverse-geocode?lat=${latitude}&lng=${longitude}`);
+          const json = await res.json();
+          const addrData = json?.data;
+          if (addrData) {
             setFormData(prev => ({
               ...prev,
-              address: prev.address || street,
-              city: prev.city || addr.city || addr.town || addr.village || addr.county || '',
-              state: prev.state || addr.state || '',
-              zip: prev.zip || addr.postcode || ''
+              address: prev.address || addrData.address || '',
+              city: prev.city || addrData.city || '',
+              state: prev.state || addrData.state || '',
+              zip: prev.zip || addrData.zip || ''
             }));
+            toast.success('Address fields pre-filled from your location.');
+          } else {
+            toast.info('Location detected. Please confirm your street address and PIN code.');
           }
-        } catch {}
+        } catch (proxyErr) {
+          mapErrorMessage(proxyErr);
+          toast.info('Could not match street details automatically. Please type your PIN code.');
+        }
         setDetectingLocation(false);
       },
       (err) => {
-        console.warn('[Geolocation Notification]:', err?.message);
-        toast.info('Location access is off. You can enter your 6-digit PIN code for instant auto-fill.');
+        const friendly = mapErrorMessage(err);
+        toast.info(friendly.userMessage);
         setDetectingLocation(false);
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: false, timeout: 10000 }
     );
   };
 
@@ -246,13 +246,15 @@ export const Checkout: React.FC = () => {
   ) => {
     const razorpayKey = razorpayOrder.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID;
     if (!razorpayKey || razorpayKey.includes('REPLACE_WITH')) {
-      toast.error('Razorpay key is not configured. Please check your environment configuration.');
+      const friendly = mapErrorMessage('Payment gateway key missing');
+      toast.error(`${friendly.userMessage} (${friendly.referenceCode})`);
       setLoading(false);
       return;
     }
 
     if (typeof (window as any).Razorpay === 'undefined') {
-      toast.error('Payment gateway SDK is still initializing. Please tap Confirm & Pay again.');
+      const friendly = mapErrorMessage('Razorpay SDK loading');
+      toast.error(`${friendly.userMessage} (${friendly.referenceCode})`);
       setLoading(false);
       return;
     }
@@ -373,14 +375,15 @@ export const Checkout: React.FC = () => {
     try {
       const rzp = new (window as any).Razorpay(options);
       rzp.on('payment.failed', function (response: any) {
-        toast.error(response?.error?.description || 'Payment failed or declined. Please retry with another method.');
+        const friendly = mapErrorMessage(response?.error?.description || 'Razorpay payment failed');
+        toast.error(`${friendly.userMessage} (${friendly.referenceCode})`);
         setLoading(false);
         setShowConfirmation(false);
       });
       rzp.open();
     } catch (e: any) {
-      console.error('Razorpay initialization exception:', e);
-      toast.error('Unable to open payment modal. Please refresh and retry.');
+      const friendly = mapErrorMessage(e);
+      toast.error(`${friendly.userMessage} (${friendly.referenceCode})`);
       setLoading(false);
       setShowConfirmation(false);
     }
@@ -410,99 +413,52 @@ export const Checkout: React.FC = () => {
         if (res.success) {
           finalAddressId = res.data._id || res.data.id;
         } else {
-          toast.error('Failed to save address');
+          const friendly = mapErrorMessage(res.message || 'Failed to save address');
+          toast.error(`${friendly.userMessage} (${friendly.referenceCode})`);
           setLoading(false);
           return;
         }
       }
 
-      // Online Payment via Razorpay
-      if (paymentGateway === 'razorpay') {
-        toast.loading('Securing order & initializing payment...');
+      // Online UPI Payment via Razorpay
+      toast.loading('Securing order & initializing payment...');
 
-        const initiateRes = await initiateOrderCheckout(
-          finalAddressId,
-          cart.map(item => ({
-            productId: item.id,
-            variantId: item.variantId,
-            quantity: item.quantity
-          })),
-          couponCode.trim() || undefined,
-          true,
-          activeToken,
-          true
-        );
-        toast.dismiss();
+      const initiateRes = await initiateOrderCheckout(
+        finalAddressId,
+        cart.map(item => ({
+          productId: item.id,
+          variantId: item.variantId,
+          quantity: item.quantity
+        })),
+        couponCode.trim() || undefined,
+        true,
+        activeToken,
+        true
+      );
+      toast.dismiss();
 
-        if (!initiateRes.success || !initiateRes.data?.razorpayOrder) {
-          const friendly = mapErrorMessage(initiateRes.message || 'Failed to initialize order on server.');
-          toast.error(friendly.userMessage);
-          setLoading(false);
-          return;
-        }
-
-        const initiatedOrder = initiateRes.data.order;
-        const razorpayOrder = initiateRes.data.razorpayOrder;
-
-        setShowConfirmation(false);
-        openRazorpayModal(
-          razorpayOrder,
-          initiatedOrder,
-          finalAddressId,
-          activeToken
-        );
+      if (!initiateRes.success || !initiateRes.data?.razorpayOrder) {
+        const friendly = mapErrorMessage(initiateRes.message || 'Failed to initialize order on server.');
+        toast.error(`${friendly.userMessage} (${friendly.referenceCode})`);
+        setLoading(false);
         return;
       }
 
-      // Cash on Delivery Order Flow
-      if (paymentGateway === 'cod') {
-        toast.loading('Securing order & finalizing Cash on Delivery...');
+      const initiatedOrder = initiateRes.data.order;
+      const razorpayOrder = initiateRes.data.razorpayOrder;
 
-        const orderRes = await placeOrder(
-          finalAddressId,
-          true,
-          activeToken,
-          cart.map(item => ({
-            productId: item.id,
-            variantId: item.variantId,
-            quantity: item.quantity
-          })),
-          'cod',
-          undefined,
-          couponCode.trim() || undefined,
-          true
-        );
-        toast.dismiss();
-
-        if (orderRes && orderRes.success) {
-          try {
-            const bc = new BroadcastChannel('sakshi_order_sync');
-            bc.postMessage({ type: 'ORDER_PLACED', orderId: orderRes.data.orderNumber });
-            bc.close();
-          } catch {}
-          toast.success(`Order placed successfully! Order #${orderRes.data.orderNumber}`);
-          clearCart();
-          setShowConfirmation(false);
-          navigate('/order-success', {
-            state: {
-              orderId: orderRes.data.orderNumber,
-              orderDbId: orderRes.data._id,
-              total: orderRes.data.totals?.grandTotal ?? finalTotal,
-              isPending: false
-            }
-          });
-          return;
-        } else {
-          toast.error(orderRes.message || 'Failed to place Cash on Delivery order');
-          setLoading(false);
-          return;
-        }
-      }
+      setShowConfirmation(false);
+      openRazorpayModal(
+        razorpayOrder,
+        initiatedOrder,
+        finalAddressId,
+        activeToken
+      );
 
     } catch (error) {
       toast.dismiss();
-      console.error('Error placing order:', error);
-      toast.error('Transaction could not be completed.');
+      const friendly = mapErrorMessage(error);
+      toast.error(`${friendly.userMessage} (${friendly.referenceCode})`);
       setLoading(false);
     }
   };
@@ -620,13 +576,16 @@ export const Checkout: React.FC = () => {
 
                     {addressInputMode === 'map' && (
                       <div className="mb-6">
-                        <MapPicker onLocationSelect={(data) => {
-                          setFormData(prev => ({ ...prev, ...data }));
-                          if (data.coordinates) {
-                            setDetectedCoords(data.coordinates);
-                          }
-                        }} />
-                        <p className="text-[11px] text-[#6B7280] mt-2 text-center">Pin drop auto-fills fields below and locks your exact delivery coordinates.</p>
+                        <MapPicker
+                          initialCoords={pinCenterCoords || detectedCoords}
+                          onLocationSelect={(data) => {
+                            setFormData(prev => ({ ...prev, ...data }));
+                            if (data.coordinates) {
+                              setDetectedCoords(data.coordinates);
+                            }
+                          }}
+                        />
+                        <p className="text-[11px] text-[#6B7280] mt-2 text-center">Optional: pin drop centers on your PIN region and pre-fills street fields.</p>
                       </div>
                     )}
 
@@ -681,6 +640,9 @@ export const Checkout: React.FC = () => {
                                 if (lookup) {
                                   if (lookup.city && (!prev.city || prev.city === 'Mumbai')) updated.city = lookup.city;
                                   if (lookup.state && !prev.state) updated.state = lookup.state;
+                                  if (lookup.lat && lookup.lng) {
+                                    setPinCenterCoords({ lat: lookup.lat, lng: lookup.lng });
+                                  }
                                   toast.success(`PIN ${val} auto-mapped to ${lookup.city ? `${lookup.city}, ` : ''}${lookup.state}`);
                                 }
                               }
@@ -707,7 +669,7 @@ export const Checkout: React.FC = () => {
                 )}
               </section>
 
-              {/* 2. Payment Section: UPI Only + Cash On Delivery */}
+              {/* 2. Payment Section: Prepaid UPI Only via Razorpay */}
               <section className="bg-white p-5 sm:p-8 rounded-3xl shadow-xs border border-[#E8E5DF]">
                 <div className="flex items-center gap-3.5 mb-6">
                   <div className="w-8 h-8 rounded-full bg-[#7B1E2B] text-white flex items-center justify-center text-xs font-bold">2</div>
@@ -715,18 +677,10 @@ export const Checkout: React.FC = () => {
                 </div>
 
                 <div className="space-y-3.5">
-                  {/* Option 1: UPI Online (Razorpay) */}
-                  <div
-                    onClick={() => setPaymentGateway('razorpay')}
-                    className={`p-5 rounded-2xl border-2 transition-all cursor-pointer ${
-                      paymentGateway === 'razorpay' 
-                        ? 'border-[#7B1E2B] bg-[#FDF4F5]/60 shadow-xs' 
-                        : 'border-[#E8E5DF] bg-white hover:border-[#7B1E2B]/40'
-                    }`}
-                  >
+                  <div className="p-5 rounded-2xl border-2 border-[#7B1E2B] bg-[#FDF4F5]/60 shadow-xs">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3.5">
-                        <div className="w-11 h-11 bg-[#7B1E2B] text-white rounded-xl flex items-center justify-center shadow-xs">
+                        <div className="w-11 h-11 bg-[#7B1E2B] text-white rounded-xl flex items-center justify-center shadow-xs shrink-0">
                           <span className="font-bold text-xs uppercase tracking-wider">UPI</span>
                         </div>
                         <div>
@@ -737,10 +691,8 @@ export const Checkout: React.FC = () => {
                           <p className="text-xs text-[#6B7280] mt-0.5">Google Pay, PhonePe, Paytm, BHIM & Instant QR Code</p>
                         </div>
                       </div>
-                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                        paymentGateway === 'razorpay' ? 'border-[#7B1E2B]' : 'border-[#9CA3AF]'
-                      }`}>
-                        {paymentGateway === 'razorpay' && <div className="w-2.5 h-2.5 rounded-full bg-[#7B1E2B]" />}
+                      <div className="w-5 h-5 rounded-full border-2 border-[#7B1E2B] flex items-center justify-center shrink-0">
+                        <div className="w-2.5 h-2.5 rounded-full bg-[#7B1E2B]" />
                       </div>
                     </div>
                   </div>
@@ -860,12 +812,6 @@ export const Checkout: React.FC = () => {
                     <span>-{formatPrice(quoteDiscount)}</span>
                   </div>
                 )}
-                {codFee > 0 && (
-                  <div className="flex justify-between text-[#6B7280]">
-                    <span>COD Handling Fee</span>
-                    <span className="font-semibold text-[#1A1A1A]">{formatPrice(codFee)}</span>
-                  </div>
-                )}
                 <div className="pt-3 border-t border-[#E8E5DF] flex justify-between items-baseline text-base sm:text-lg font-bold text-[#1A1A1A]">
                   <div>
                     <span>Total Amount</span>
@@ -937,81 +883,116 @@ export const Checkout: React.FC = () => {
                 <ShieldCheck size={14} className="text-[#C6A15B]" />
                 <span>No Returns (Transit Breakage/Defects Guaranteed) · Secure UPI Payments</span>
               </div>
+
+              <div className="pt-2 border-t border-[#F0ECE4] text-center">
+                <a
+                  href={`${BUSINESS_CONFIG.whatsappUrl}?text=${encodeURIComponent('Hello Sakshi Clothing team, I need help completing my checkout.')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#15803D] hover:underline min-h-[40px]"
+                >
+                  <MessageCircle size={14} />
+                  <span>Need checkout assistance? Chat on WhatsApp</span>
+                </a>
+              </div>
             </div>
           </Reveal>
 
         </div>
       </div>
 
-      {/* Confirmation Modal */}
-      <AnimatePresence>
-        {showConfirmation && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setShowConfirmation(false)} />
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#E8E5DF]">
-              <h3 className="font-serif text-2xl font-medium mb-6 text-center text-[#1A1A1A]">
-                Confirm Your Details
-              </h3>
+      {/* Confirmation Bottom Sheet (Safe-Area Aware & Rendered in Body Portal) */}
+      <Portal>
+        <AnimatePresence>
+          {showConfirmation && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="confirm-details-heading"
+              className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4"
+            >
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-0 bg-black/50 backdrop-blur-xs"
+                onClick={() => !loading && setShowConfirmation(false)}
+              />
+              <motion.div
+                initial={{ y: 40, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: 40, opacity: 0 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+                className="relative bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-8 shadow-2xl border border-[#E8E5DF] max-h-[90dvh] overflow-y-auto"
+                style={{
+                  paddingBottom: 'max(1.5rem, calc(var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 1rem))'
+                }}
+              >
+                <div className="w-10 h-1 rounded-full bg-[#E8E5DF] mx-auto mb-4 sm:hidden" aria-hidden="true" />
+                <h3 id="confirm-details-heading" className="font-serif text-xl sm:text-2xl font-medium mb-5 text-center text-[#1A1A1A]">
+                  Confirm Your Details
+                </h3>
 
-              <div className="bg-[#FAF8F5] p-5 rounded-2xl border border-[#E8E5DF] space-y-3.5 mb-6 text-xs">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-0.5">Delivering To</p>
-                  <p className="font-semibold text-sm text-[#1A1A1A]">
-                    {(() => {
-                      const selectedAddr = addresses.find(a => (a._id || a.id) === selectedAddressId);
-                      const nameFromAddr = selectedAddr?.fullName;
-                      if (nameFromAddr && nameFromAddr !== 'User') return nameFromAddr;
-                      if (formData.fullName && formData.fullName !== 'User') return formData.fullName;
-                      return user?.fullName || user?.name || 'Customer';
-                    })()}
-                  </p>
+                <div className="bg-[#FAF8F5] p-4 sm:p-5 rounded-2xl border border-[#E8E5DF] space-y-3 mb-5 text-xs">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-0.5">Delivering To</p>
+                    <p className="font-semibold text-sm text-[#1A1A1A]">
+                      {(() => {
+                        const selectedAddr = addresses.find(a => (a._id || a.id) === selectedAddressId);
+                        const nameFromAddr = selectedAddr?.fullName;
+                        if (nameFromAddr && nameFromAddr !== 'User') return nameFromAddr;
+                        if (formData.fullName && formData.fullName !== 'User') return formData.fullName;
+                        return user?.fullName || user?.name || 'Customer';
+                      })()}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-0.5">Shipping Address</p>
+                    <p className="text-[#4B5563] leading-relaxed">
+                      {isAddingNew || addresses.length === 0 ?
+                        `${formData.address}, ${formData.city}, ${formData.state ? formData.state + ', ' : ''}${formData.country} - ${formData.zip}` :
+                        (addresses.find(a => (a._id || a.id) === selectedAddressId)?.fullAddress || `${addresses.find(a => (a._id || a.id) === selectedAddressId)?.houseNumber}, ${addresses.find(a => (a._id || a.id) === selectedAddressId)?.street}, ${addresses.find(a => (a._id || a.id) === selectedAddressId)?.city} - ${addresses.find(a => (a._id || a.id) === selectedAddressId)?.pincode}`)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-0.5">Payment Method</p>
+                    <p className="font-medium text-[#1A1A1A] flex items-center gap-2">
+                      <Smartphone size={15} className="text-[#7B1E2B]" />
+                      <span>UPI (Google Pay, PhonePe, Paytm, QR)</span>
+                    </p>
+                  </div>
+                  <div className="pt-3 border-t border-[#E8E5DF] flex justify-between items-center">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">Total Amount</span>
+                    <span className="font-bold text-base text-[#1A1A1A]">{formatPrice(finalTotal)}</span>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-0.5">Shipping Address</p>
-                  <p className="text-[#4B5563] leading-relaxed">
-                    {isAddingNew || addresses.length === 0 ?
-                      `${formData.address}, ${formData.city}, ${formData.state ? formData.state + ', ' : ''}${formData.country} - ${formData.zip}` :
-                      (addresses.find(a => (a._id || a.id) === selectedAddressId)?.fullAddress || `${addresses.find(a => (a._id || a.id) === selectedAddressId)?.houseNumber}, ${addresses.find(a => (a._id || a.id) === selectedAddressId)?.street}, ${addresses.find(a => (a._id || a.id) === selectedAddressId)?.city} - ${addresses.find(a => (a._id || a.id) === selectedAddressId)?.pincode}`)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-0.5">Payment Method</p>
-                  <p className="font-medium text-[#1A1A1A] flex items-center gap-2">
-                    <Smartphone size={15} className="text-[#7B1E2B]" />
-                    <span>UPI (Google Pay, PhonePe, Paytm, QR)</span>
-                  </p>
-                </div>
-                <div className="pt-3 border-t border-[#E8E5DF] flex justify-between items-center">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">Total Amount</span>
-                  <span className="font-bold text-base text-[#1A1A1A]">{formatPrice(finalTotal)}</span>
-                </div>
-              </div>
 
-              <div className="flex gap-3">
-                <Button 
-                  type="button" 
-                  variant="outline"
-                  disabled={loading} 
-                  onClick={() => setShowConfirmation(false)} 
-                  className="flex-1 min-h-[44px]"
-                  leftIcon={<Edit3 size={15} />}
-                >
-                  Edit Details
-                </Button>
-                <Button 
-                  type="button" 
-                  variant="primary"
-                  disabled={loading} 
-                  onClick={executePayment} 
-                  className="flex-1 min-h-[44px] whitespace-nowrap"
-                >
-                  {loading ? 'Processing...' : `Confirm & Pay ${formatPrice(finalTotal)}`}
-                </Button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+                <div className="flex flex-col-reverse sm:flex-row gap-2.5 sm:gap-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={loading}
+                    onClick={() => setShowConfirmation(false)}
+                    className="sm:w-auto px-5 min-h-[48px] whitespace-nowrap"
+                    leftIcon={<Edit3 size={15} />}
+                  >
+                    Edit Details
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    disabled={loading}
+                    onClick={executePayment}
+                    className="flex-1 min-h-[48px] px-5 whitespace-nowrap"
+                  >
+                    {loading ? 'Processing...' : `Confirm & Pay ${formatPrice(finalTotal)}`}
+                  </Button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+      </Portal>
 
     </div>
   );

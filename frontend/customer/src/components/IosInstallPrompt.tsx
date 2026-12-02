@@ -41,7 +41,9 @@ export const IosInstallPrompt: React.FC = () => {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 50, scale: 0.95 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="fixed bottom-4 inset-x-4 max-w-md mx-auto z-50 bg-[#1A1A1A] text-white p-4 rounded-2xl shadow-2xl border border-white/10 backdrop-blur-md"
+        className="fixed inset-x-4 max-w-md mx-auto z-[70] bg-[#1A1A1A] text-white p-4 rounded-2xl shadow-2xl border border-white/10 backdrop-blur-md"
+        style={{ bottom: 'calc(var(--bottom-nav-h, 0px) + var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 16px)' }}
+        data-blocks-fab="true"
         role="dialog"
         aria-label="Install Sakshi Clothing App on iPhone"
       >

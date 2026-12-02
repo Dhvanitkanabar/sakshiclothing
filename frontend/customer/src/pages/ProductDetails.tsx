@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { nativeApp } from '../services/nativeService';
 import ProductCard from '../components/ProductCard';
+import Portal from '../components/Portal';
 import ProductReviews from '../components/ProductReviews';
 import { useWishlist } from '../context/WishlistContext';
 import { fetchProductById, fetchProducts } from '../lib/api';
@@ -403,7 +404,7 @@ export const ProductDetails: React.FC = () => {
                 )}
               </div>
               <p className="text-xs text-[#6B7280]">
-                Inclusive of all taxes · Free Express Delivery on ₹{BUSINESS_CONFIG.policies.freeShippingThreshold}+
+                Inclusive of all taxes · Free Standard Delivery on ₹{BUSINESS_CONFIG.policies.freeShippingThreshold}+
               </p>
             </div>
 
@@ -515,7 +516,7 @@ export const ProductDetails: React.FC = () => {
             <div className="p-4 rounded-2xl bg-white border border-[#E8E5DF] space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#111111]">
                 <MapPin size={15} className="text-[#7B1E2B]" />
-                <span>Delivery & COD Availability</span>
+                <span>Check Delivery Availability</span>
               </div>
               <form onSubmit={handlePincodeCheck} className="flex gap-2">
                 <input
@@ -598,10 +599,10 @@ export const ProductDetails: React.FC = () => {
                             <span><strong>Stone / Embellishment:</strong> {product.productFacts.stone}</span>
                           </li>
                         )}
-                        {product.productFacts.isHypoallergenic && (
+                        {product.productFacts.isHypoallergenic && product.productFacts.hypoallergenicClaim && (
                           <li className="flex items-start gap-2 text-emerald-700">
                             <span className="text-emerald-600">✓</span>
-                            <span><strong>Skin Safety:</strong> {product.productFacts.hypoallergenicClaim || 'Lead-safe and nickel-safe for normal wear [CONFIRM]'}</span>
+                            <span><strong>Skin Safety:</strong> {product.productFacts.hypoallergenicClaim}</span>
                           </li>
                         )}
                       </ul>
@@ -689,9 +690,9 @@ export const ProductDetails: React.FC = () => {
                 Complete The Look
               </h2>
             </div>
-            <StaggerGroup stagger={0.05} className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+            <StaggerGroup stagger={0.05} className="flex md:grid md:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto md:overflow-visible pb-4 md:pb-0 snap-x snap-mandatory touch-rail">
               {relatedProducts.map((p) => (
-                <StaggerItem key={p.id} variant="fromBottom">
+                <StaggerItem key={p.id} variant="fromBottom" className="w-[215px] sm:w-[240px] md:w-auto shrink-0 snap-start">
                   <ProductCard product={p} />
                 </StaggerItem>
               ))}
@@ -784,31 +785,33 @@ export const ProductDetails: React.FC = () => {
         </div>
       </Modal>
 
-      {/* Mobile Sticky Add to Bag Bar */}
-      <div 
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-[#E8E5DF] px-4 py-2.5 shadow-lg flex items-center justify-between gap-3"
-        style={{
-          paddingBottom: 'max(0.75rem, var(--safe-bottom, env(safe-area-inset-bottom, 0px)))'
-        }}
-      >
-        <div>
-          <span className="text-[10px] uppercase text-[#6B7280] block font-medium">Price</span>
-          <span className="font-bold text-base text-[#1A1A1A]">
-            ₹{price.toLocaleString('en-IN')}
-          </span>
-        </div>
-        <button
-          onClick={handleAddToCart}
-          disabled={isSelectedOutOfStock}
-          className={`min-h-[44px] px-6 py-2.5 rounded-full text-xs uppercase tracking-wider font-semibold shadow-md flex items-center gap-1.5 active:scale-95 transition-all select-none ${isJewellery
-            ? 'bg-[#C6A15B] text-white hover:bg-[#B38F48]'
-            : 'bg-[#7B1E2B] text-white hover:bg-[#621721]'
-            }`}
+      {/* Mobile Sticky Add to Bag Bar (Portaled at body level) */}
+      <Portal>
+        <div
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-[50] bg-white/98 backdrop-blur-md border-t border-[#E8E5DF] px-4 py-2.5 shadow-lg flex items-center justify-between gap-3"
+          style={{
+            paddingBottom: 'max(0.75rem, var(--safe-bottom, env(safe-area-inset-bottom, 0px)))'
+          }}
         >
-          <ShoppingBag size={14} />
-          <span>{isSelectedOutOfStock ? 'Sold Out' : 'Add to Bag'}</span>
-        </button>
-      </div>
+          <div>
+            <span className="text-[10px] uppercase text-[#6B7280] block font-medium">Price</span>
+            <span className="font-bold text-base text-[#1A1A1A]">
+              ₹{price.toLocaleString('en-IN')}
+            </span>
+          </div>
+          <button
+            onClick={handleAddToCart}
+            disabled={isSelectedOutOfStock}
+            className={`min-h-[44px] px-6 py-2.5 rounded-full text-xs uppercase tracking-wider font-semibold shadow-md flex items-center gap-1.5 active:scale-95 transition-all select-none ${isJewellery
+              ? 'bg-[#C6A15B] text-white hover:bg-[#B38F48]'
+              : 'bg-[#7B1E2B] text-white hover:bg-[#621721]'
+              }`}
+          >
+            <ShoppingBag size={14} />
+            <span>{isSelectedOutOfStock ? 'Sold Out' : 'Add to Bag'}</span>
+          </button>
+        </div>
+      </Portal>
 
     </div>
   );
