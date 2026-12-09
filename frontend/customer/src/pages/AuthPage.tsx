@@ -674,16 +674,13 @@ export const AuthPage: React.FC = () => {
     <div className="auth-shell">
       <div className="auth-shell__stage">
         <div className="auth-shell__card">
-          {/* ─── HEADER BAR (BACK + LOGO + CONTINUE SHOPPING ONLY) ─────────── */}
+          {/* ─── HEADER BAR (BRAND WORDMARK + SINGLE EXIT LINK) ─────────────── */}
           <header className="auth-shell__nav">
             <div className="auth-shell__nav-left">
-              <Link to="/" className="auth-shell__back-icon" aria-label="Back to store">
-                <IconArrowLeft />
-              </Link>
-              <Link to="/" className="auth-shell__logo">
+              <div className="auth-shell__logo">
                 <span className="auth-shell__logo-main">SAKSHI</span>
                 <span className="auth-shell__logo-sub">CLOTHING</span>
-              </Link>
+              </div>
             </div>
 
             <Link to="/shop" className="auth-shell__continue-link">

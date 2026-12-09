@@ -216,17 +216,17 @@ test.describe('Stabilization V2: Safe Areas, Fixed Layers, Touch Rails, Auth & A
     await expect(page.getByRole('button', { name: /apple/i })).toBeHidden();
     await expect(page.locator('aside[aria-label="Quick Customer Support"]')).toBeHidden();
 
-    const backBox = await page.locator('a[aria-label="Back to store"]').boundingBox();
     const logoBox = await page.getByText('SAKSHI', { exact: true }).first().boundingBox();
-    expect(backBox).toBeTruthy();
+    const shopBox = await page.locator('header a[href="/shop"]').boundingBox();
     expect(logoBox).toBeTruthy();
-    expect(backBox!.x + backBox!.width).toBeLessThanOrEqual(logoBox!.x);
+    expect(shopBox).toBeTruthy();
+    expect(logoBox!.x + logoBox!.width).toBeLessThanOrEqual(shopBox!.x);
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(overflow).toBe(false);
 
     // Header respects --safe-top (40px)
-    expect(backBox!.y).toBeGreaterThanOrEqual(40);
+    expect(logoBox!.y).toBeGreaterThanOrEqual(40);
 
     await page.screenshot({ path: 'docs/media/v103_login_mobile_verified.png' });
   });
