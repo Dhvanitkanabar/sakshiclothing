@@ -145,13 +145,28 @@ export const Home: React.FC = () => {
         description="Shop curated Indian ethnic wear, kurtis, sarees, lehengas, and imitation jewellery from Sakshi Clothing."
       />
 
-      {/* ─── 1. HERO SLIDER (335px desktop, light cream/peach arch) ──────── */}
+      {/* ─── 1. HERO SLIDER (full-bleed banner with left cream fade) ────── */}
       <section
         id="hero-banner"
         onMouseEnter={() => setIsSlidePaused(true)}
         onMouseLeave={() => setIsSlidePaused(false)}
-        className="relative w-full min-h-[330px] sm:min-h-[375px] lg:h-[375px] bg-gradient-to-r from-[#FCEFE5] via-[#FFF8F3] to-[#F4DCCB] overflow-hidden border-b border-[#EBD9CC] pb-10 sm:pb-12"
+        className="relative w-full min-h-[330px] sm:min-h-[375px] lg:h-[375px] bg-[#FCEFE5] overflow-hidden border-b border-[#EBD9CC] pb-10 sm:pb-12"
       >
+        {/* Full-bleed Hero Background Image */}
+        {activeSlide.image && (
+          <img
+            src={activeSlide.image}
+            alt={`${activeSlide.titleLine1} ${activeSlide.titleLine2}`}
+            className="hidden sm:block absolute inset-0 w-full h-full object-cover object-[70%_20%]"
+            loading="eager"
+          />
+        )}
+        {/* Soft Left-to-Right Cream Fade for Text Legibility */}
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-[#FCEFE5] via-[#FCEFE5]/85 to-transparent pointer-events-none"
+          aria-hidden="true"
+        />
+
         <div className="sakshi-container h-full relative flex flex-col lg:flex-row items-center justify-between py-8 lg:py-0">
           {/* Left Text Block */}
           <div className="w-full lg:w-[54%] flex flex-col items-center text-center z-10 py-2 lg:py-6">
@@ -181,17 +196,9 @@ export const Home: React.FC = () => {
             </Link>
           </div>
 
-          {/* Right Model Image + Script Tagline */}
-          <div className="hidden lg:flex w-[46%] h-full items-end justify-center relative">
-            {activeSlide.image ? (
-              <img
-                src={activeSlide.image}
-                alt={`${activeSlide.titleLine1} ${activeSlide.titleLine2}`}
-                className="h-full w-auto max-w-none object-cover object-top"
-                loading="eager"
-              />
-            ) : null}
-            <div className="absolute right-4 top-10 -rotate-6 text-right pointer-events-none select-none">
+          {/* Right Script Tagline */}
+          <div className="hidden lg:flex w-[46%] h-full items-start justify-end relative pointer-events-none select-none">
+            <div className="mt-10 mr-4 -rotate-6 text-right">
               <span className="font-script text-[44px] leading-[1.05] text-[#4F1420] block">
                 Tradition
               </span>
