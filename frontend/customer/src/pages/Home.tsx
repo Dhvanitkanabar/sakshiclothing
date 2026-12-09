@@ -1,7 +1,7 @@
 // Reading this as: Storefront Home Page for Sakshi Clothing (Surat, India; Everyday Indian Fashion & Imitation Jewellery), targeting modern shoppers with an airy, bold, editorial luxury aesthetic. Dials: VARIANCE [8] / MOTION [6] / DENSITY [4].
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion, useInView } from 'motion/react';
 import {
   ArrowRight,
@@ -22,6 +22,9 @@ import {
 } from 'lucide-react';
 import { Product } from '../types';
 import ProductCard from '../components/ProductCard';
+import TrustStrip from '../components/TrustStrip';
+import SectionTitle from '../components/SectionTitle';
+import { ProductGridSkeleton } from '../components/Skeletons';
 import { fetchHomepageData, fetchProducts, getCachedProducts, HomepageData } from '../lib/api';
 import { Button } from '../components/ui/Button';
 import { BUSINESS_CONFIG } from '../config/business';
@@ -87,6 +90,14 @@ export const Home: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
 
   // Instant initial render from cached products; background sync from API
+  const location = useLocation();
+  const isMen = location.pathname === '/men';
+  useEffect(() => {
+    try {
+      localStorage.setItem('sakshi_gender_pref', isMen ? 'men' : 'women');
+    } catch { /* ignore */ }
+  }, [isMen]);
+
   const [products, setProducts] = useState<Product[]>(getCachedProducts);
   const [homepageData, setHomepageData] = useState<HomepageData | null>(null);
   const [activeTab, setActiveTab] = useState<'all' | 'clothing' | 'jewellery'>('all');
