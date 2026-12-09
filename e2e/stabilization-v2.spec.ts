@@ -62,17 +62,21 @@ test.describe('Stabilization V2: Safe Areas, Fixed Layers, Touch Rails, Auth & A
 
     // Dismiss CookieConsent / iOS install prompt (after proving BottomNav wasn't covered) so WhatsApp button appears cleanly above BottomNav
     const essentialBtn = page.getByRole('button', { name: /essential only/i });
-    if (await essentialBtn.isVisible()) {
-      await essentialBtn.click();
+    try {
+      await essentialBtn.click({ timeout: 2500 });
       await page.waitForTimeout(300);
-    }
+    } catch {}
     const dismissIosBtn = page.getByRole('button', { name: /dismiss installation prompt/i });
-    if (await dismissIosBtn.isVisible()) {
-      await dismissIosBtn.click();
-      await page.waitForTimeout(300);
+    const isIosUa = await page.evaluate(() => /iphone|ipad|ipod/i.test(navigator.userAgent));
+    if (isIosUa) {
+      try {
+        await dismissIosBtn.click({ timeout: 3500 });
+        await page.waitForTimeout(300);
+      } catch {}
     }
 
     // 4. WhatsApp button sits strictly ABOVE BottomNav (zero overlap)
+    await page.waitForTimeout(450);
     const waBtn = page.locator('aside[aria-label="Quick Customer Support"] a');
     await expect(waBtn).toBeVisible();
     const waBox = await waBtn.boundingBox();
@@ -139,8 +143,10 @@ test.describe('Stabilization V2: Safe Areas, Fixed Layers, Touch Rails, Auth & A
 
   test('3. Legal & Policy Pages: Clean copy with zero TODO/COD leftovers', async ({ page }) => {
     for (const route of ['/terms', '/privacy', '/refund-policy', '/shipping-policy']) {
-      await page.goto(`http://localhost:4173${route}`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`http://localhost:4173${route}`, { waitUntil: 'load' });
+      await page.locator('main h1, main h2, header').first().waitFor({ state: 'visible', timeout: 7000 });
       const bodyText = await page.locator('body').innerText();
+      expect(bodyText.length).toBeGreaterThan(200);
       expect(bodyText).not.toContain('LAWYER_REVIEW');
       expect(bodyText).not.toContain('CA_REVIEW');
       expect(bodyText).not.toContain('Cash on Delivery');
@@ -163,5 +169,32 @@ test.describe('Stabilization V2: Safe Areas, Fixed Layers, Touch Rails, Auth & A
     expect(errors).toEqual([]);
 
     await page.screenshot({ path: 'docs/media/v103_admin_login_verified.png' });
+  });
+
+  test('5. Multi-Device Responsive Matrix (iPhone SE, Landscape, iPad, MacBook): Zero overflow & single-row nav', async ({ page }) => {
+    const viewports = [
+      { width: 320, height: 568 },
+      { width: 844, height: 390 },
+      { width: 768, height: 1024 },
+      { width: 1024, height: 768 },
+      { width: 1440, height: 900 },
+    ];
+    for (const vp of viewports) {
+      await page.setViewportSize(vp);
+      await page.goto('http://localhost:4173/', { waitUntil: 'load' });
+      await page.locator('header').first().waitFor({ state: 'visible', timeout: 7000 });
+      await page.waitForTimeout(300);
+      const metrics = await page.evaluate(() => {
+        const header = document.querySelector('header');
+        return {
+          cw: document.documentElement.clientWidth,
+          sw: document.documentElement.scrollWidth,
+          headerH: header ? Math.round(header.getBoundingClientRect().height) : 0,
+        };
+      });
+      expect(metrics.sw).toBeLessThanOrEqual(metrics.cw);
+      expect(metrics.headerH).toBeGreaterThanOrEqual(50);
+      expect(metrics.headerH).toBeLessThanOrEqual(84);
+    }
   });
 });
