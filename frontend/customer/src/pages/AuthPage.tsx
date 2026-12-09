@@ -685,6 +685,12 @@ export const AuthPage: React.FC = () => {
 
   return (
     <div className="auth-shell">
+      {/* Desktop-only 3D ambient backdrop */}
+      <div className="auth-shell__bg-3d" aria-hidden="true">
+        <span className="auth-shell__orb-3d auth-shell__orb-3d--1" />
+        <span className="auth-shell__orb-3d auth-shell__orb-3d--2" />
+        <span className="auth-shell__orb-3d auth-shell__orb-3d--3" />
+      </div>
       <div className="auth-shell__stage">
         <div className="auth-shell__card">
           {/* ─── HEADER BAR (BRAND WORDMARK + SINGLE EXIT LINK) ─────────────── */}
