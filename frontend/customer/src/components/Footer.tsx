@@ -56,7 +56,7 @@ export const Footer: React.FC = () => {
 
   return (
     <footer 
-      className="bg-[#1C161D] text-[#E5E0D8] pt-12 border-t border-[#37142E] text-xs transition-all select-none"
+      className="bg-[#5C1520] text-[#FFF9F3] pt-12 border-t border-[#4A0E17] text-xs transition-all select-none"
       style={{
         paddingLeft: 'calc(clamp(20px, 5.5vw, 32px) + var(--safe-left, 0px))',
         paddingRight: 'calc(clamp(20px, 5.5vw, 32px) + var(--safe-right, 0px))',
@@ -67,7 +67,7 @@ export const Footer: React.FC = () => {
         
         {/* 1. BRAND TRUST BADGES STRIP (TRUTHFUL COPY ONLY) */}
         <Reveal variant="fromRight">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 py-5 px-4 bg-[#261C28] rounded-2xl border border-[#3E2B40] mb-12 shadow-sm">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 py-5 px-4 bg-[#4A0E17]/70 rounded-2xl border border-[#C9954F]/25 mb-12 shadow-sm">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-[#7B1E2B] flex items-center justify-center shrink-0 text-[#C6A15B]">
                 <Truck size={18} />

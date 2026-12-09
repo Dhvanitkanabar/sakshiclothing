@@ -2,21 +2,22 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
-  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Great Vibes", cursive;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Brand Palette Tokens */
-  --color-brand-bg: #FFFFFF;
-  --color-brand-bg-warm: #FAF8F5;
-  --color-brand-surface: #FFFFFF;
-  --color-brand-text: #111111;
-  --color-brand-muted: #5C5855;
+  /* Brand Palette Tokens (Sakshi Clothing Design System) */
+  --color-brand-bg: #FCEFE4;
+  --color-brand-bg-warm: #FFF9F3;
+  --color-brand-surface: #FFF9F3;
+  --color-brand-text: #1F1A1A;
+  --color-brand-muted: #6B5A55;
   
   /* Swappable One Brand Accent: Deep Maroon */
-  --color-brand-maroon: #7B1E2B;
-  --color-brand-maroon-hover: #621721;
+  --color-brand-maroon: #6B1423;
+  --color-brand-maroon-hover: #7A1B2B;
   --color-brand-maroon-light: #942534;
   --color-brand-maroon-subtle: #FDF4F5;
 
@@ -67,17 +68,31 @@
   --z-toast: 110;
   --z-debug-overlay: 99999;
 
-  --bg-primary: #FFFFFF;
-  --bg-warm: #FAF8F5;
-  --bg-surface: #FFFFFF;
-  --text-primary: #111111;
-  --text-muted: #5C5855;
-  --accent-maroon: #7B1E2B;
-  --accent-accent: #7B1E2B;
-  --accent-plum: #7B1E2B;
-  --accent-champagne: #C6A15B;
-  --accent-sale: #B43E2B;
-  --border-subtle: #E8E5DF;
+  --maroon-900: #4A0E17;
+  --maroon-800: #5C1520;
+  --maroon-700: #6B1423;
+  --maroon-600: #7A1B2B;
+  --cream-50: #FFF9F3;
+  --cream-100: #FCEFE4;
+  --cream-200: #F4DCC8;
+  --peach-300: #E9C2A5;
+  --gold-500: #C9954F;
+  --ink-900: #1F1A1A;
+  --ink-600: #6B5A55;
+  --success: #2E8B3D;
+  --danger: #C62828;
+
+  --bg-primary: #FCEFE4;
+  --bg-warm: #FFF9F3;
+  --bg-surface: #FFF9F3;
+  --text-primary: #1F1A1A;
+  --text-muted: #6B5A55;
+  --accent-maroon: #6B1423;
+  --accent-accent: #6B1423;
+  --accent-plum: #6B1423;
+  --accent-champagne: #C9954F;
+  --accent-sale: #C62828;
+  --border-subtle: #F4DCC8;
 }
 
 @layer base {
@@ -293,6 +308,60 @@
     animation: none !important;
     transform: none !important;
   }
+}
+
+/* ─── SAKSHI CLOTHING SITE-WIDE DESIGN SYSTEM UTILITIES ────────────────── */
+.sakshi-container {
+  width: 100%;
+  max-width: 1350px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 24px);
+}
+
+.sakshi-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  color: var(--maroon-900);
+  text-align: center;
+}
+
+.sakshi-section-heading__line {
+  display: inline-flex;
+  align-items: center;
+  width: 32px;
+  height: 1px;
+  background: rgba(201, 149, 79, 0.6);
+  position: relative;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .sakshi-section-heading__line {
+    width: 120px;
+  }
+}
+
+.sakshi-section-heading__line--left::after {
+  content: '▸';
+  position: absolute;
+  right: -6px;
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(201, 149, 79, 0.85);
+}
+
+.sakshi-section-heading__line--right::before {
+  content: '◂';
+  position: absolute;
+  left: -6px;
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(201, 149, 79, 0.85);
 }
 
 /* Accessible Reduced-Motion Override */

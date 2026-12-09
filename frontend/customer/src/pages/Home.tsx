@@ -294,13 +294,13 @@ export const Home: React.FC = () => {
         jsonLd={getOrganizationSchema()}
       />
 
-      {/* ─── 1. FULL-WIDTH CAMPAIGN HERO SLIDER (100dvh - header) ─────────── */}
+      {/* ─── 1. FULL-WIDTH CAMPAIGN HERO SLIDER ─────────── */}
       <section
         ref={heroRef}
         id="hero-banner"
         onMouseEnter={() => setIsSlidePaused(true)}
         onMouseLeave={() => setIsSlidePaused(false)}
-        className="relative w-full h-[calc(100dvh-9.5rem)] md:h-[calc(100dvh-6.5rem)] min-h-[250px] md:min-h-[480px] max-h-[820px] bg-[#FAF8F5] flex items-end overflow-hidden border-b border-[#E8E5DF]"
+        className="relative w-full h-[240px] sm:h-[290px] md:h-[340px] bg-[#F4DCC8] flex items-end overflow-hidden border-b border-[#F4DCC8]"
       >
         {/* Parallax Background Canvas with Art-Directed Pictures */}
         <motion.div
