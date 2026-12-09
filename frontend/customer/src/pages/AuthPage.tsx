@@ -687,36 +687,55 @@ export const AuthPage: React.FC = () => {
             </div>
 
             <Link to="/shop" className="auth-shell__continue-link">
-              <span>Continue Shopping</span>
+              <span className="auth-shell__continue-full">Continue Shopping</span>
+              <span className="auth-shell__continue-short">Shop</span>
               <IconArrowRight />
             </Link>
           </header>
 
           {/* ─── TWO-COLUMN SPLIT (STACKED ON PHONE & TABLET PORTRAIT) ────── */}
           <div className="auth-shell__body">
-            {/* Editorial Hero Image */}
+            {/* Editorial Hero Image (Mobile/Tablet) & Unique Atelier Sanctuary (Desktop >=1024px) */}
             <section
               className={`auth-shell__hero ${isSignupView ? 'auth-shell__hero--signup' : ''}`}
               aria-label={isSignupView ? 'Model wearing an ivory cream and gold embroidered suit' : 'Model wearing a deep maroon embroidered suit'}
             >
-              <img
-                key={isSignupView ? 'hero-signup' : 'hero-signin'}
-                src={isSignupView ? '/images/auth/signup-hero-1200.webp' : '/images/auth/signin-hero-1200.webp'}
-                srcSet={
-                  isSignupView
-                    ? '/images/auth/signup-hero-700.webp 700w, /images/auth/signup-hero-1200.webp 1200w'
-                    : '/images/auth/signin-hero-700.webp 700w, /images/auth/signin-hero-1200.webp 1200w'
-                }
-                sizes="(min-width: 1024px) 48vw, 100vw"
-                alt={isSignupView ? 'Sakshi Clothing cream gold ethnic suit editorial' : 'Sakshi Clothing maroon ethnic suit editorial'}
-                width={1200}
-                height={1600}
-                loading="eager"
-                className="auth-shell__hero-img"
-              />
+              <div className="auth-shell__cameo">
+                <img
+                  key={isSignupView ? 'hero-signup' : 'hero-signin'}
+                  src={isSignupView ? '/images/auth/signup-hero-1200.webp' : '/images/auth/signin-hero-1200.webp'}
+                  srcSet={
+                    isSignupView
+                      ? '/images/auth/signup-hero-700.webp 700w, /images/auth/signup-hero-1200.webp 1200w'
+                      : '/images/auth/signin-hero-700.webp 700w, /images/auth/signin-hero-1200.webp 1200w'
+                  }
+                  sizes="(min-width: 1024px) 180px, 100vw"
+                  alt={isSignupView ? 'Sakshi Clothing cream gold ethnic suit editorial' : 'Sakshi Clothing maroon ethnic suit editorial'}
+                  width={1200}
+                  height={1600}
+                  loading="eager"
+                  className="auth-shell__hero-img"
+                />
+              </div>
+
+              <div className="auth-shell__atelier-copy">
+                <span className="auth-shell__atelier-kicker">EST. SURAT &middot; ATELIER</span>
+                <h2 className="auth-shell__atelier-title">
+                  {isSignupView ? 'Join our world of timeless craft.' : 'Timeless craft, tailored for you.'}
+                </h2>
+                <p className="auth-shell__atelier-script">
+                  {isSignupView ? 'Be a part of our family ♡' : 'Timeless Fashion, Yours ♡'}
+                </p>
+                <div className="auth-shell__atelier-meta">
+                  <span>Handcrafted Drapes</span>
+                  <span>&bull;</span>
+                  <span>Direct Surat Dispatch</span>
+                </div>
+              </div>
+
               <div className="auth-shell__hero-scrim-bottom" aria-hidden="true" />
 
-              {/* Script Tagline Overlay */}
+              {/* Script Tagline Overlay (Mobile/Tablet only) */}
               <p className="auth-shell__hero-tagline">
                 {isSignupView ? (
                   <>
