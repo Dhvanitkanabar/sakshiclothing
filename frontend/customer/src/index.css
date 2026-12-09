@@ -1,61 +1,75 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Playfair Display", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-display: "Playfair Display", "Cormorant Garamond", Georgia, serif;
   --font-script: "Great Vibes", cursive;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Brand Palette Tokens (Sakshi Clothing Design System) */
-  --color-brand-bg: #FCEFE4;
-  --color-brand-bg-warm: #FFF9F3;
-  --color-brand-surface: #FFF9F3;
-  --color-brand-text: #1F1A1A;
-  --color-brand-muted: #6B5A55;
-  
-  /* Swappable One Brand Accent: Deep Maroon */
-  --color-brand-maroon: #6B1423;
-  --color-brand-maroon-hover: #7A1B2B;
-  --color-brand-maroon-light: #942534;
-  --color-brand-maroon-subtle: #FDF4F5;
-
-  /* Accent aliases for unified theme swapping */
-  --color-brand-accent: var(--color-brand-maroon);
-  --color-brand-accent-hover: var(--color-brand-maroon-hover);
-  --color-brand-accent-subtle: var(--color-brand-maroon-subtle);
-
-  /* Backward-compatible alias for existing plum classes */
-  --color-brand-plum: #7B1E2B;
-  --color-brand-plum-hover: #621721;
-  --color-brand-plum-light: #942534;
-  --color-brand-plum-subtle: #FDF4F5;
-
-  /* Jewellery Highlights Only */
-  --color-brand-champagne: #C6A15B;
-  --color-brand-champagne-light: #F4EEDF;
-  --color-brand-champagne-dark: #A4813D;
-
-  /* One Sale Colour */
-  --color-brand-sale: #B43E2B;
-  --color-brand-sale-subtle: #FDF2F0;
-
-  --color-brand-border: #E8E5DF;
-  --color-brand-border-subtle: #F2EFEA;
+  /* Sakshi Clothing Design Tokens (DESIGN.md) */
+  --color-maroon-900: #4F1420;
+  --color-maroon-800: #5E1824;
+  --color-maroon-700: #6E1C2A;
+  --color-maroon-600: #8A2535;
+  --color-gold-500: #B98A52;
+  --color-gold-300: #D9B98A;
+  --color-cream-50: #FFF8F3;
+  --color-cream-100: #FCEFE5;
+  --color-peach-200: #F4DCCB;
+  --color-surface: #FFFFFF;
+  --color-ink-900: #3A1D1D;
+  --color-ink-600: #6F5650;
+  --color-ink-400: #9A857F;
+  --color-success-bg: #DDF1E1;
+  --color-success-fg: #2E7D4F;
+  --color-border: #EBD9CC;
 }
 
 :root {
+  /* Brand */
+  --maroon-900: #4F1420;
+  --maroon-800: #5E1824;
+  --maroon-700: #6E1C2A;
+  --maroon-600: #8A2535;
+  --gold-500: #B98A52;
+  --gold-300: #D9B98A;
+
+  /* Surfaces */
+  --cream-50: #FFF8F3;
+  --cream-100: #FCEFE5;
+  --peach-200: #F4DCCB;
+  --surface: #FFFFFF;
+
+  /* Text */
+  --ink-900: #3A1D1D;
+  --ink-600: #6F5650;
+  --ink-400: #9A857F;
+
+  /* Status & Borders */
+  --success-bg: #DDF1E1;
+  --success-fg: #2E7D4F;
+  --border: #EBD9CC;
+
+  /* Radii & Shadows */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+  --shadow-card: 0 6px 24px rgba(94, 24, 36, 0.08);
+  --shadow-card-hover: 0 10px 32px rgba(94, 24, 36, 0.14);
+
+  /* Safe Areas & Layout */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
-  --header-h: 60px;
+  --header-h: 64px;
   --announcement-h: 32px;
   --bottom-nav-h: 60px;
   --ime-height: 0px;
 
-  /* Unified Z-Index Design Tokens */
+  /* Z-Index Scale */
   --z-base: 1;
   --z-sticky-content: 10;
   --z-header: 40;
@@ -67,275 +81,67 @@
   --z-modal: 100;
   --z-toast: 110;
   --z-debug-overlay: 99999;
-
-  --maroon-900: #4A0E17;
-  --maroon-800: #5C1520;
-  --maroon-700: #6B1423;
-  --maroon-600: #7A1B2B;
-  --cream-50: #FFF9F3;
-  --cream-100: #FCEFE4;
-  --cream-200: #F4DCC8;
-  --peach-300: #E9C2A5;
-  --gold-500: #C9954F;
-  --ink-900: #1F1A1A;
-  --ink-600: #6B5A55;
-  --success: #2E8B3D;
-  --danger: #C62828;
-
-  --bg-primary: #FCEFE4;
-  --bg-warm: #FFF9F3;
-  --bg-surface: #FFF9F3;
-  --text-primary: #1F1A1A;
-  --text-muted: #6B5A55;
-  --accent-maroon: #6B1423;
-  --accent-accent: #6B1423;
-  --accent-plum: #6B1423;
-  --accent-champagne: #C9954F;
-  --accent-sale: #C62828;
-  --border-subtle: #F4DCC8;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
+    -webkit-text-size-adjust: 100%;
     overflow-x: clip;
+    scroll-behavior: smooth;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
+    background-color: var(--cream-50);
+    color: var(--ink-900);
+    min-height: 100dvh;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    min-height: 100vh;
-    min-height: 100dvh;
     -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-    overscroll-behavior-y: none;
-    /* Insets are consumed directly by fixed headers and bottom bars, not body, preventing double-inset bugs */
-    padding-left: var(--safe-left, env(safe-area-inset-left, 0px));
-    padding-right: var(--safe-right, env(safe-area-inset-right, 0px));
   }
 
-  /* Desktop has no bottom nav, so --bottom-nav-h is 0px on lg+ screens */
-  @media (min-width: 1024px) {
-    :root {
-      --bottom-nav-h: 0px;
-    }
-  }
-
-  /* Compact bottom chrome height in phone landscape */
-  @media (max-height: 500px) and (orientation: landscape) {
-    :root {
-      --bottom-nav-h: 50px;
-      --header-h: 54px;
-    }
-  }
-
-  /* Guarantee Sonner Toasts sit safely below status bar clock and display cutout */
-  [data-sonner-toaster][data-y-position="top"] {
-    top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 12px) !important;
-    z-index: var(--z-toast, 110) !important;
-  }
-
-  /* Automatically hide mobile navigation when IME virtual keyboard is active */
-  [data-keyboard-open="true"] nav[aria-label="Mobile Navigation"] {
-    display: none !important;
-  }
-
-  /* Hardware-accelerated smooth touch rail utility */
-  .touch-rail {
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-x pan-y;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .touch-rail::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* iOS inline video defaults */
-  video {
-    -webkit-playsinline: true;
-    playsinline: true;
-  }
-
-  /* Prevent text selection on interactive mobile UI components */
-  button, nav, [role="button"], .no-select, a {
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
-  /* Keep text selectable on long-form content, terms, and inputs */
-  input, textarea, p, article, [contenteditable="true"] {
-    -webkit-user-select: text;
-    user-select: text;
-  }
-
-  /* Interactive Elements */
-  button, a, [role="button"], label[for], select, summary {
-    cursor: pointer;
-  }
-  button:disabled {
-    cursor: not-allowed;
-  }
-
-  /* Headings use modern Playfair Display serif */
-  h1, h2, h3, .font-serif, .heading-serif {
+  h1, h2, h3, h4, .font-serif {
     font-family: var(--font-serif);
-    letter-spacing: -0.015em;
   }
 
-  /* Prevent iOS/iPadOS Safari auto-zoom on input focus by guaranteeing minimum 16px font-size on touch devices */
-  @media screen and (max-width: 1024px) and (pointer: coarse) {
-    input, select, textarea {
-      font-size: 16px !important;
-    }
-  }
-
-  .heading-xl {
-    font-family: var(--font-serif);
-    font-size: clamp(2.25rem, 4.5vw, 4rem);
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-  }
-
-  .heading-lg {
-    font-family: var(--font-serif);
-    font-size: clamp(1.75rem, 3vw, 2.75rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-  }
-
-  .caption-eyebrow {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.18em;
+  .font-script {
+    font-family: var(--font-script);
   }
 }
 
-@layer utilities {
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .luxury-shadow {
-    box-shadow: 0 16px 36px -12px rgba(74, 29, 63, 0.08);
-  }
-
-  .card-subtle-shadow {
-    box-shadow: 0 4px 20px -2px rgba(26, 26, 26, 0.04);
-  }
-
-  @keyframes shimmer {
-    100% {
-      transform: translateX(100%);
-    }
-  }
-
-  .animate-shimmer {
-    animation: shimmer 2.2s infinite;
-  }
-
-  /* Editorial Arch & Geometric Image Masks */
-  .mask-arch {
-    border-radius: 9999px 9999px 1.5rem 1.5rem;
-  }
-  .mask-sculpted-top {
-    border-radius: 4rem 4rem 1.5rem 1.5rem;
-  }
-  .mask-sculpted-asymmetric {
-    border-radius: 4rem 1.5rem 4rem 1.5rem;
-  }
-
-  /* Marquee infinite scroll keyframes */
-  @keyframes marquee {
-    0% { transform: translateX(0%); }
-    100% { transform: translateX(-50%); }
-  }
-  .animate-marquee {
-    display: flex;
-    width: max-content;
-    animation: marquee 35s linear infinite;
-  }
-  .animate-marquee:hover {
-    animation-play-state: paused;
-  }
-}
-
-/* Glass and elevation styles */
-.glass-effect {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(232, 229, 223, 0.7);
-}
-
-.card-hover-effect {
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.card-hover-effect:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 36px -8px rgba(123, 30, 43, 0.12);
-}
-
-/* Accessibility: Respect Reduced Motion Preferences */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  .animate-marquee {
-    animation: none !important;
-    transform: none !important;
-  }
-}
-
-/* ─── SAKSHI CLOTHING SITE-WIDE DESIGN SYSTEM UTILITIES ────────────────── */
+/* Container (1344px max, 24px desktop / 16px mobile) */
 .sakshi-container {
   width: 100%;
-  max-width: 1350px;
+  max-width: 1344px;
   margin-inline: auto;
-  padding-inline: clamp(16px, 3vw, 24px);
+  padding-inline: 16px;
 }
 
+@media (min-width: 768px) {
+  .sakshi-container {
+    padding-inline: 24px;
+  }
+}
+
+/* Section Title Ornament: ──➤ Title ◀── */
 .sakshi-section-heading {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 14px;
   font-family: var(--font-serif);
-  font-size: clamp(22px, 2.2vw, 28px);
-  font-weight: 600;
-  color: var(--maroon-900);
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 500;
+  color: var(--ink-900);
   text-align: center;
 }
 
 .sakshi-section-heading__line {
   display: inline-flex;
   align-items: center;
-  width: 32px;
+  width: 40px;
   height: 1px;
-  background: rgba(201, 149, 79, 0.6);
   position: relative;
   flex-shrink: 0;
 }
@@ -346,27 +152,52 @@
   }
 }
 
+.sakshi-section-heading__line--left {
+  background: linear-gradient(to left, var(--gold-500), transparent);
+}
+
+.sakshi-section-heading__line--right {
+  background: linear-gradient(to right, var(--gold-500), transparent);
+}
+
 .sakshi-section-heading__line--left::after {
-  content: '▸';
+  content: '➤';
   position: absolute;
-  right: -6px;
-  font-size: 11px;
+  right: -8px;
+  font-size: 10px;
   line-height: 1;
-  color: rgba(201, 149, 79, 0.85);
+  color: var(--gold-500);
 }
 
 .sakshi-section-heading__line--right::before {
-  content: '◂';
+  content: '◀';
   position: absolute;
-  left: -6px;
-  font-size: 11px;
+  left: -8px;
+  font-size: 10px;
   line-height: 1;
-  color: rgba(201, 149, 79, 0.85);
+  color: var(--gold-500);
 }
 
-/* Accessible Reduced-Motion Override */
+/* Horizontal Touch Rails */
+.sakshi-rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.sakshi-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
+  *,
+  ::before,
+  ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
