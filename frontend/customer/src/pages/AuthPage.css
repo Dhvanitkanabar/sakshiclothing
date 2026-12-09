@@ -729,23 +729,39 @@
     margin: 0;
     max-width: none;
     border-radius: 0;
-    padding: 12px 32px 10px;
-    justify-content: center;
+    padding: 16px 32px 12px;
+    justify-content: flex-start;
     overflow: hidden;
     box-shadow: none;
   }
   .auth-shell__form-wrap {
     margin-block: 0;
   }
+  .auth-shell__heading {
+    font-size: 28px;
+  }
+  .auth-shell__sub {
+    margin: 2px 0 10px;
+  }
   .auth-shell__field {
-    height: 44px;
+    height: 42px;
   }
   .auth-shell__btn {
-    height: 44px;
+    height: 42px;
+  }
+  .auth-shell__actions {
+    margin-top: 6px;
+    gap: 6px;
+  }
+  .auth-shell__switch {
+    margin-top: 8px;
+  }
+  .auth-shell__brand-lockup {
+    display: none;
   }
   .auth-shell__alert {
     padding: 8px 12px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     font-size: 12px;
   }
 
