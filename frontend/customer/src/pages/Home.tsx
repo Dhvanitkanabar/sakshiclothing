@@ -430,54 +430,46 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* ─── 2. SECTION 2 (EVEN): OFFER MARQUEE STRIP (SLIDE FROM RIGHT) ── */}
-      <Reveal variant="fromRight" className="w-full overflow-x-clip">
-        <section className="bg-white border-b border-[#E8E5DF] py-3.5 overflow-hidden select-none">
-          <div className="animate-marquee flex items-center gap-8 text-xs font-medium text-[#5C5855]">
-            <span className="flex items-center gap-2">
-              <Truck size={14} className="text-[#7B1E2B]" />
-              <span>FREE Pan-India Delivery on Orders Above ₹{BUSINESS_CONFIG.policies.freeShippingThreshold}</span>
-            </span>
-            <span className="text-[#C6A15B]">✦</span>
-            <span className="flex items-center gap-2">
-              <ShieldCheck size={14} className="text-[#C6A15B]" />
-              <span>Instant UPI & Razorpay Checkout</span>
-            </span>
-            <span className="text-[#C6A15B]">✦</span>
-            <span className="flex items-center gap-2">
-              <RotateCcw size={14} className="text-[#7B1E2B]" />
-              <span>No Returns — 48h Transit Damage Guarantee with Unboxing Video</span>
-            </span>
-            <span className="text-[#C6A15B]">✦</span>
-            <span className="flex items-center gap-2">
-              <ShieldCheck size={14} className="text-[#7B1E2B]" />
-              <span>18% GST Inclusive Pricing — Zero Hidden Checkout Fees</span>
-            </span>
-            <span className="text-[#C6A15B]">✦</span>
-            <span className="flex items-center gap-2">
-              <Sparkles size={14} className="text-[#C6A15B]" />
-              <span>Fashion & Imitation Jewellery — Brass Alloy with Gold Polish</span>
-            </span>
-            <span className="text-[#C6A15B]">✦</span>
-            <span className="flex items-center gap-2">
-              <span>Direct Dispatch from Surat Textile Warehouse</span>
-            </span>
-            <span className="text-[#C6A15B]">✦</span>
-
-            {/* Loop duplicates */}
-            <span className="flex items-center gap-2">
-              <Truck size={14} className="text-[#7B1E2B]" />
-              <span>FREE Pan-India Delivery on Orders Above ₹{BUSINESS_CONFIG.policies.freeShippingThreshold}</span>
-            </span>
-            <span className="text-[#C6A15B]">✦</span>
-            <span className="flex items-center gap-2">
-              <ShieldCheck size={14} className="text-[#C6A15B]" />
-              <span>Instant UPI & Razorpay Checkout</span>
-            </span>
-            <span className="text-[#C6A15B]">✦</span>
+      {/* ─── 2. SECTION 2: 5-COLUMN TRUST STRIP ─────────────────────────── */}
+      <section className="sakshi-container mt-4 sm:mt-5 mb-2">
+        <div className="bg-[#FFF9F3] rounded-xl border border-[#F4DCC8] shadow-[0_6px_20px_rgba(74,14,23,0.08)] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#F4DCC8]">
+          <div className="flex items-center justify-center sm:justify-start gap-3 px-4 py-3">
+            <Truck size={24} strokeWidth={1.5} className="text-[#6B1423] shrink-0" />
+            <div className="leading-tight">
+              <p className="font-serif text-[15px] font-semibold text-[#4A0E17]">Free Shipping</p>
+              <p className="text-[11.5px] text-[#6B5A55]">On ₹{BUSINESS_CONFIG.policies.freeShippingThreshold}+</p>
+            </div>
           </div>
-        </section>
-      </Reveal>
+          <div className="flex items-center justify-center sm:justify-start gap-3 px-4 py-3">
+            <ShieldCheck size={24} strokeWidth={1.5} className="text-[#6B1423] shrink-0" />
+            <div className="leading-tight">
+              <p className="font-serif text-[15px] font-semibold text-[#4A0E17]">Secure Payments</p>
+              <p className="text-[11.5px] text-[#6B5A55]">100% Safe</p>
+            </div>
+          </div>
+          <div className="flex items-center justify-center sm:justify-start gap-3 px-4 py-3">
+            <RotateCcw size={24} strokeWidth={1.5} className="text-[#6B1423] shrink-0" />
+            <div className="leading-tight">
+              <p className="font-serif text-[15px] font-semibold text-[#4A0E17]">Transit Protection</p>
+              <p className="text-[11.5px] text-[#6B5A55]">48h damage claims</p>
+            </div>
+          </div>
+          <div className="flex items-center justify-center sm:justify-start gap-3 px-4 py-3">
+            <Sparkles size={24} strokeWidth={1.5} className="text-[#6B1423] shrink-0" />
+            <div className="leading-tight">
+              <p className="font-serif text-[15px] font-semibold text-[#4A0E17]">24/7 Support</p>
+              <p className="text-[11.5px] text-[#6B5A55]">Always Here</p>
+            </div>
+          </div>
+          <div className="col-span-2 sm:col-span-1 flex items-center justify-center sm:justify-start gap-3 px-4 py-3">
+            <Heart size={24} strokeWidth={1.5} className="text-[#6B1423] shrink-0" />
+            <div className="leading-tight">
+              <p className="font-serif text-[15px] font-semibold text-[#4A0E17]">Special Offers</p>
+              <p className="text-[11.5px] text-[#6B5A55]">Just for You</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Seasonal Festive Countdown Bar (rendered only if admin sets an active campaign endDate) */}
       <OfferCountdown offer={(homepageData as any)?.activeOffer || null} />
@@ -494,8 +486,10 @@ export const Home: React.FC = () => {
               <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7B1E2B] block mb-1.5">
                 Curated Collections
               </span>
-              <h2 className="font-serif text-2xl sm:text-4xl text-[#111111] font-medium leading-tight">
-                Explore by Category
+              <h2 className="sakshi-section-heading">
+                <span className="sakshi-section-heading__line sakshi-section-heading__line--left" aria-hidden="true" />
+                <span>Shop by Category</span>
+                <span className="sakshi-section-heading__line sakshi-section-heading__line--right" aria-hidden="true" />
               </h2>
               <p className="text-xs sm:text-sm text-[#5C5855] mt-1 max-w-xl">
                 From everyday sarees and office kurtis to celebration imitation jewellery suites.
@@ -578,8 +572,50 @@ export const Home: React.FC = () => {
       {/* Transition: Gentle curve */}
       <SectionTransition type="curve" fillFrom="#FAF8F5" fillTo="#FFFFFF" />
 
-      {/* ─── 4. SECTION 4 (EVEN): TRENDING COLLECTION (CONTENT FROM RIGHT, RAIL FROM LEFT) */}
-      <section className="py-14 sm:py-24 bg-white border-y border-[#E8E5DF] overflow-x-clip">
+      {/* ─── 3.5 THREE PROMO BANNERS (50% OFF · NEW ARRIVALS · FESTIVE) ─── */}
+      <section className="sakshi-container py-6 sm:py-8">
+        <div className="flex lg:grid lg:grid-cols-3 gap-3 sm:gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-2 lg:pb-0 scrollbar-hide">
+          {/* Banner 1: Deep Maroon 50% OFF */}
+          <Link
+            to="/shop?sort=discount"
+            className="snap-start shrink-0 w-[85vw] sm:w-[420px] lg:w-auto h-[135px] rounded-[10px] bg-gradient-to-r from-[#5E1B22] via-[#6B1423] to-[#4A0E17] text-[#FFF9F3] p-5 flex flex-col justify-center relative overflow-hidden shadow-[0_6px_20px_rgba(74,14,23,0.12)] hover:-translate-y-0.5 transition-transform"
+          >
+            <span className="font-serif text-[15px] text-[#F4DCC8]">Get Up to</span>
+            <span className="font-serif text-[32px] font-semibold leading-none tracking-tight my-0.5">50% OFF</span>
+            <span className="text-[12px] text-[#F4DCC8]/90 mb-2.5">On Your First Order</span>
+            <span className="inline-flex items-center gap-1.5 w-fit px-3.5 py-1 rounded-full border border-[#FFF9F3]/70 text-[12px] font-medium text-[#FFF9F3]">
+              Shop Now <ArrowRight size={12} />
+            </span>
+          </Link>
+
+          {/* Banner 2: Cream-Peach New Arrivals */}
+          <Link
+            to="/shop?sort=newest"
+            className="snap-start shrink-0 w-[85vw] sm:w-[420px] lg:w-auto h-[135px] rounded-[10px] bg-gradient-to-r from-[#F7E3D0] to-[#F1D3BC] text-[#4A0E17] p-5 flex flex-col justify-center items-center text-center relative overflow-hidden shadow-[0_6px_20px_rgba(74,14,23,0.08)] hover:-translate-y-0.5 transition-transform"
+          >
+            <span className="font-serif text-[26px] font-semibold leading-tight">New Arrivals</span>
+            <span className="text-[12.5px] text-[#6B5A55] mb-3">Fresh Styles. New Vibes.</span>
+            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#E8BFA2] text-[#4A0E17] text-[12px] font-semibold">
+              Explore Now <ArrowRight size={12} />
+            </span>
+          </Link>
+
+          {/* Banner 3: Deep Maroon Festive Collection */}
+          <Link
+            to="/shop?category=festive"
+            className="snap-start shrink-0 w-[85vw] sm:w-[420px] lg:w-auto h-[135px] rounded-[10px] bg-gradient-to-r from-[#5E1B22] to-[#4A0E17] text-[#FFF9F3] p-5 flex flex-col justify-center relative overflow-hidden shadow-[0_6px_20px_rgba(74,14,23,0.12)] hover:-translate-y-0.5 transition-transform"
+          >
+            <span className="font-serif text-[24px] font-semibold leading-tight">Festive Collection</span>
+            <span className="text-[12.5px] text-[#F4DCC8]/90 mb-3">Celebrate in Style</span>
+            <span className="inline-flex items-center gap-1.5 w-fit px-3.5 py-1 rounded-full border border-[#FFF9F3]/70 text-[12px] font-medium text-[#FFF9F3]">
+              Shop the Festive Edit <ArrowRight size={12} />
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      {/* ─── 4. SECTION 4 (EVEN): OUR BEST SELLERS ──────────────────────── */}
+      <section className="py-10 sm:py-16 bg-[#FCEFE4] overflow-x-clip">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
 
           {/* Header from Right */}
@@ -589,8 +625,10 @@ export const Home: React.FC = () => {
                 <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7B1E2B] block mb-1.5">
                   Popular in Surat
                 </span>
-                <h2 className="font-serif text-2xl sm:text-4xl text-[#111111] font-medium leading-tight">
-                  Trending Right Now
+                <h2 className="sakshi-section-heading !justify-start">
+                  <span className="sakshi-section-heading__line sakshi-section-heading__line--left" aria-hidden="true" />
+                  <span>Our Best Sellers</span>
+                  <span className="sakshi-section-heading__line sakshi-section-heading__line--right" aria-hidden="true" />
                 </h2>
                 <p className="text-xs sm:text-sm text-[#5C5855] mt-1">
                   Frequently purchased daily wear clothing and artificial jewellery accents.
