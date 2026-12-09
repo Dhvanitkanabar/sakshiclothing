@@ -80,6 +80,8 @@ const AnimatedRoutes = () => {
         <Suspense fallback={<div className="flex h-screen items-center justify-center">Loading...</div>}>
           <Routes location={location}>
             <Route path="/" element={<Home />} />
+            <Route path="/women" element={<Home />} />
+            <Route path="/men" element={<Home />} />
             <Route path="/shop" element={<Shop />} />
             <Route path="/category/:main" element={<Category />} />
             <Route path="/category/:main/:sub" element={<Category />} />
