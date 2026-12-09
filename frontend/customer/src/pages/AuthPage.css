@@ -1353,3 +1353,9 @@
     font-size: 13px;
   }
 }
+
+@media (min-width: 1024px), (min-width: 900px) and (orientation: landscape) {
+  .auth-shell__form-wrap {
+    margin-block: auto;
+  }
+}
