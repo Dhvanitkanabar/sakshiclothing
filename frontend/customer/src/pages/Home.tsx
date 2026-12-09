@@ -92,7 +92,7 @@ export const Home: React.FC = () => {
           subtitle: 'Timeless Fashion. Your Style.',
           ctaText: 'Explore Collection',
           ctaLink: '/shop',
-          image: '',
+          image: '/images/auth/signin-hero-1200.webp',
         },
         {
           id: 1,
@@ -102,7 +102,7 @@ export const Home: React.FC = () => {
           subtitle: 'Handcrafted Ethnic Elegance.',
           ctaText: 'Explore Collection',
           ctaLink: '/shop?category=festive',
-          image: '',
+          image: '/images/auth/signup-hero-1200.webp',
         },
         {
           id: 2,
@@ -112,7 +112,7 @@ export const Home: React.FC = () => {
           subtitle: 'Fresh Styles. New Vibes.',
           ctaText: 'Explore Collection',
           ctaLink: '/shop?sort=newest',
-          image: '',
+          image: '/images/auth/signup-hero-1200.webp',
         },
         {
           id: 3,
@@ -122,7 +122,7 @@ export const Home: React.FC = () => {
           subtitle: 'Complete Your Festive Look.',
           ctaText: 'Explore Collection',
           ctaLink: '/shop?category=jewellery',
-          image: '',
+          image: '/images/auth/signin-hero-1200.webp',
         },
       ];
 
@@ -248,22 +248,33 @@ export const Home: React.FC = () => {
         <SectionTitle title="Shop by Category" />
 
         <div className="sakshi-rail lg:grid lg:grid-cols-8 gap-4 sm:gap-6 items-start justify-items-center pb-2">
-          {categories.map((cat) => (
-            <Link
-              key={cat.slug}
-              to={`/shop?category=${cat.slug}`}
-              className="snap-start shrink-0 flex flex-col items-center gap-2.5 group w-[96px] lg:w-auto"
-            >
-              <div className="w-[88px] h-[88px] lg:w-[120px] lg:h-[120px] rounded-full bg-[#F4DCCB] border border-white shadow-[0_6px_20px_rgba(94,24,36,0.08)] overflow-hidden flex items-center justify-center group-hover:scale-105 group-hover:ring-2 group-hover:ring-[#B98A52] transition-all">
-                <span className="font-serif text-[26px] text-[#6E1C2A]/70">
-                  {cat.name.charAt(0)}
+          {categories.map((cat, idx) => {
+            const matchedProduct = products.find((p) =>
+              (p.category || '').toLowerCase().includes(cat.name.split(' ')[0].toLowerCase())
+            );
+            const catImg =
+              matchedProduct?.images?.[0] ||
+              (idx % 2 === 0 ? '/images/auth/signin-hero-700.webp' : '/images/auth/signup-hero-700.webp');
+            return (
+              <Link
+                key={cat.slug}
+                to={`/shop?category=${cat.slug}`}
+                className="snap-start shrink-0 flex flex-col items-center gap-2.5 group w-[96px] lg:w-auto"
+              >
+                <div className="w-[88px] h-[88px] lg:w-[120px] lg:h-[120px] rounded-full bg-[#F4DCCB] border border-white shadow-[0_6px_20px_rgba(94,24,36,0.08)] overflow-hidden flex items-center justify-center group-hover:scale-105 group-hover:ring-2 group-hover:ring-[#B98A52] transition-all">
+                  <img
+                    src={catImg}
+                    alt={cat.name}
+                    className="w-full h-full object-cover object-top"
+                    loading="lazy"
+                  />
+                </div>
+                <span className="font-serif text-[14px] lg:text-[15px] text-[#3A1D1D] text-center leading-tight">
+                  {cat.name}
                 </span>
-              </div>
-              <span className="font-serif text-[14px] lg:text-[15px] text-[#3A1D1D] text-center leading-tight">
-                {cat.name}
-              </span>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
 
           {/* "More →" Peach Circle */}
           <Link
