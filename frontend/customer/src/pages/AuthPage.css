@@ -1323,3 +1323,33 @@
     padding-inline: 10px;
   }
 }
+
+/* ─── DESKTOP CREATE-ACCOUNT COMPACT FIT (ZERO CLIPPING, ZERO SCROLL) ───── */
+@media (min-width: 1024px), (min-width: 900px) and (orientation: landscape) {
+  .auth-shell__sheet {
+    padding: 10px 32px 8px;
+  }
+  .auth-shell__heading--signup {
+    font-size: 26px;
+  }
+  .auth-shell__sub--signup {
+    margin: 2px 0 8px;
+  }
+  .auth-shell__fields {
+    gap: 6px;
+  }
+  .auth-shell__field {
+    height: 39px;
+  }
+  .auth-shell__btn {
+    height: 40px;
+  }
+  .auth-shell__check--terms {
+    min-height: 28px;
+    margin-top: 2px;
+  }
+  .auth-shell__switch {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+}
