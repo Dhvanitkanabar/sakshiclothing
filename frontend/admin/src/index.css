@@ -18,9 +18,14 @@
     --chart-warn: #f59e0b;
     --chart-period: #64748b;
     --live: #10b981;
-    --font-serif: 'Plus Jakarta Sans', 'Inter', 'Outfit', system-ui, sans-serif;
-    --font-sans: 'Plus Jakarta Sans', 'Inter', 'Outfit', system-ui, sans-serif;
-    --font-mono: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    --font-serif: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --admin-sidebar: #5E1B22;
+    --admin-cream: #FCEFE3;
+    --admin-surface: #FFF9F3;
+    --admin-peach: #F4DCC8;
+    --admin-maroon: #6B1423;
   }
 
   html {
@@ -29,8 +34,8 @@
 
   body {
     font-family: var(--font-sans);
-    color: #0f172a;
-    background-color: #f8fafc;
+    color: #1F1A1A;
+    background-color: #FCEFE3;
     overflow-x: clip;
     min-height: 100vh;
     min-height: 100dvh;
