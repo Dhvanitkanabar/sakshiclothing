@@ -194,6 +194,8 @@ export const AuthPage: React.FC = () => {
   const [resendCooldown, setResendCooldown] = useState(0);
   const [clerkTimedOut, setClerkTimedOut] = useState(false);
   const [offerEmailOtpFallback, setOfferEmailOtpFallback] = useState(false);
+  const [droppedDotsCount, setDroppedDotsCount] = useState(0);
+  const [authSuccess, setAuthSuccess] = useState(false);
 
   const fullNameRef = useRef<HTMLInputElement | null>(null);
   const emailRef = useRef<HTMLInputElement | null>(null);
@@ -306,7 +308,15 @@ export const AuthPage: React.FC = () => {
     }
   };
 
+  const triggerPasswordDrop = (pwdLen: number) => {
+    const count = Math.min(Math.max(pwdLen || 6, 4), 10);
+    setDroppedDotsCount(count);
+    setPassword('');
+    setTimeout(() => setDroppedDotsCount(0), 600);
+  };
+
   const completeSession = async (sessionId: string | null, isSignup: boolean) => {
+    setAuthSuccess(true);
     if (isSignup && signUpSetActive) {
       await signUpSetActive({ session: sessionId });
     } else if (signInSetActive) {
@@ -314,7 +324,9 @@ export const AuthPage: React.FC = () => {
     }
     toast.success(isSignup ? 'Welcome to Sakshi Clothing!' : 'Welcome back to Sakshi Clothing!');
     sessionStorage.removeItem('authRedirectUrl');
-    window.location.href = returnUrl;
+    setTimeout(() => {
+      window.location.href = returnUrl;
+    }, 520);
   };
 
   // ─── 1. SIGN IN (Email + Password) ───────────────────────────────────────
@@ -395,6 +407,9 @@ export const AuthPage: React.FC = () => {
         setFormError('This account signs in using a one-time email code.');
         setOfferEmailOtpFallback(true);
       } else {
+        if (code === 'form_password_incorrect' || String(err?.message || '').toLowerCase().includes('password')) {
+          triggerPasswordDrop(password.length);
+        }
         setFormError(friendlyAuthError(err, 'Could not sign you in. Please verify your email and password.'));
       }
     } finally {
@@ -844,11 +859,12 @@ export const AuthPage: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="auth-shell__field-group">
+                      <div className="auth-shell__field-group auth-shell__field-wrap-rel">
                         <label htmlFor="signin-password" className="auth-shell__label-sr">Password</label>
                         <div
-                          className={`auth-shell__field ${password ? 'auth-shell__field--filled' : ''} ${fieldErrors.password ? 'auth-shell__field--error' : ''
-                            } ${isLoading ? 'auth-shell__field--disabled' : ''}`}
+                          className={`auth-shell__field ${password ? 'auth-shell__field--filled' : ''} ${
+                            authSuccess ? 'auth-shell__field--success' : fieldErrors.password ? 'auth-shell__field--error' : ''
+                          } ${isLoading ? 'auth-shell__field--disabled' : ''}`}
                         >
                           <IconLock />
                           <input
@@ -863,19 +879,38 @@ export const AuthPage: React.FC = () => {
                               setPassword(e.target.value);
                               if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }));
                             }}
-                            disabled={isLoading}
+                            disabled={isLoading || authSuccess}
                             className="auth-shell__input"
                             required
                           />
-                          <button
-                            type="button"
-                            className="auth-shell__eye-btn"
-                            aria-label={showPassword ? 'Hide password' : 'Show password'}
-                            onClick={() => setShowPassword((p) => !p)}
-                          >
-                            <IconEye open={showPassword} />
-                          </button>
+                          {authSuccess ? (
+                            <span className="auth-shell__success-check" aria-label="Verified">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="auth-shell__eye-btn"
+                              aria-label={showPassword ? 'Hide password' : 'Show password'}
+                              onClick={() => setShowPassword((p) => !p)}
+                            >
+                              <IconEye open={showPassword} />
+                            </button>
+                          )}
                         </div>
+                        {droppedDotsCount > 0 && (
+                          <div className="auth-shell__drop-dots" aria-hidden="true">
+                            {Array.from({ length: droppedDotsCount }).map((_, idx) => (
+                              <span
+                                key={idx}
+                                className="auth-shell__drop-dot"
+                                style={{ animationDelay: `${idx * 28}ms` }}
+                              />
+                            ))}
+                          </div>
+                        )}
                         {fieldErrors.password && (
                           <p className="auth-shell__field-error" role="alert">{fieldErrors.password}</p>
                         )}
@@ -908,10 +943,12 @@ export const AuthPage: React.FC = () => {
                     <div className="auth-shell__actions">
                       <button
                         type="submit"
-                        disabled={isLoading}
+                        disabled={isLoading || authSuccess}
                         className="auth-shell__btn auth-shell__btn--primary"
                       >
-                        {isLoading ? (
+                        {authSuccess ? (
+                          <span>Welcome back</span>
+                        ) : isLoading ? (
                           <>
                             <span className="auth-shell__spin" aria-hidden="true" />
                             <span>Signing in...</span>

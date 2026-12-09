@@ -687,6 +687,7 @@
     align-items: center;
     gap: 8px;
   }
+
   .auth-shell__atelier-kicker {
     font-size: 10px;
     font-weight: 600;
@@ -694,6 +695,7 @@
     text-transform: uppercase;
     color: #C6A15B;
   }
+
   .auth-shell__atelier-title {
     margin: 0;
     font-family: var(--font-serif-auth);
@@ -703,12 +705,14 @@
     color: var(--white);
     max-width: 280px;
   }
+
   .auth-shell__atelier-script {
     margin: 2px 0 0;
     font-family: var(--font-script-auth);
     font-size: 28px;
     color: var(--peach-300);
   }
+
   .auth-shell__atelier-meta {
     display: flex;
     flex-wrap: wrap;
@@ -1201,5 +1205,69 @@
   .auth-shell__meter-bar {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ─── PASSWORD DROP & SUCCESS CHECK MICRO-INTERACTIONS ────────────────── */
+.auth-shell__field--success {
+  border-width: 1.5px;
+  border-color: var(--success);
+  box-shadow: 0 0 0 3px rgba(46, 139, 61, 0.14);
+}
+
+.auth-shell__field-wrap-rel {
+  position: relative;
+}
+
+.auth-shell__drop-dots {
+  position: absolute;
+  left: 42px;
+  top: 50%;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.auth-shell__drop-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--maroon-900);
+  animation: authDropDot 520ms cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+}
+
+@keyframes authDropDot {
+  0% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.75);
+  }
+}
+
+.auth-shell__success-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--success);
+  color: var(--white);
+  flex-shrink: 0;
+  animation: authPopIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes authPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
