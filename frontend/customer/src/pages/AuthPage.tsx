@@ -966,26 +966,28 @@ export const AuthPage: React.FC = () => {
                       {!isNativeApp && (
                         <>
                           <div className="auth-shell__or"><span>OR</span></div>
-                          <button
-                            type="button"
-                            data-oauth="google"
-                            disabled={isLoading}
-                            onClick={() => handleOAuth('oauth_google')}
-                            className="auth-shell__btn auth-shell__btn--google"
-                          >
-                            <IconGoogleG />
-                            <span>Continue with Google</span>
-                          </button>
-                          <button
-                            type="button"
-                            data-oauth="apple"
-                            disabled={isLoading}
-                            onClick={() => handleOAuth('oauth_apple')}
-                            className="auth-shell__btn auth-shell__btn--apple"
-                          >
-                            <IconApple />
-                            <span>Continue with Apple</span>
-                          </button>
+                          <div className="auth-shell__oauth-row">
+                            <button
+                              type="button"
+                              data-oauth="google"
+                              disabled={isLoading}
+                              onClick={() => handleOAuth('oauth_google')}
+                              className="auth-shell__btn auth-shell__btn--google"
+                            >
+                              <IconGoogleG />
+                              <span>Continue with Google</span>
+                            </button>
+                            <button
+                              type="button"
+                              data-oauth="apple"
+                              disabled={isLoading}
+                              onClick={() => handleOAuth('oauth_apple')}
+                              className="auth-shell__btn auth-shell__btn--apple"
+                            >
+                              <IconApple />
+                              <span>Continue with Apple</span>
+                            </button>
+                          </div>
                         </>
                       )}
                     </div>
@@ -1223,26 +1225,28 @@ export const AuthPage: React.FC = () => {
                       {!isNativeApp && (
                         <>
                           <div className="auth-shell__or"><span>OR</span></div>
-                          <button
-                            type="button"
-                            data-oauth="google"
-                            disabled={isLoading}
-                            onClick={() => handleOAuth('oauth_google')}
-                            className="auth-shell__btn auth-shell__btn--google auth-shell__btn--compact-phone"
-                          >
-                            <IconGoogleG />
-                            <span>Continue with Google</span>
-                          </button>
-                          <button
-                            type="button"
-                            data-oauth="apple"
-                            disabled={isLoading}
-                            onClick={() => handleOAuth('oauth_apple')}
-                            className="auth-shell__btn auth-shell__btn--apple auth-shell__btn--compact-phone"
-                          >
-                            <IconApple />
-                            <span>Continue with Apple</span>
-                          </button>
+                          <div className="auth-shell__oauth-row">
+                            <button
+                              type="button"
+                              data-oauth="google"
+                              disabled={isLoading}
+                              onClick={() => handleOAuth('oauth_google')}
+                              className="auth-shell__btn auth-shell__btn--google auth-shell__btn--compact-phone"
+                            >
+                              <IconGoogleG />
+                              <span>Continue with Google</span>
+                            </button>
+                            <button
+                              type="button"
+                              data-oauth="apple"
+                              disabled={isLoading}
+                              onClick={() => handleOAuth('oauth_apple')}
+                              className="auth-shell__btn auth-shell__btn--apple auth-shell__btn--compact-phone"
+                            >
+                              <IconApple />
+                              <span>Continue with Apple</span>
+                            </button>
+                          </div>
                         </>
                       )}
                     </div>

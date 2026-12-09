@@ -1303,3 +1303,23 @@
     transform: scale(1);
   }
 }
+
+/* ─── DESKTOP OAUTH 2-COLUMN ROW (SAVES 48PX VERTICAL HEIGHT) ───────────── */
+.auth-shell__oauth-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 1024px) {
+  .auth-shell__oauth-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .auth-shell__oauth-row .auth-shell__btn {
+    font-size: 13px;
+    gap: 7px;
+    padding-inline: 10px;
+  }
+}
