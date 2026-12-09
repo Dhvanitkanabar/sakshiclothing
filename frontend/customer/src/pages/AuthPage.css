@@ -1378,3 +1378,53 @@
     box-shadow: none;
   }
 }
+
+/* ─── COMPACT DESKTOP SANCTUARY (ZERO WASTED SPACE) ────────────────────── */
+@media (min-width: 1024px), (min-width: 900px) and (orientation: landscape) {
+  .auth-shell {
+    padding: 16px;
+    align-items: center;
+    justify-content: center;
+  }
+  .auth-shell__stage {
+    flex: initial;
+    width: 100%;
+    max-width: 880px;
+    height: auto;
+  }
+  .auth-shell__card {
+    height: auto;
+    max-height: calc(100dvh - 32px);
+    border-radius: 20px;
+    border: 1px solid rgba(232, 191, 162, 0.6);
+    box-shadow: 0 20px 50px rgba(74, 14, 23, 0.14);
+  }
+  .auth-shell__nav {
+    height: 50px;
+    min-height: 50px;
+    padding-inline: 24px;
+  }
+  .auth-shell__hero,
+  .auth-shell__hero--signup {
+    flex: 0 0 40%;
+    width: 40%;
+    padding: 24px 20px;
+    gap: 12px;
+  }
+  .auth-shell__cameo {
+    width: 160px;
+    height: 196px;
+  }
+  .auth-shell__atelier-title {
+    font-size: 22px;
+  }
+  .auth-shell__atelier-script {
+    font-size: 24px;
+  }
+  .auth-shell__sheet {
+    padding: 16px 28px 14px;
+  }
+  .auth-shell__form-wrap {
+    max-width: 100%;
+  }
+}
