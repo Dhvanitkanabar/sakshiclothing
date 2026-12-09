@@ -685,11 +685,15 @@ export const AuthPage: React.FC = () => {
 
   return (
     <div className="auth-shell">
-      {/* Desktop-only 3D ambient backdrop */}
+      {/* Desktop-only 3D luxury silk & zari atelier backdrop */}
       <div className="auth-shell__bg-3d" aria-hidden="true">
-        <span className="auth-shell__orb-3d auth-shell__orb-3d--1" />
-        <span className="auth-shell__orb-3d auth-shell__orb-3d--2" />
-        <span className="auth-shell__orb-3d auth-shell__orb-3d--3" />
+        <span className="auth-shell__aura" />
+        <span className="auth-shell__silk auth-shell__silk--1" />
+        <span className="auth-shell__silk auth-shell__silk--2" />
+        <span className="auth-shell__zari auth-shell__zari--1" />
+        <span className="auth-shell__zari auth-shell__zari--2" />
+        <span className="auth-shell__zari auth-shell__zari--3" />
+        <span className="auth-shell__zari auth-shell__zari--4" />
       </div>
       <div className="auth-shell__stage">
         <div className="auth-shell__card">
