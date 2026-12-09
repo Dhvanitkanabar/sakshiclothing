@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Star, Send } from 'lucide-react';
+import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { useAuth } from '../context/AuthContext';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+import { API_URL, authedFetch, safeJson } from '../lib/api';
 
 export default function ProductReviews({ productId }: { productId: string }) {
   const { user } = useAuth();
+  const { getToken } = useClerkAuth();
   const [reviews, setReviews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [rating, setRating] = useState(5);
@@ -14,20 +15,21 @@ export default function ProductReviews({ productId }: { productId: string }) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const fetchReviews = () => {
+  const fetchReviews = useCallback(() => {
     fetch(`${API_URL}/reviews/product/${productId}`)
-      .then(res => res.json())
+      .then(res => safeJson(res))
       .then(data => {
-        if (data.success) setReviews(data.data);
+        if (data.success) setReviews(Array.isArray(data.data) ? data.data : []);
       })
+      .catch(() => setReviews([]))
       .finally(() => setLoading(false));
-  };
+  }, [productId]);
 
   useEffect(() => {
     fetchReviews();
-  }, [productId]);
+  }, [fetchReviews]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
       setError('You must be logged in to review');
@@ -36,25 +38,27 @@ export default function ProductReviews({ productId }: { productId: string }) {
     setError('');
     setSuccess('');
 
-    fetch(`${API_URL}/reviews`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ productId, rating, title, comment }),
-      credentials: 'include'
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          setSuccess('Review submitted successfully!');
-          setTitle('');
-          setComment('');
-          setRating(5);
-          fetchReviews();
-        } else {
-          setError(data.message || 'Error submitting review');
-        }
-      })
-      .catch(() => setError('Error submitting review'));
+    try {
+      let token: string | null = null;
+      try { token = await getToken(); } catch {}
+      const res = await authedFetch(`${API_URL}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId, rating, title, comment }),
+      }, token);
+      const data = await safeJson(res);
+      if (res.ok && data.success) {
+        setSuccess('Review submitted successfully!');
+        setTitle('');
+        setComment('');
+        setRating(5);
+        fetchReviews();
+      } else {
+        setError(data.message || 'Error submitting review');
+      }
+    } catch {
+      setError('Error submitting review');
+    }
   };
 
   return (

@@ -19,6 +19,7 @@ import {
 import { toast } from 'sonner';
 import { Button } from '../components/ui/Button';
 import { BUSINESS_CONFIG } from '../config/business';
+import { safeJson } from '../lib/api';
 
 interface OrderSuccessState {
   orderId: string;
@@ -62,7 +63,7 @@ export const OrderSuccess: React.FC = () => {
       attempts++;
       try {
         const res = await fetch(`${API_URL}/orders/track?orderId=${encodeURIComponent(orderData.orderId)}`);
-        const json = await res.json();
+        const json = await safeJson(res);
         if (json.success && json.data) {
           const status = json.data.orderStatus;
           const payStatus = json.data.paymentStatus;

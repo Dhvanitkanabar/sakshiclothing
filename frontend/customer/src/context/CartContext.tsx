@@ -69,8 +69,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLoading(true);
       const token = await getClerkToken();
       const res = await fetch(`${API_URL}/cart`, buildOptions(token));
-      const data = await res.json();
-      if (data.success && data.data && data.data.items) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && data.data && data.data.items) {
         const frontendCartItems = data.data.items.map((item: any) => ({
           id: item.product?._id || item.product,
           name: item.product?.name || 'Product',
@@ -78,7 +78,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           category: item.product?.category?.name || 'Women',
           subCategory: '',
           sizes: [],
-          image: item.product?.thumbnail?.url || item.product?.images?.[0]?.url || 'https://via.placeholder.com/500',
+          image: item.product?.thumbnail?.url || item.product?.images?.[0]?.url || '/placeholder-product.svg',
           description: '',
           quantity: item.quantity,
           selectedSize: item.product?.variants?.find((v: any) => v._id?.toString() === item.variantId?.toString())?.size || 'S',
@@ -165,8 +165,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ productId: product.id, variantId, quantity })
       }));
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         toast.success(`Added ${product.name} to your shopping bag`);
         setIsCartOpen(true);
         fetchCart();
@@ -193,8 +193,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ productId, variantId: (item as any).variantId })
       }));
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         toast.info('Item removed from cart');
         fetchCart();
       }
@@ -216,8 +216,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ productId, variantId: (item as any).variantId, quantity })
       }));
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         fetchCart();
       } else {
         toast.error(data.message || 'Error updating quantity');

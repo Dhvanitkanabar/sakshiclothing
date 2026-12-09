@@ -17,10 +17,7 @@ import {
   Key,
   ShieldCheck,
   HelpCircle,
-  X,
-  Lock,
-  ChevronRight,
-  Server
+  X
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { adminFetch } from '../../lib/api';
@@ -55,7 +52,7 @@ export default function SubscribersBroadcast() {
 
   // SMTP Gateway State
   const [smtpConfig, setSmtpConfig] = useState<SmtpConfig | null>(null);
-  const [loadingSmtp, setLoadingSmtp] = useState(true);
+  const [_loadingSmtp, setLoadingSmtp] = useState(true);
   const [showSmtpModal, setShowSmtpModal] = useState(false);
 
   // SMTP Settings Form
@@ -95,7 +92,7 @@ export default function SubscribersBroadcast() {
       } else {
         toast.error(data.message || 'Failed to load subscribers');
       }
-    } catch (err: any) {
+    } catch {
       toast.error('Network error loading subscribers');
     } finally {
       setLoading(false);
@@ -145,7 +142,7 @@ export default function SubscribersBroadcast() {
       } else {
         toast.error(data.message || 'Failed to remove subscriber');
       }
-    } catch (err) {
+    } catch {
       toast.error('Error removing subscriber');
     }
   };
@@ -295,7 +292,7 @@ export default function SubscribersBroadcast() {
           setShowSmtpModal(true);
         }
       }
-    } catch (err) {
+    } catch {
       toast.error('Failed to send broadcast email');
     } finally {
       setBroadcasting(false);

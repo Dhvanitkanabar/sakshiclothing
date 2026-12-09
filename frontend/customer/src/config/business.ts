@@ -133,8 +133,8 @@ export async function fetchBusinessConfig(): Promise<BusinessConfig> {
   try {
     const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
     const res = await fetch(`${apiBase}/cms/business-config`);
-    if (res.ok) {
-      const data = await res.json();
+    if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+      const data = await res.json().catch(() => ({}));
       if (data?.data) {
         const remote = data.data;
         if (remote.shipping?.freeShippingThreshold !== undefined) {

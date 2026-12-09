@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, User, Mail, Phone, Calendar, ShieldCheck, ShieldX, ShoppingBag, Heart, Package, MapPin } from 'lucide-react';
+import { toast } from 'sonner';
+import { adminFetch, safeJson } from '../../lib/api';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -12,15 +14,22 @@ export default function CustomerDetails() {
   const [activeTab, setActiveTab] = useState<'overview' | 'cart' | 'wishlist' | 'orders' | 'addresses'>('overview');
 
   useEffect(() => {
-    fetch(`${API_URL}/users/admin/${id}/details`, { credentials: 'include' })
-      .then(res => res.json())
-      .then(res => {
-        if (res.success) {
-          setData(res.data);
+    let active = true;
+    adminFetch(`${API_URL}/users/admin/${id}/details`)
+      .then(async res => ({ ok: res.ok, body: await safeJson(res) }))
+      .then(({ ok, body }) => {
+        if (!active) return;
+        if (ok && body.success) {
+          setData(body.data);
+        } else {
+          toast.error(body.message || 'Failed to load customer details');
         }
       })
-      .catch(console.error)
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (active) toast.error('Network error loading customer details');
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [id]);
 
   if (loading) {
@@ -258,11 +267,17 @@ export default function CustomerDetails() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                   {wishlistItems.map((item: any) => (
                     <div key={item._id} className="border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow">
-                      <img
-                        src={item.thumbnail?.url || 'https://via.placeholder.com/200'}
-                        alt={item.name}
-                        className="w-full h-36 object-cover"
-                      />
+                      {item.thumbnail?.url ? (
+                        <img
+                          src={item.thumbnail.url}
+                          alt={item.name}
+                          className="w-full h-36 object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-36 bg-slate-50 flex items-center justify-center text-slate-300">
+                          <ShoppingBag size={24} />
+                        </div>
+                      )}
                       <div className="p-3">
                         <p className="font-medium text-gray-900 text-sm truncate">{item.name}</p>
                         <p className="text-gray-500 text-xs mt-1">₹{item.pricing?.basePrice?.toLocaleString()}</p>

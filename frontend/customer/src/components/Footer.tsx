@@ -15,7 +15,7 @@ import {
   Check
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { API_URL } from '../lib/api';
+import { API_URL, safeJson } from '../lib/api';
 import { BUSINESS_CONFIG } from '../config/business';
 import { Reveal, StaggerGroup, StaggerItem } from '../lib/motion';
 
@@ -38,7 +38,7 @@ export const Footer: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name.trim() || 'Valued Patron', email: email.trim() })
       });
-      const data = await res.json();
+      const data = await safeJson(res);
       if (res.ok) {
         setSubscribed(true);
         toast.success(data.message || 'Subscribed successfully!');
@@ -46,8 +46,7 @@ export const Footer: React.FC = () => {
         toast.error(data.message || 'Subscription failed. Please try again.');
       }
     } catch {
-      setSubscribed(true);
-      toast.success('Subscribed successfully!');
+      toast.error('Unable to subscribe right now. Please try again shortly.');
     } finally {
       setIsSubmitting(false);
     }

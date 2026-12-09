@@ -7,7 +7,6 @@ import {
   CreditCard,
   Calendar,
   Truck,
-  RotateCcw,
   AlertCircle,
   ShieldCheck,
   CheckCircle2,
@@ -20,7 +19,6 @@ import {
   Sparkles,
   Phone,
   Mail,
-  Building,
   Check,
   Printer,
   FileText
@@ -51,14 +49,6 @@ const STATUS_LABELS: Record<string, string> = {
   returned: 'Returned',
   refunded: 'Refunded',
 };
-
-const DELIVERY_PRESETS = [
-  '1 to 2 Business Days (Express)',
-  '2 to 3 Business Days',
-  '3 to 5 Business Days',
-  'Within 24 Hours (Same Day)',
-  '4 to 7 Business Days (Standard)'
-];
 
 const OrderDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -249,19 +239,19 @@ const OrderDetails = () => {
       if (data.success) {
         setOrder(data.data);
         broadcastOrderSync(data.data);
-        alert('Order rejected & customer notified.');
+        toast.success('Order rejected & customer notified.');
       } else {
-        alert(data.message || 'Failed to reject order');
+        toast.error(data.message || 'Failed to reject order');
       }
     } catch {
-      alert('Network error rejecting order');
+      toast.error('Network error rejecting order');
     }
   };
 
   const handlePushLiveCheckpoint = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!checkpointLocation.trim() && !checkpointNote.trim()) {
-      alert('Please enter a location or note for the checkpoint update.');
+      toast.error('Please enter a location or note for the checkpoint update.');
       return;
     }
 
@@ -287,12 +277,12 @@ const OrderDetails = () => {
         broadcastOrderSync(data.data);
         setCheckpointLocation('');
         setCheckpointNote('');
-        alert('Live checkpoint published and dispatched to customer tracking view.');
+        toast.success('Live checkpoint published to customer tracking.');
       } else {
-        alert(data.message || 'Failed to update tracking');
+        toast.error(data.message || 'Failed to update tracking');
       }
     } catch {
-      alert('Network error updating tracking');
+      toast.error('Network error updating tracking');
     } finally {
       setUpdatingCheckpoint(false);
     }
@@ -310,12 +300,12 @@ const OrderDetails = () => {
       if (data.success) {
         setOrder(data.data);
         broadcastOrderSync(data.data);
-        alert('Tracking information saved successfully.');
+        toast.success('Tracking information saved.');
       } else {
-        alert(data.message || 'Failed to save tracking');
+        toast.error(data.message || 'Failed to save tracking');
       }
     } catch {
-      alert('Network error');
+      toast.error('Network error saving tracking');
     } finally {
       setSavingTracking(false);
     }
@@ -325,7 +315,7 @@ const OrderDetails = () => {
     const lat = overrideLat !== undefined ? overrideLat : parseFloat(customLat);
     const lng = overrideLng !== undefined ? overrideLng : parseFloat(customLng);
     if (isNaN(lat) || isNaN(lng)) {
-      alert('Please enter valid numeric latitude and longitude coordinates.');
+      toast.error('Please enter valid numeric latitude and longitude coordinates.');
       return;
     }
 
@@ -341,12 +331,12 @@ const OrderDetails = () => {
         setOrder(data.data);
         broadcastOrderSync(data.data);
         setShowCoordinateModal(false);
-        alert('Receiver pinpoint coordinates updated successfully!');
+        toast.success('Receiver pinpoint coordinates updated!');
       } else {
-        alert(data.message || 'Failed to update coordinates');
+        toast.error(data.message || 'Failed to update coordinates');
       }
     } catch {
-      alert('Network error updating coordinates');
+      toast.error('Network error updating coordinates');
     } finally {
       setSavingCoords(false);
     }
@@ -382,7 +372,7 @@ const OrderDetails = () => {
 
   const handleDetectGPS = () => {
     if (!navigator.geolocation) {
-      alert('Geolocation is not supported by your browser.');
+      toast.error('Geolocation is not supported by your browser.');
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -392,7 +382,7 @@ const OrderDetails = () => {
         setCustomLng(longitude.toString());
       },
       (err) => {
-        alert(`Could not fetch device location: ${err.message}`);
+        toast.error(`Could not fetch device location: ${err.message}`);
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -520,10 +510,10 @@ const OrderDetails = () => {
             onClick={() => {
               try {
                 const { filename } = generateShippingInvoicePdf(order, true);
-                alert(`Downloaded Tax Invoice & Shipping Slip (${filename})!\n\nTop half: Ready-to-stick parcel shipping label with barcode & customer address.\nBottom half: Official GST tax invoice.`);
+                toast.success(`Downloaded Tax Invoice & Shipping Slip (${filename})!`);
               } catch (e) {
                 console.error(e);
-                alert('Failed to generate shipping slip PDF.');
+                toast.error('Failed to generate shipping slip PDF.');
               }
             }}
             className="px-4 py-2.5 bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-xs flex items-center gap-2"

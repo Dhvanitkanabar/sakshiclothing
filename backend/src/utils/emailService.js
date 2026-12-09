@@ -144,19 +144,27 @@ export const dispatchMail = async (mailOptions, customConfig = null) => {
   // Enforce daily outbound quota
   recordEmailSend();
 
+  if (process.env.NODE_ENV === 'test' || process.env.JEST_WORKER_ID !== undefined) {
+    return { success: false, skippedInTest: true, messageId: null, mode: 'test-noop' };
+  }
+
   // 1. Try local/direct nodemailer transport with a 4s timeout (fast failover if cloud firewall drops port 465/587)
+  let timerId;
   try {
     const transporter = await getTransporter(customConfig);
     if (transporter) {
       const sendPromise = transporter.sendMail(mailOptions);
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Direct SMTP timeout (host firewall egress block)')), 4000)
-      );
+      const timeoutPromise = new Promise((_, reject) => {
+        timerId = setTimeout(() => reject(new Error('Direct SMTP timeout (host firewall egress block)')), 4000);
+        if (timerId && typeof timerId.unref === 'function') timerId.unref();
+      });
       const result = await Promise.race([sendPromise, timeoutPromise]);
       return { success: true, messageId: result.messageId, mode: 'direct' };
     }
   } catch (directErr) {
     console.warn('[Direct SMTP dispatch skipped or failed, attempting Cloud Relay]:', directErr.message);
+  } finally {
+    if (timerId) clearTimeout(timerId);
   }
 
   // 2. Fallback to HTTPS Relay (Port 443 — bypasses Render port 465/587 blocks)

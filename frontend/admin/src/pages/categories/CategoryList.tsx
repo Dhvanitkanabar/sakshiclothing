@@ -1,6 +1,7 @@
 import { useState, useEffect, Fragment } from 'react';
 import { Link } from 'react-router-dom';
-import { adminFetch } from '../../lib/api';
+import { toast } from 'sonner';
+import { adminFetch, safeJson } from '../../lib/api';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -9,7 +10,7 @@ export default function CategoryList() {
     try {
       const stored = sessionStorage.getItem('admin_cached_categories');
       return stored ? JSON.parse(stored) : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   });
@@ -19,13 +20,13 @@ export default function CategoryList() {
   const fetchCategories = async () => {
     try {
       const res = await adminFetch(`${API_URL}/categories`);
-      const data = await res.json();
+      const data = await safeJson(res);
       if (data.success) {
         const list = data.data || [];
         setCategories(list);
         try {
           sessionStorage.setItem('admin_cached_categories', JSON.stringify(list));
-        } catch (e) {}
+        } catch {}
       }
     } catch (err) {
       console.error(err);
@@ -56,15 +57,15 @@ export default function CategoryList() {
     setSeeding(true);
     try {
       const res = await adminFetch(`${API_URL}/categories/seed-defaults`, { method: 'POST' });
-      const data = await res.json();
-      if (data.success) {
-        alert('Standard categories and subcategories synced successfully!');
+      const data = await safeJson(res);
+      if (res.ok && data.success) {
+        toast.success('Standard categories and subcategories synced successfully!');
         fetchCategories();
       } else {
-        alert('Failed: ' + (data.message || 'Error seeding'));
+        toast.error(data.message || 'Error seeding categories');
       }
     } catch (err: any) {
-      alert('Error: ' + err.message);
+      toast.error(err.message || 'Error seeding categories');
     } finally {
       setSeeding(false);
     }

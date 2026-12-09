@@ -3,6 +3,7 @@ import { App } from '@capacitor/app';
 import { Sparkles, Download, AlertCircle, RefreshCw } from 'lucide-react';
 import { nativeApp } from '../services/nativeService';
 import buildInfo from '../build-info.json';
+import { safeJson } from '../lib/api';
 
 interface AppVersionData {
   minVersion: string;
@@ -72,7 +73,7 @@ export const VersionUpdateModal: React.FC = () => {
         }
         if (!res.ok) return;
 
-        const result = await res.json();
+        const result = await safeJson(res);
         const data: AppVersionData = result.data;
         if (!data) return;
 

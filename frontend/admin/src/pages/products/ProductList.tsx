@@ -10,7 +10,7 @@ let cachedProductsList: any[] | null = null;
 try {
   const stored = sessionStorage.getItem('admin_cached_products');
   if (stored) cachedProductsList = JSON.parse(stored);
-} catch (e) {}
+} catch {}
 
 export default function ProductList() {
   const [products, setProducts] = useState<any[]>(cachedProductsList || []);
@@ -35,7 +35,7 @@ export default function ProductList() {
         cachedProductsList = list;
         try {
           sessionStorage.setItem('admin_cached_products', JSON.stringify(list));
-        } catch (e) {}
+        } catch {}
       }
     } catch (err) {
       console.error('Error fetching products:', err);

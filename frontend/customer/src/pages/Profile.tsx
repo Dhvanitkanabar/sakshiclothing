@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 import {
   fetchOrders, cancelOrder, getInvoiceUrl,
   fetchAddresses, deleteAddress, setDefaultAddress,
-  authedFetch, API_URL, submitOrderClaim
+  authedFetch, API_URL, submitOrderClaim, safeJson
 } from '../lib/api';
 import { Button } from '../components/ui/Button';
 import { Reveal } from '../lib/motion';
@@ -152,7 +152,7 @@ const Profile: React.FC = () => {
     if (!user) return;
     try {
       const res = await authedFetch(`${API_URL}/loyalty`, { credentials: 'include' });
-      const data = await res.json();
+      const data = await safeJson(res);
       if (data.success && data.data) {
         setLoyaltyData(data.data);
       }

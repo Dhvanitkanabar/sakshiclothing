@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Eye, Search, Filter, Download, Clock, History, PackageCheck, Printer } from 'lucide-react';
+import { toast } from 'sonner';
 import { adminFetch } from '../../lib/api';
 import { generateShippingInvoicePdf } from '../../utils/pdfGenerator';
 
@@ -413,9 +414,10 @@ const OrderList = ({ defaultSection }: OrderListProps) => {
                           e.stopPropagation();
                           try {
                             const { filename } = generateShippingInvoicePdf(order, true);
-                            alert(`Downloaded Invoice (${filename})`);
+                            toast.success(`Downloaded Invoice (${filename})`);
                           } catch (err) {
                             console.error(err);
+                            toast.error('Failed to generate shipping invoice PDF.');
                           }
                         }}
                         className="p-1.5 text-gray-600 hover:text-black bg-white hover:bg-gray-100 border border-gray-200 rounded-lg shadow-2xs"
@@ -540,10 +542,10 @@ const OrderList = ({ defaultSection }: OrderListProps) => {
                           e.stopPropagation();
                           try {
                             const { filename } = generateShippingInvoicePdf(order, true);
-                            alert(`Downloaded Tax Invoice & Parcel Label (${filename})!`);
+                            toast.success(`Downloaded Tax Invoice & Parcel Label (${filename})!`);
                           } catch (err) {
                             console.error(err);
-                            alert('Failed to generate shipping invoice PDF.');
+                            toast.error('Failed to generate shipping invoice PDF.');
                           }
                         }}
                         className="p-1.5 text-gray-600 hover:text-black bg-white hover:bg-gray-100 border border-gray-200 rounded-lg transition-all shadow-xs"

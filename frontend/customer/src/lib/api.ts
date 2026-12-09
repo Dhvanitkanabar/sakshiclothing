@@ -3,6 +3,16 @@ export type { Product } from '../types';
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
+export const safeJson = async (res: Response): Promise<any> => {
+  try {
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) return {};
+    return await res.json();
+  } catch {
+    return {};
+  }
+};
+
 /**
  * Authenticated fetch: sends the Clerk Bearer token in the Authorization header.
  * This is needed because Clerk users don't get a local accessToken cookie.
@@ -136,7 +146,7 @@ export const fetchProducts = async (filters: any = {}) => {
   try {
     const params = new URLSearchParams(filters);
     const response = await fetchWithTimeout(`${API_URL}/products?${params.toString()}`, {}, 3800);
-    const data = await response.json();
+    const data = await safeJson(response);
     if (data.success && Array.isArray(data.data?.data)) {
       const mapped = data.data.data.map(mapBackendProductToFrontend);
       if (mapped.length > 0 && Object.keys(filters).length === 0) {
@@ -155,7 +165,7 @@ export const fetchProducts = async (filters: any = {}) => {
 export const fetchProductById = async (id: string): Promise<Product | null> => {
   try {
     const response = await fetchWithTimeout(`${API_URL}/products/${id}`, {}, 3800);
-    const data = await response.json();
+    const data = await safeJson(response);
     if (data.success && data.data) {
       return mapBackendProductToFrontend(data.data);
     }
@@ -181,7 +191,7 @@ export interface HomepageData {
 export const fetchHomepageData = async (): Promise<HomepageData | null> => {
   try {
     const res = await fetchWithTimeout(`${API_URL}/cms/homepage`, {}, 4000);
-    const data = await res.json();
+    const data = await safeJson(res);
     if (data.success && data.data) {
       return {
         heroBanners: Array.isArray(data.data.heroBanners) ? data.data.heroBanners : [],
@@ -206,7 +216,7 @@ export const fetchHomepageData = async (): Promise<HomepageData | null> => {
 export const fetchFeaturedProducts = async () => {
   try {
     const response = await fetchWithTimeout(`${API_URL}/products/featured`, {}, 3800);
-    const data = await response.json();
+    const data = await safeJson(response);
     if (data.success && data.data?.length > 0) {
       const mapped = data.data.map(mapBackendProductToFrontend);
       try {
@@ -223,7 +233,7 @@ export const fetchFeaturedProducts = async () => {
 export const fetchNewArrivals = async () => {
   try {
     const response = await fetchWithTimeout(`${API_URL}/products/new-arrivals`, {}, 3800);
-    const data = await response.json();
+    const data = await safeJson(response);
     if (data.success && data.data?.length > 0) {
       const mapped = data.data.map(mapBackendProductToFrontend);
       try {
@@ -240,7 +250,7 @@ export const fetchNewArrivals = async () => {
 export const fetchAddresses = async (clerkToken?: string | null): Promise<any[]> => {
   try {
     const res = await authedFetch(`${API_URL}/addresses`, {}, clerkToken);
-    const data = await res.json();
+    const data = await safeJson(res);
     return data.success ? data.data : [];
   } catch (e) {
     console.error(e);
@@ -255,7 +265,7 @@ export const addAddress = async (addressData: any, clerkToken?: string | null) =
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(addressData)
     }, clerkToken);
-    return await res.json();
+    return await safeJson(res);
   } catch (e) {
     console.error(e);
     return { success: false };
@@ -270,7 +280,7 @@ export const updateAddress = async (id: string, addressData: any) => {
       credentials: 'include',
       body: JSON.stringify(addressData)
     });
-    return await res.json();
+    return await safeJson(res);
   } catch (e) {
     console.error(e);
     return { success: false };
@@ -280,7 +290,7 @@ export const updateAddress = async (id: string, addressData: any) => {
 export const deleteAddress = async (id: string, clerkToken?: string | null) => {
   try {
     const res = await authedFetch(`${API_URL}/addresses/${id}`, { method: 'DELETE' }, clerkToken);
-    return await res.json();
+    return await safeJson(res);
   } catch (e) {
     console.error(e);
     return { success: false };
@@ -290,7 +300,7 @@ export const deleteAddress = async (id: string, clerkToken?: string | null) => {
 export const setDefaultAddress = async (id: string, clerkToken?: string | null) => {
   try {
     const res = await authedFetch(`${API_URL}/addresses/${id}/default`, { method: 'PATCH' }, clerkToken);
-    return await res.json();
+    return await safeJson(res);
   } catch (e) {
     console.error(e);
     return { success: false };
@@ -311,7 +321,7 @@ export const initiateOrderCheckout = async (
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ shippingAddressId, items, couponCode, isFromCart, noReturnPolicyAcknowledged })
     }, clerkToken);
-    return await res.json();
+    return await safeJson(res);
   } catch (e: any) {
     console.error('Initiate checkout failed:', e);
     return { success: false, message: e.message || 'Failed to initiate checkout' };
@@ -334,7 +344,7 @@ export const placeOrder = async (
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ shippingAddressId, isFromCart, items, paymentMethod, payment, couponCode, noReturnPolicyAcknowledged })
     }, clerkToken);
-    return await res.json();
+    return await safeJson(res);
   } catch (e) {
     console.error(e);
     return { success: false };
@@ -352,7 +362,7 @@ export const submitOrderClaim = async (
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(claimData)
     }, clerkToken);
-    return await res.json();
+    return await safeJson(res);
   } catch (e: any) {
     console.error('Claim submission error:', e);
     return { success: false, message: e.message || 'Failed to submit claim' };
@@ -367,7 +377,7 @@ export const buyNowOrder = async (productId: string, variantId: string, quantity
       credentials: 'include',
       body: JSON.stringify({ productId, variantId, quantity, shippingAddressId })
     });
-    return await res.json();
+    return await safeJson(res);
   } catch (e) {
     console.error(e);
     return { success: false };
@@ -377,7 +387,7 @@ export const buyNowOrder = async (productId: string, variantId: string, quantity
 export const fetchOrders = async (clerkToken?: string | null): Promise<any[]> => {
   try {
     const res = await authedFetch(`${API_URL}/orders`, {}, clerkToken);
-    const data = await res.json();
+    const data = await safeJson(res);
     return data.success ? data.data : [];
   } catch (e) {
     console.error(e);
@@ -388,7 +398,7 @@ export const fetchOrders = async (clerkToken?: string | null): Promise<any[]> =>
 export const fetchOrderById = async (id: string) => {
   try {
     const res = await fetch(`${API_URL}/orders/${id}`, { credentials: 'include' });
-    const data = await res.json();
+    const data = await safeJson(res);
     return data.success ? data.data : null;
   } catch (e) {
     console.error(e);
@@ -399,7 +409,7 @@ export const fetchOrderById = async (id: string) => {
 export const cancelOrder = async (id: string, clerkToken?: string | null) => {
   try {
     const res = await authedFetch(`${API_URL}/orders/${id}/cancel`, { method: 'PATCH' }, clerkToken);
-    return await res.json();
+    return await safeJson(res);
   } catch (e) {
     console.error(e);
     return { success: false };
@@ -463,7 +473,7 @@ export const fetchCartQuote = async (
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items, couponCode, paymentMethod })
     }, clerkToken);
-    return await res.json();
+    return await safeJson(res);
   } catch (err: any) {
     return { success: false, message: err.message || 'Failed to fetch authoritative cart quote' };
   }

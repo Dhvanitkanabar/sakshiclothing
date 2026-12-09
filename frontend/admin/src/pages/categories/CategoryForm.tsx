@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { adminFetch } from '../../lib/api';
+import { toast } from 'sonner';
+import { adminFetch, safeJson } from '../../lib/api';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -24,23 +25,24 @@ export default function CategoryForm() {
   const [categories, setCategories] = useState<any[]>([]);
 
   useEffect(() => {
-    adminFetch(`${API_URL}/categories`).then(res => res.json()).then(data => {
+    const isSubType = searchParams.get('type') === 'sub';
+    adminFetch(`${API_URL}/categories`).then(res => safeJson(res)).then(data => {
       if (data.success) {
         // Only allow top-level categories to be parents
-        const parentCats = data.data.filter((c: any) => c._id !== id && !c.parentCategory);
+        const parentCats = (data.data || []).filter((c: any) => c._id !== id && !c.parentCategory);
         setCategories(parentCats);
         
-        if (!isEdit && !formData.parentCategory && searchParams.get('type') === 'sub' && parentCats.length > 0) {
-          setFormData(prev => ({ ...prev, parentCategory: parentCats[0]._id }));
+        if (!isEdit && isSubType && parentCats.length > 0) {
+          setFormData(prev => (prev.parentCategory ? prev : { ...prev, parentCategory: parentCats[0]._id }));
         }
       }
-    });
+    }).catch(() => toast.error('Failed to load parent categories'));
 
     if (isEdit) {
       adminFetch(`${API_URL}/categories/${id}`)
-        .then(res => res.json())
+        .then(res => safeJson(res))
         .then(data => {
-          if (data.success) {
+          if (data.success && data.data) {
             setFormData({
               name: data.data.name,
               slug: data.data.slug,
@@ -49,9 +51,10 @@ export default function CategoryForm() {
               isActive: data.data.isActive
             });
           }
-        });
+        })
+        .catch(() => toast.error('Failed to load category details'));
     }
-  }, [id, isEdit]);
+  }, [id, isEdit, searchParams]);
 
   const handleChange = (e: any) => {
     const { name, value, type, checked } = e.target;
@@ -104,16 +107,17 @@ export default function CategoryForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await safeJson(res);
+      if (res.ok && data.success) {
+        toast.success(isEdit ? 'Category updated' : 'Category created');
         navigate('/categories');
       } else {
         const msg = data.message || (data.errors ? JSON.stringify(data.errors) : 'Failed to save category');
-        alert('Category Error:\n\n' + msg);
+        toast.error(msg);
       }
     } catch (err: any) {
       console.error(err);
-      alert('Error saving category: ' + (err.message || 'Please check console.'));
+      toast.error(err.message || 'Error saving category');
     }
   };
 

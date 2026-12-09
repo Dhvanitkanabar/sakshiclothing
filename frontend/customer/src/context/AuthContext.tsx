@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useUser, useAuth as useClerkAuth, useClerk } from '@clerk/clerk-react';
 import { User } from '../types';
 import { toast } from 'sonner';
+import { safeJson } from '../lib/api';
 
 interface AuthContextType {
   user: User | null;
@@ -54,7 +55,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           headers: { Authorization: `Bearer ${token}` }
         });
         if (response.ok) {
-          const data = await response.json();
+          const data = await safeJson(response);
           const dbUser = data.data?.user;
           if (dbUser?.isBlocked || dbUser?.isActive === false) {
             toast.error(dbUser?.isBlocked ? 'Your account has been blocked by administrator.' : 'Your account is deactivated.');

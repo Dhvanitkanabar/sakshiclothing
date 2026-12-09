@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Search, ShieldBan, ShieldCheck, User as UserIcon,
   Mail, Phone, Calendar, ShoppingBag, Heart, Package, MapPin, X, ChevronRight, ArrowLeft
 } from 'lucide-react';
-import { adminFetch } from '../../lib/api';
+import { adminFetch, safeJson } from '../../lib/api';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -18,10 +18,21 @@ export default function CustomerList() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
 
-  const fetchCustomers = () => {
+  const selectUser = useCallback((id: string) => {
+    setSelectedId(id);
+    setActiveTab('overview');
+    setDetailLoading(true);
+    adminFetch(`${API_URL}/users/admin/${id}/details`)
+      .then(res => safeJson(res))
+      .then(data => { if (data.success) setSelectedData(data.data); })
+      .catch(console.error)
+      .finally(() => setDetailLoading(false));
+  }, []);
+
+  const fetchCustomers = useCallback(() => {
     setLoading(true);
     adminFetch(`${API_URL}/users/admin/all?search=${search}`)
-      .then(res => res.json())
+      .then(res => safeJson(res))
       .then(data => {
         if (data.success) {
           const list = data.data.customers || [];
@@ -33,23 +44,12 @@ export default function CustomerList() {
       })
       .catch(console.error)
       .finally(() => setLoading(false));
-  };
+  }, [search, selectUser]);
 
   useEffect(() => {
     const timer = setTimeout(fetchCustomers, 300);
     return () => clearTimeout(timer);
-  }, [search]);
-
-  const selectUser = (id: string) => {
-    setSelectedId(id);
-    setActiveTab('overview');
-    setDetailLoading(true);
-    adminFetch(`${API_URL}/users/admin/${id}/details`)
-      .then(res => res.json())
-      .then(data => { if (data.success) setSelectedData(data.data); })
-      .catch(console.error)
-      .finally(() => setDetailLoading(false));
-  };
+  }, [fetchCustomers]);
 
   const handleAction = async (id: string, action: 'block' | 'unblock' | 'deactivate', e: React.MouseEvent) => {
     e.stopPropagation();
@@ -384,11 +384,17 @@ export default function CustomerList() {
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                       {wishlistItems.map((item: any) => (
                         <div key={item._id} className="border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow">
-                          <img
-                            src={item.thumbnail?.url || 'https://via.placeholder.com/200'}
-                            alt={item.name}
-                            className="w-full h-28 object-cover"
-                          />
+                          {item.thumbnail?.url ? (
+                            <img
+                              src={item.thumbnail.url}
+                              alt={item.name}
+                              className="w-full h-28 object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-28 bg-slate-50 flex items-center justify-center text-slate-300">
+                              <ShoppingBag size={20} />
+                            </div>
+                          )}
                           <div className="p-2.5">
                             <p className="font-medium text-gray-900 text-xs truncate">{item.name}</p>
                             <p className="text-gray-400 text-xs mt-0.5">₹{item.pricing?.basePrice?.toLocaleString()}</p>

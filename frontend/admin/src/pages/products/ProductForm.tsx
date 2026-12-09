@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import ImageUpload from '../../components/ImageUpload';
 import { Package, Layers, Image as ImageIcon, DollarSign, ArrowLeft, CheckCircle2, AlertTriangle, RefreshCw, Sparkles, ShieldCheck } from 'lucide-react';
-import { adminFetch } from '../../lib/api';
+import { adminFetch, safeJson } from '../../lib/api';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -16,7 +17,7 @@ export default function ProductForm() {
     try {
       const stored = sessionStorage.getItem('admin_cached_categories');
       return stored ? JSON.parse(stored) : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   });
@@ -56,7 +57,7 @@ export default function ProductForm() {
           setCategories(data.data);
           try {
             sessionStorage.setItem('admin_cached_categories', JSON.stringify(data.data));
-          } catch (e) {}
+          } catch {}
 
           if (!isEdit) {
             const firstTopLevel = data.data.find((c: any) => !c.parentCategory);
@@ -209,12 +210,12 @@ export default function ProductForm() {
     e.preventDefault();
 
     if (!formData.name || !formData.name.trim()) {
-      alert('Please enter a product name.');
+      toast.error('Please enter a product name.');
       return;
     }
 
     if (!formData.category) {
-      alert('Please select a Category before publishing.');
+      toast.error('Please select a Category before publishing.');
       return;
     }
 
@@ -234,13 +235,8 @@ export default function ProductForm() {
 
     if (hasVariants) {
       if (declaredStock !== variantStockSum) {
-        alert(
-          `⚠️ STOCK MISMATCH ERROR:\n\n` +
-          `• Total Stock: ${declaredStock}\n` +
-          `• Sum of Variant Stocks: ${variantStockSum}\n` +
-          `• Difference: ${Math.abs(declaredStock - variantStockSum)}\n\n` +
-          `The Total Stock must exactly equal the sum of all variant stocks before you can create or update this product.\n\n` +
-          `Please update the Total Stock to ${variantStockSum} or adjust your variant stock quantities to match.`
+        toast.error(
+          `Stock mismatch: Total Stock (${declaredStock}) must equal sum of Variant Stocks (${variantStockSum}).`
         );
         return; // BLOCK PRODUCT CREATION!
       }
@@ -325,21 +321,22 @@ export default function ProductForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await safeJson(res);
+      if (res.ok && data.success) {
+        toast.success(isEdit ? 'Product updated' : 'Product created');
         navigate('/products');
       } else {
         let errorMsg = data.message || 'Failed to save product';
         if (Array.isArray(data.errors) && data.errors.length > 0) {
-          errorMsg = data.errors.map((e: any) => `${e.field ? e.field + ': ' : ''}${e.message || e}`).join('\n');
+          errorMsg = data.errors.map((e: any) => `${e.field ? e.field + ': ' : ''}${e.message || e}`).join('; ');
         } else if (data.errors && typeof data.errors === 'object' && Object.keys(data.errors).length > 0) {
-          errorMsg = Object.values(data.errors).map((e: any) => e.message || e).join('\n');
+          errorMsg = Object.values(data.errors).map((e: any) => e.message || e).join('; ');
         }
-        alert('Product Error:\n\n' + errorMsg);
+        toast.error(errorMsg);
       }
     } catch (err: any) {
       console.error(err);
-      alert('An unexpected error occurred while saving product: ' + (err.message || 'Check console.'));
+      toast.error(err.message || 'Unexpected error saving product');
     }
   };
 

@@ -8,11 +8,10 @@ import {
   PieChart, Pie, Cell
 } from 'recharts';
 import {
-  Calendar, ArrowUpRight, TrendingUp, Sparkles,
-  HeartPulse, CheckCircle2, AlertTriangle, AlertCircle,
+  Calendar, ArrowUpRight, TrendingUp,
   Package, ShoppingBag, IndianRupee, ShieldCheck,
   Flame, Award, Eye, RefreshCw, ChevronDown, ExternalLink,
-  Layers, CreditCard, Box, Check, Clock
+  Layers, CreditCard, Box
 } from 'lucide-react';
 import { adminFetch } from '../lib/api';
 

@@ -1,5 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Star, CheckCircle, XCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import { adminFetch, safeJson } from '../../lib/api';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -7,27 +9,44 @@ export default function ReviewsModeration() {
   const [reviews, setReviews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchReviews = () => {
+  const fetchReviews = useCallback(async () => {
     setLoading(true);
-    fetch(`${API_URL}/reviews/admin`, { credentials: 'include' })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) setReviews(data.data);
-      })
-      .finally(() => setLoading(false));
-  };
+    try {
+      const res = await adminFetch(`${API_URL}/reviews/admin`);
+      const data = await safeJson(res);
+      if (res.ok && data.success) {
+        setReviews(Array.isArray(data.data) ? data.data : []);
+      } else {
+        toast.error(data.message || 'Failed to load reviews');
+      }
+    } catch {
+      toast.error('Network error loading reviews');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     fetchReviews();
-  }, []);
+  }, [fetchReviews]);
 
-  const handleStatus = (id: string, isApproved: boolean) => {
-    fetch(`${API_URL}/reviews/admin/${id}/status`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ isApproved }),
-      credentials: 'include'
-    }).then(() => fetchReviews());
+  const handleStatus = async (id: string, isApproved: boolean) => {
+    try {
+      const res = await adminFetch(`${API_URL}/reviews/admin/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isApproved }),
+      });
+      const data = await safeJson(res);
+      if (res.ok && data.success) {
+        toast.success(isApproved ? 'Review approved' : 'Review rejected');
+        fetchReviews();
+      } else {
+        toast.error(data.message || 'Failed to update review');
+      }
+    } catch {
+      toast.error('Network error updating review');
+    }
   };
 
   return (

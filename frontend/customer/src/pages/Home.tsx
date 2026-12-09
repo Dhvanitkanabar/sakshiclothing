@@ -3,14 +3,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion, useInView } from 'motion/react';
-import { 
-  ArrowRight, 
+import {
+  ArrowRight,
   ArrowLeft,
-  Sparkles, 
-  ShieldCheck, 
-  Truck, 
-  RotateCcw, 
-  Star, 
+  Sparkles,
+  ShieldCheck,
+  Truck,
+  RotateCcw,
+  Star,
   Banknote,
   ChevronRight,
   ChevronLeft,
@@ -28,13 +28,13 @@ import { BUSINESS_CONFIG } from '../config/business';
 import SEOHead, { getOrganizationSchema } from '../components/SEOHead';
 import { useCart } from '../context/CartContext';
 import { toast } from 'sonner';
-import { 
-  Reveal, 
-  StaggerGroup, 
-  StaggerItem, 
-  SectionTransition, 
+import {
+  Reveal,
+  StaggerGroup,
+  StaggerItem,
+  SectionTransition,
   CurtainSection,
-  MOTION_CONFIG 
+  MOTION_CONFIG
 } from '../lib/motion';
 import ShopByOccasion from '../components/home/ShopByOccasion';
 import ColourStory from '../components/home/ColourStory';
@@ -42,9 +42,9 @@ import RecentlyViewedRail from '../components/home/RecentlyViewedRail';
 import RewardsTeaser from '../components/home/RewardsTeaser';
 import OfferCountdown from '../components/home/OfferCountdown';
 
-const AnimatedCounter: React.FC<{ value: number; prefix?: string; suffix?: string; colorClass?: string }> = ({ 
-  value, 
-  prefix = '', 
+const AnimatedCounter: React.FC<{ value: number; prefix?: string; suffix?: string; colorClass?: string }> = ({
+  value,
+  prefix = '',
   suffix = '',
   colorClass = 'text-[#7B1E2B]'
 }) => {
@@ -112,8 +112,8 @@ export const Home: React.FC = () => {
     offset: ['start start', 'end start']
   });
   const heroParallaxY = useTransform(
-    heroScrollProgress, 
-    [0, 1], 
+    heroScrollProgress,
+    [0, 1],
     prefersReducedMotion ? [0, 0] : [0, 50]
   );
 
@@ -182,26 +182,26 @@ export const Home: React.FC = () => {
 
   const heroBanners = (homepageData?.heroBanners && homepageData.heroBanners.length > 0)
     ? homepageData.heroBanners.map((b: any, i: number) => ({
-        id: b._id || `banner-${i}`,
-        title: b.title || defaultHeroBanners[i % defaultHeroBanners.length].title,
-        subtitle: b.subtitle || defaultHeroBanners[i % defaultHeroBanners.length].subtitle,
-        ctaText: b.buttonText || defaultHeroBanners[i % defaultHeroBanners.length].ctaText,
-        ctaLink: b.linkUrl || defaultHeroBanners[i % defaultHeroBanners.length].ctaLink,
-        tag: b.tag || 'Surat Direct',
-        desktopImage: b.image?.url || defaultHeroBanners[i % defaultHeroBanners.length].desktopImage,
-        mobileImage: b.mobileImage?.url || b.image?.url || defaultHeroBanners[i % defaultHeroBanners.length].mobileImage,
-      }))
+      id: b._id || `banner-${i}`,
+      title: b.title || defaultHeroBanners[i % defaultHeroBanners.length].title,
+      subtitle: b.subtitle || defaultHeroBanners[i % defaultHeroBanners.length].subtitle,
+      ctaText: b.buttonText || defaultHeroBanners[i % defaultHeroBanners.length].ctaText,
+      ctaLink: b.linkUrl || defaultHeroBanners[i % defaultHeroBanners.length].ctaLink,
+      tag: b.tag || 'Surat Direct',
+      desktopImage: b.image?.url || defaultHeroBanners[i % defaultHeroBanners.length].desktopImage,
+      mobileImage: b.mobileImage?.url || b.image?.url || defaultHeroBanners[i % defaultHeroBanners.length].mobileImage,
+    }))
     : defaultHeroBanners;
 
   const reviews = homepageData?.reviews || [];
 
-  const jewelleryProducts = homepageData?.jewelleryProducts?.length 
-    ? homepageData.jewelleryProducts 
+  const jewelleryProducts = homepageData?.jewelleryProducts?.length
+    ? homepageData.jewelleryProducts
     : products.filter(p => {
-        const c = (p.category || '').toLowerCase();
-        const s = (p.subCategory || '').toLowerCase();
-        return c.includes('jewel') || s.includes('jewel') || s.includes('necklace') || s.includes('earring') || s.includes('bangle');
-      });
+      const c = (p.category || '').toLowerCase();
+      const s = (p.subCategory || '').toLowerCase();
+      return c.includes('jewel') || s.includes('jewel') || s.includes('necklace') || s.includes('earring') || s.includes('bangle');
+    });
 
   const clothingProducts = products.filter(p => {
     const c = (p.category || '').toLowerCase();
@@ -295,7 +295,7 @@ export const Home: React.FC = () => {
       />
 
       {/* ─── 1. FULL-WIDTH CAMPAIGN HERO SLIDER (100dvh - header) ─────────── */}
-      <section 
+      <section
         ref={heroRef}
         id="hero-banner"
         onMouseEnter={() => setIsSlidePaused(true)}
@@ -303,7 +303,7 @@ export const Home: React.FC = () => {
         className="relative w-full h-[calc(100dvh-9.5rem)] md:h-[calc(100dvh-6.5rem)] min-h-[250px] md:min-h-[480px] max-h-[820px] bg-[#FAF8F5] flex items-end overflow-hidden border-b border-[#E8E5DF]"
       >
         {/* Parallax Background Canvas with Art-Directed Pictures */}
-        <motion.div 
+        <motion.div
           style={{ y: heroParallaxY }}
           className="absolute inset-0 w-full h-full"
         >
@@ -367,7 +367,7 @@ export const Home: React.FC = () => {
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-8 w-full pb-6 sm:pb-10 md:pb-12">
           {/* Soft Scrim container: guarantees > 4.5:1 text contrast on any bright image */}
           <div className="max-w-2xl p-4 sm:p-6 rounded-3xl bg-black/35 sm:bg-black/25 backdrop-blur-xs border border-white/10 shadow-2xl space-y-3 sm:space-y-4">
-            
+
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeBanner.id}
@@ -394,9 +394,9 @@ export const Home: React.FC = () => {
             {/* Single Clear Primary CTA Button */}
             <div className="pt-1 flex items-center gap-4">
               <Link to={activeBanner.ctaLink}>
-                <Button 
-                  variant="primary" 
-                  size="md" 
+                <Button
+                  variant="primary"
+                  size="md"
                   className="font-semibold shadow-xl bg-[#7B1E2B] hover:bg-[#621721] text-white min-h-[44px] px-6 sm:px-8 text-xs sm:text-sm"
                   rightIcon={<ArrowRight className="w-4 h-4" />}
                 >
@@ -412,9 +412,8 @@ export const Home: React.FC = () => {
                   <button
                     key={idx}
                     onClick={() => setCurrentSlide(idx)}
-                    className={`h-1.5 rounded-full transition-all duration-300 min-h-[30px] flex items-center px-1 ${
-                      currentSlide === idx ? 'w-7 sm:w-8 bg-[#C6A15B]' : 'w-2 bg-white/50'
-                    }`}
+                    className={`h-1.5 rounded-full transition-all duration-300 min-h-[30px] flex items-center px-1 ${currentSlide === idx ? 'w-7 sm:w-8 bg-[#C6A15B]' : 'w-2 bg-white/50'
+                      }`}
                     aria-label={`Go to slide ${idx + 1}`}
                   />
                 ))}
@@ -542,7 +541,7 @@ export const Home: React.FC = () => {
             }
           ].map((cat) => (
             <StaggerItem key={cat.name} variant="fromRight" className="w-[240px] sm:w-auto shrink-0 snap-start">
-              <Link 
+              <Link
                 to={cat.link}
                 className="group flex flex-col bg-white rounded-3xl border border-[#E8E5DF] overflow-hidden p-3.5 transition-all duration-300 hover:border-[#7B1E2B]/40 hover:shadow-lg"
               >
@@ -582,7 +581,7 @@ export const Home: React.FC = () => {
       {/* ─── 4. SECTION 4 (EVEN): TRENDING COLLECTION (CONTENT FROM RIGHT, RAIL FROM LEFT) */}
       <section className="py-14 sm:py-24 bg-white border-y border-[#E8E5DF] overflow-x-clip">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          
+
           {/* Header from Right */}
           <Reveal variant="fromRight">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-8 sm:mb-12 gap-4">
@@ -603,31 +602,28 @@ export const Home: React.FC = () => {
                 <div className="flex items-center gap-1.5 p-1 bg-[#FAF8F5] rounded-full border border-[#E8E5DF]">
                   <button
                     onClick={() => setActiveTab('all')}
-                    className={`px-4 py-2 min-h-[40px] text-xs font-semibold rounded-full transition-all ${
-                      activeTab === 'all'
-                        ? 'bg-[#7B1E2B] text-white shadow-xs'
-                        : 'text-[#5C5855] hover:text-[#111111]'
-                    }`}
+                    className={`px-4 py-2 min-h-[40px] text-xs font-semibold rounded-full transition-all ${activeTab === 'all'
+                      ? 'bg-[#7B1E2B] text-white shadow-xs'
+                      : 'text-[#5C5855] hover:text-[#111111]'
+                      }`}
                   >
                     All
                   </button>
                   <button
                     onClick={() => setActiveTab('clothing')}
-                    className={`px-4 py-2 min-h-[40px] text-xs font-semibold rounded-full transition-all ${
-                      activeTab === 'clothing'
-                        ? 'bg-[#7B1E2B] text-white shadow-xs'
-                        : 'text-[#5C5855] hover:text-[#111111]'
-                    }`}
+                    className={`px-4 py-2 min-h-[40px] text-xs font-semibold rounded-full transition-all ${activeTab === 'clothing'
+                      ? 'bg-[#7B1E2B] text-white shadow-xs'
+                      : 'text-[#5C5855] hover:text-[#111111]'
+                      }`}
                   >
                     Clothing
                   </button>
                   <button
                     onClick={() => setActiveTab('jewellery')}
-                    className={`px-4 py-2 min-h-[40px] text-xs font-semibold rounded-full transition-all flex items-center gap-1 ${
-                      activeTab === 'jewellery'
-                        ? 'bg-[#C6A15B] text-white shadow-xs'
-                        : 'text-[#5C5855] hover:text-[#111111]'
-                    }`}
+                    className={`px-4 py-2 min-h-[40px] text-xs font-semibold rounded-full transition-all flex items-center gap-1 ${activeTab === 'jewellery'
+                      ? 'bg-[#C6A15B] text-white shadow-xs'
+                      : 'text-[#5C5855] hover:text-[#111111]'
+                      }`}
                   >
                     <Sparkles size={12} />
                     <span>Imitation Jewellery</span>
@@ -658,7 +654,7 @@ export const Home: React.FC = () => {
           {/* Swipeable Product Rail: items staggered from Left */}
           {displayedProducts.length > 0 ? (
             <StaggerGroup stagger={0.06} className="w-full">
-              <div 
+              <div
                 ref={trendingRailRef}
                 className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-4 snap-x snap-mandatory touch-pan-x overscroll-x-contain touch-rail w-full"
               >
@@ -685,9 +681,9 @@ export const Home: React.FC = () => {
           <Reveal variant="fromBottom" delay={0.15}>
             <div className="mt-8 text-center">
               <Link to="/shop">
-                <Button 
-                  variant="secondary" 
-                  size="lg" 
+                <Button
+                  variant="secondary"
+                  size="lg"
                   className="font-semibold text-xs uppercase tracking-wider min-h-[46px]"
                   rightIcon={<ArrowRight className="w-4 h-4" />}
                 >
@@ -730,11 +726,10 @@ export const Home: React.FC = () => {
                     setSelectedLookIndex(idx);
                     setActiveHotspot(null);
                   }}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all min-h-[40px] ${
-                    selectedLookIndex === idx
-                      ? 'bg-[#7B1E2B] text-white shadow-xs'
-                      : 'bg-white text-[#5C5855] border border-[#E8E5DF] hover:text-[#111111]'
-                  }`}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all min-h-[40px] ${selectedLookIndex === idx
+                    ? 'bg-[#7B1E2B] text-white shadow-xs'
+                    : 'bg-white text-[#5C5855] border border-[#E8E5DF] hover:text-[#111111]'
+                    }`}
                 >
                   Look {idx + 1}
                 </button>
@@ -746,7 +741,7 @@ export const Home: React.FC = () => {
         {/* Pinned Showcase Container */}
         <div className="bg-white rounded-3xl sm:rounded-[2.5rem] border border-[#E8E5DF] p-6 sm:p-12 shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            
+
             {/* Visual Canvas with Hotspots from Right */}
             <Reveal variant="maskReveal" className="lg:col-span-7 relative">
               <div className="relative aspect-[4/5] rounded-3xl overflow-hidden bg-[#FAF8F5] border border-[#E8E5DF] shadow-md">
@@ -757,7 +752,7 @@ export const Home: React.FC = () => {
                 />
 
                 {/* Hotspot 1: Clothing Pin */}
-                <div 
+                <div
                   style={{ top: currentLook.clothingHotspot.top, left: currentLook.clothingHotspot.left }}
                   className="absolute -translate-x-1/2 -translate-y-1/2 z-20"
                 >
@@ -774,7 +769,7 @@ export const Home: React.FC = () => {
                 </div>
 
                 {/* Hotspot 2: Jewellery Pin */}
-                <div 
+                <div
                   style={{ top: currentLook.jewelHotspot.top, left: currentLook.jewelHotspot.left }}
                   className="absolute -translate-x-1/2 -translate-y-1/2 z-20"
                 >
@@ -808,17 +803,16 @@ export const Home: React.FC = () => {
 
               {/* Item 1: Clothing Card */}
               {currentLook.drape && (
-                <div className={`p-4 rounded-2xl border transition-all ${
-                  activeHotspot === 'clothing' 
-                    ? 'border-[#7B1E2B] bg-[#FDF4F5]/40 shadow-sm' 
-                    : 'border-[#E8E5DF] bg-[#FAF8F5]'
-                }`}>
+                <div className={`p-4 rounded-2xl border transition-all ${activeHotspot === 'clothing'
+                  ? 'border-[#7B1E2B] bg-[#FDF4F5]/40 shadow-sm'
+                  : 'border-[#E8E5DF] bg-[#FAF8F5]'
+                  }`}>
                   <div className="flex items-center gap-3.5">
                     <div className="w-16 h-20 rounded-xl overflow-hidden bg-white shrink-0 border border-[#E8E5DF]">
-                      <img 
-                        src={currentLook.drape.image} 
-                        alt={currentLook.drape.name} 
-                        className="w-full h-full object-cover" 
+                      <img
+                        src={currentLook.drape.image}
+                        alt={currentLook.drape.name}
+                        className="w-full h-full object-cover"
                       />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -843,17 +837,16 @@ export const Home: React.FC = () => {
 
               {/* Item 2: Jewellery Card */}
               {currentLook.jewel && (
-                <div className={`p-4 rounded-2xl border transition-all ${
-                  activeHotspot === 'jewellery' 
-                    ? 'border-[#C6A15B] bg-[#F4EEDF]/30 shadow-sm' 
-                    : 'border-[#E8E5DF] bg-[#FAF8F5]'
-                }`}>
+                <div className={`p-4 rounded-2xl border transition-all ${activeHotspot === 'jewellery'
+                  ? 'border-[#C6A15B] bg-[#F4EEDF]/30 shadow-sm'
+                  : 'border-[#E8E5DF] bg-[#FAF8F5]'
+                  }`}>
                   <div className="flex items-center gap-3.5">
                     <div className="w-16 h-20 rounded-xl overflow-hidden bg-white shrink-0 border border-[#E8E5DF]">
-                      <img 
-                        src={currentLook.jewel.image} 
-                        alt={currentLook.jewel.name} 
-                        className="w-full h-full object-cover" 
+                      <img
+                        src={currentLook.jewel.image}
+                        alt={currentLook.jewel.name}
+                        className="w-full h-full object-cover"
                       />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -878,10 +871,10 @@ export const Home: React.FC = () => {
 
               <div className="pt-2">
                 <Link to="/shop">
-                  <Button 
-                    variant="primary" 
-                    size="md" 
-                    fullWidth 
+                  <Button
+                    variant="primary"
+                    size="md"
+                    fullWidth
                     className="font-semibold text-xs uppercase tracking-wider min-h-[46px]"
                     rightIcon={<ArrowRight size={14} />}
                   >
@@ -904,7 +897,7 @@ export const Home: React.FC = () => {
 
           <div className="max-w-7xl mx-auto px-5 sm:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-              
+
               {/* Copy & Assurance from Right */}
               <Reveal variant="fromRight" className="lg:col-span-6 space-y-6">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C6A15B]/20 text-[#E0C78F] border border-[#C6A15B]/40 text-xs font-semibold uppercase tracking-wider">
@@ -935,9 +928,9 @@ export const Home: React.FC = () => {
 
                 <div className="pt-2">
                   <Link to="/shop?category=Jewellery">
-                    <Button 
-                      variant="champagne" 
-                      size="lg" 
+                    <Button
+                      variant="champagne"
+                      size="lg"
                       className="font-semibold text-white shadow-lg bg-[#C6A15B] hover:bg-[#B38F48] min-h-[48px]"
                       rightIcon={<ArrowRight className="w-4 h-4" />}
                     >
@@ -987,7 +980,7 @@ export const Home: React.FC = () => {
       {/* ─── 7. SECTION 7 (ODD): BRAND STORY & SURAT TEXTILE HUB ───────── */}
       <section className="py-14 sm:py-24 max-w-7xl mx-auto px-5 sm:px-8 overflow-x-clip">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          
+
           {/* Visual Card from Left */}
           <Reveal variant="fromLeft" className="lg:col-span-6 relative">
             <div className="relative aspect-[4/5] rounded-3xl overflow-hidden bg-[#FAF8F5] border border-[#E8E5DF] shadow-md">
@@ -1039,9 +1032,9 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Transition: Animated Marquee Strip Divider */}
-      <SectionTransition 
-        type="marqueeRibbon" 
-        marqueeText="SURAT WEAVING HERITAGE · ART SILK & COTTON KURTIS · IMITATION JEWELLERY" 
+      <SectionTransition
+        type="marqueeRibbon"
+        marqueeText="SURAT WEAVING HERITAGE · ART SILK & COTTON KURTIS · IMITATION JEWELLERY"
       />
 
       {/* ─── 8. SECTION 8 (EVEN): REVIEWS MARQUEE ───────────────────────── */}
@@ -1062,7 +1055,7 @@ export const Home: React.FC = () => {
           <Reveal variant="fromLeft" delay={0.1}>
             <div className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-4 px-5 sm:px-8 snap-x snap-mandatory touch-pan-x overscroll-x-contain touch-rail">
               {reviews.map((r: any, idx: number) => (
-                <div 
+                <div
                   key={r._id || idx}
                   className="w-[280px] sm:w-[350px] shrink-0 snap-start bg-[#FAF8F5] rounded-3xl p-6 border border-[#E8E5DF] flex flex-col justify-between space-y-4"
                 >
@@ -1113,7 +1106,7 @@ export const Home: React.FC = () => {
 
         {/* Asymmetric Bento Grid Staggered with scaleIn */}
         <StaggerGroup stagger={0.08} className="grid grid-cols-2 md:grid-cols-4 grid-flow-dense gap-3 sm:gap-5 lg:gap-6 auto-rows-[165px] min-[375px]:auto-rows-[195px] sm:auto-rows-[240px] lg:auto-rows-[280px]">
-          
+
           <StaggerItem variant="scaleIn" className="col-span-2 row-span-2 relative rounded-3xl overflow-hidden group border border-[#E8E5DF] bg-[#FAF8F5]">
             <img
               src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1000&q=80"
@@ -1220,10 +1213,10 @@ export const Home: React.FC = () => {
                 className="flex-1 px-4 py-3 bg-white border border-[#E8E5DF] rounded-full text-xs text-[#111111] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#7B1E2B] transition-colors"
                 required
               />
-              <Button 
-                type="submit" 
-                variant="primary" 
-                size="md" 
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
                 className="rounded-full text-xs font-bold uppercase tracking-wider min-h-[44px]"
               >
                 Subscribe

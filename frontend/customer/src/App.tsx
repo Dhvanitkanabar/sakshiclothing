@@ -22,6 +22,7 @@ import FloatingWhatsApp from './components/FloatingWhatsApp';
 import DebugOverlay from './components/DebugOverlay';
 import AppShell from './components/AppShell';
 import Portal from './components/Portal';
+import ErrorBoundary from './components/ErrorBoundary';
 import { IosInstallPrompt } from './components/IosInstallPrompt';
 import { nativeApp } from './services/nativeService';
 import { motion, AnimatePresence } from 'motion/react';
@@ -124,20 +125,22 @@ const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || 'pk_test_cmVnd
 
 export default function App() {
   return (
-    <ClerkProvider publishableKey={clerkPubKey}>
-      <LanguageProvider>
-        <AuthProvider>
-          <CartProvider>
-            <WishlistProvider>
-              <Router>
-                <ScrollToTop />
-                <AppContent />
-              </Router>
-            </WishlistProvider>
-          </CartProvider>
-        </AuthProvider>
-      </LanguageProvider>
-    </ClerkProvider>
+    <ErrorBoundary>
+      <ClerkProvider publishableKey={clerkPubKey}>
+        <LanguageProvider>
+          <AuthProvider>
+            <CartProvider>
+              <WishlistProvider>
+                <Router>
+                  <ScrollToTop />
+                  <AppContent />
+                </Router>
+              </WishlistProvider>
+            </CartProvider>
+          </AuthProvider>
+        </LanguageProvider>
+      </ClerkProvider>
+    </ErrorBoundary>
   );
 }
 

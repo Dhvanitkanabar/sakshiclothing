@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import MapPicker from '../components/MapPicker';
 import Portal from '../components/Portal';
-import { fetchAddresses, addAddress, placeOrder, initiateOrderCheckout, fetchCartQuote, CartQuote } from '../lib/api';
+import { fetchAddresses, addAddress, placeOrder, initiateOrderCheckout, fetchCartQuote, CartQuote, safeJson } from '../lib/api';
 import { Button } from '../components/ui/Button';
 import SEOHead from '../components/SEOHead';
 import { BUSINESS_CONFIG } from '../config/business';
@@ -188,7 +188,7 @@ export const Checkout: React.FC = () => {
 
         try {
           const res = await fetch(`${API_URL}/addresses/reverse-geocode?lat=${latitude}&lng=${longitude}`);
-          const json = await res.json();
+          const json = await safeJson(res);
           const addrData = json?.data;
           if (addrData) {
             setFormData(prev => ({

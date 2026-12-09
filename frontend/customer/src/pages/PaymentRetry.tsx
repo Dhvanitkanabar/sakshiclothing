@@ -7,6 +7,7 @@ import { AlertCircle, RefreshCw, ArrowLeft, ShieldCheck, CreditCard } from 'luci
 import { toast } from 'sonner';
 import { Button } from '../components/ui/Button';
 import { mapErrorMessage } from '../lib/errorMapper';
+import { safeJson } from '../lib/api';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -37,7 +38,7 @@ const PaymentRetry: React.FC = () => {
         body: JSON.stringify({ orderId, gateway }),
         credentials: 'include'
       });
-      const intentData = await intentRes.json();
+      const intentData = await safeJson(intentRes);
 
       if (!intentData.success) {
         const friendly = mapErrorMessage(intentData.message || 'Failed to initialize payment gateway.');

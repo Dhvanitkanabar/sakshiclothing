@@ -21,7 +21,7 @@ import {
   MessageCircle,
   ShoppingBag
 } from 'lucide-react';
-import { API_URL } from '../lib/api';
+import { API_URL, safeJson } from '../lib/api';
 import { toast } from 'sonner';
 import { Button } from '../components/ui/Button';
 import { BUSINESS_CONFIG } from '../config/business';
@@ -66,7 +66,7 @@ const TrackOrder: React.FC = () => {
       }).toString();
 
       const res = await fetch(`${API_URL}/orders/track?${paramStr}`);
-      const data = await res.json();
+      const data = await safeJson(res);
 
       if (data.success && data.data) {
         setOrder(data.data);

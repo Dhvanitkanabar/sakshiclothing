@@ -2,9 +2,9 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import {
-  FileText, Download, Calendar, Layers, ShieldCheck,
-  Package, IndianRupee, Sparkles, Filter, CheckCircle2,
-  Clock, AlertCircle, RefreshCw, ChevronRight, FileSpreadsheet
+  FileText, Download,
+  Package, IndianRupee, CheckCircle2,
+  RefreshCw
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { adminFetch } from '../lib/api';

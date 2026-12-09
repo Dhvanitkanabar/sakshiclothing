@@ -794,23 +794,23 @@ export const ProductDetails: React.FC = () => {
           }}
         >
           <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
-          <div>
-            <span className="text-[10px] uppercase text-[#6B7280] block font-medium">Price</span>
-            <span className="font-bold text-base text-[#1A1A1A]">
-              ₹{price.toLocaleString('en-IN')}
-            </span>
-          </div>
-          <button
-            onClick={handleAddToCart}
-            disabled={isSelectedOutOfStock}
-            className={`min-h-[44px] px-6 py-2.5 rounded-full text-xs uppercase tracking-wider font-semibold shadow-md flex items-center gap-1.5 active:scale-95 transition-all select-none ${isJewellery
-              ? 'bg-[#C6A15B] text-white hover:bg-[#B38F48]'
-              : 'bg-[#7B1E2B] text-white hover:bg-[#621721]'
-              }`}
-          >
-            <ShoppingBag size={14} />
-            <span>{isSelectedOutOfStock ? 'Sold Out' : 'Add to Bag'}</span>
-          </button>
+            <div>
+              <span className="text-[10px] uppercase text-[#6B7280] block font-medium">Price</span>
+              <span className="font-bold text-base text-[#1A1A1A]">
+                ₹{price.toLocaleString('en-IN')}
+              </span>
+            </div>
+            <button
+              onClick={handleAddToCart}
+              disabled={isSelectedOutOfStock}
+              className={`min-h-[44px] px-6 py-2.5 rounded-full text-xs uppercase tracking-wider font-semibold shadow-md flex items-center gap-1.5 active:scale-95 transition-all select-none ${isJewellery
+                ? 'bg-[#C6A15B] text-white hover:bg-[#B38F48]'
+                : 'bg-[#7B1E2B] text-white hover:bg-[#621721]'
+                }`}
+            >
+              <ShoppingBag size={14} />
+              <span>{isSelectedOutOfStock ? 'Sold Out' : 'Add to Bag'}</span>
+            </button>
           </div>
         </div>
       </Portal>

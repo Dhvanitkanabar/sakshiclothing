@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Search, RefreshCcw, Eye } from 'lucide-react';
 import { toast } from 'sonner';
-import { adminFetch } from '../../lib/api';
+import { adminFetch, safeJson } from '../../lib/api';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -12,7 +12,7 @@ const PaymentsManager = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [gatewayFilter, setGatewayFilter] = useState('');
 
-  const fetchPayments = async () => {
+  const fetchPayments = useCallback(async () => {
     setLoading(true);
     try {
       const query = new URLSearchParams();
@@ -21,20 +21,22 @@ const PaymentsManager = () => {
       if (gatewayFilter) query.append('gateway', gatewayFilter);
 
       const res = await adminFetch(`${API_URL}/payments?${query.toString()}`);
-      const data = await res.json();
-      if (data.success) {
-        setPayments(data.data.payments);
+      const data = await safeJson(res);
+      if (res.ok && data.success) {
+        setPayments(data.data?.payments || []);
+      } else if (!res.ok) {
+        toast.error(data.message || 'Failed to load payments');
       }
-    } catch (err) {
+    } catch {
       toast.error('Failed to load payments');
     } finally {
       setLoading(false);
     }
-  };
+  }, [searchTerm, statusFilter, gatewayFilter]);
 
   useEffect(() => {
     fetchPayments();
-  }, [statusFilter, gatewayFilter]);
+  }, [fetchPayments]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

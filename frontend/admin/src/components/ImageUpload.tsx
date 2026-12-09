@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { UploadCloud, X, AlertCircle, RefreshCw, Star, CheckCircle, Image as ImageIcon } from 'lucide-react';
 import axios from 'axios';
+import { toast } from 'sonner';
 
 interface ImageUploadProps {
   folder: string;
@@ -54,16 +55,65 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 }) => {
   const [uploads, setUploads] = useState<UploadProgress[]>([]);
 
+  const uploadFile = useCallback(async (uploadItem: UploadProgress) => {
+    const fileToUpload = await compressImage(uploadItem.file);
+    const formData = new FormData();
+    formData.append('image', fileToUpload);
+    formData.append('folder', folder);
+
+    try {
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+      const response = await axios.post(`${API_URL}/uploads/image`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        withCredentials: true,
+        onUploadProgress: (progressEvent) => {
+          const percentCompleted = Math.round((progressEvent.loaded * 100) / (progressEvent.total || 1));
+          setUploads((prev) =>
+            prev.map((item) =>
+              item.id === uploadItem.id ? { ...item, progress: percentCompleted } : item
+            )
+          );
+        },
+      });
+
+      const rawData = response.data.data;
+      const secureUrl = resolveImageUrl(rawData.secureUrl || rawData.url);
+      const thumbnailUrl = resolveImageUrl(rawData.thumbnailUrl || rawData.secureUrl || rawData.url);
+      const publicId = rawData.publicId || rawData.filename || `img_${Date.now()}`;
+
+      setUploads((prev) =>
+        prev.map((item) =>
+          item.id === uploadItem.id
+            ? { ...item, status: 'success', url: secureUrl, thumbnailUrl, publicId, progress: 100 }
+            : item
+        )
+      );
+
+      // Call parent with normalized HTTPS URL
+      onUploadSuccess([{ secureUrl, thumbnailUrl, publicId }]);
+    } catch (error: any) {
+      setUploads((prev) =>
+        prev.map((item) =>
+          item.id === uploadItem.id
+            ? { ...item, status: 'error', errorMessage: error.response?.data?.message || 'Upload failed' }
+            : item
+        )
+      );
+    }
+  }, [folder, onUploadSuccess]);
+
   const onDrop = useCallback(
     (acceptedFiles: File[], fileRejections: any[]) => {
       // Handle rejections
       if (fileRejections.length > 0) {
-        alert('Some files were rejected. Ensure they are images and under 10MB.');
+        toast.error('Some files were rejected. Ensure they are images and under 10MB.');
       }
 
       // Check max files limit
       if (existingImages.length + uploads.length + acceptedFiles.length > maxFiles) {
-        alert(`You can only upload up to ${maxFiles} images.`);
+        toast.error(`You can only upload up to ${maxFiles} images.`);
         return;
       }
 
@@ -80,7 +130,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         uploadFile(uploadItem);
       });
     },
-    [existingImages.length, uploads.length, maxFiles, folder]
+    [existingImages.length, uploads.length, maxFiles, uploadFile]
   );
 
 // Fast client-side image optimization to compress multi-megabyte camera photos in milliseconds
@@ -134,55 +184,6 @@ const compressImage = async (file: File): Promise<File> => {
     reader.onerror = () => resolve(file);
   });
 };
-
-  const uploadFile = async (uploadItem: UploadProgress) => {
-    const fileToUpload = await compressImage(uploadItem.file);
-    const formData = new FormData();
-    formData.append('image', fileToUpload);
-    formData.append('folder', folder);
-
-    try {
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
-      const response = await axios.post(`${API_URL}/uploads/image`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-        withCredentials: true,
-        onUploadProgress: (progressEvent) => {
-          const percentCompleted = Math.round((progressEvent.loaded * 100) / (progressEvent.total || 1));
-          setUploads((prev) =>
-            prev.map((item) =>
-              item.id === uploadItem.id ? { ...item, progress: percentCompleted } : item
-            )
-          );
-        },
-      });
-
-      const rawData = response.data.data;
-      const secureUrl = resolveImageUrl(rawData.secureUrl || rawData.url);
-      const thumbnailUrl = resolveImageUrl(rawData.thumbnailUrl || rawData.secureUrl || rawData.url);
-      const publicId = rawData.publicId || rawData.filename || `img_${Date.now()}`;
-
-      setUploads((prev) =>
-        prev.map((item) =>
-          item.id === uploadItem.id
-            ? { ...item, status: 'success', url: secureUrl, thumbnailUrl, publicId, progress: 100 }
-            : item
-        )
-      );
-
-      // Call parent with normalized HTTPS URL
-      onUploadSuccess([{ secureUrl, thumbnailUrl, publicId }]);
-    } catch (error: any) {
-      setUploads((prev) =>
-        prev.map((item) =>
-          item.id === uploadItem.id
-            ? { ...item, status: 'error', errorMessage: error.response?.data?.message || 'Upload failed' }
-            : item
-        )
-      );
-    }
-  };
 
   const removeUpload = (id: string) => {
     setUploads((prev) => prev.filter((item) => item.id !== id));

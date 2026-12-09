@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Tag, Plus, Trash2, X, Calendar, Percent, IndianRupee, AlertCircle } from 'lucide-react';
+import { Tag, Plus, Trash2, X, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { adminFetch } from '../../lib/api';
 
