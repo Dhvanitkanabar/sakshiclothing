@@ -280,7 +280,7 @@ export const ProductDetails: React.FC = () => {
 
           {/* Left Column: Image Gallery */}
           <Reveal variant="fromLeft" className="lg:col-span-7 space-y-4">
-            <div className="w-full aspect-[3/4] max-h-[640px] rounded-3xl overflow-hidden bg-[#F4EFEA] border border-[#E8E5DF] shadow-sm relative group">
+            <div className="w-full aspect-[4/5] sm:aspect-[3/4] max-h-[460px] sm:max-h-[540px] lg:max-h-[640px] rounded-3xl overflow-hidden bg-[#F4EFEA] border border-[#E8E5DF] shadow-sm relative group">
               <img
                 src={mainImage || allImages[0] || product.image}
                 alt={product.name}
@@ -666,7 +666,7 @@ export const ProductDetails: React.FC = () => {
                       <strong>Free Shipping:</strong> On all orders above ₹{BUSINESS_CONFIG.policies.freeShippingThreshold} across India. Dispatched within 24 hours.
                     </p>
                     <p>
-                      <strong>Payment Mode:</strong> Prepaid online orders only via secure UPI. Cash on Delivery is discontinued.
+                      <strong>Payment Mode:</strong> Prepaid online orders via secure UPI only (Google Pay, PhonePe, Paytm, BHIM).
                     </p>
                     <p>
                       <strong>Strict No-Return Policy:</strong> {isJewellery ? BUSINESS_CONFIG.policies.jewelleryPolicy : BUSINESS_CONFIG.policies.clothingPolicy}
@@ -785,14 +785,15 @@ export const ProductDetails: React.FC = () => {
         </div>
       </Modal>
 
-      {/* Mobile Sticky Add to Bag Bar (Portaled at body level) */}
+      {/* Mobile & Tablet Sticky Add to Bag Bar (Portaled at body level) */}
       <Portal>
         <div
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-[50] bg-white/98 backdrop-blur-md border-t border-[#E8E5DF] px-4 py-2.5 shadow-lg flex items-center justify-between gap-3"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-[50] bg-white/98 backdrop-blur-md border-t border-[#E8E5DF] px-4 sm:px-6 py-2.5 shadow-lg"
           style={{
             paddingBottom: 'max(0.75rem, var(--safe-bottom, env(safe-area-inset-bottom, 0px)))'
           }}
         >
+          <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
           <div>
             <span className="text-[10px] uppercase text-[#6B7280] block font-medium">Price</span>
             <span className="font-bold text-base text-[#1A1A1A]">
@@ -810,6 +811,7 @@ export const ProductDetails: React.FC = () => {
             <ShoppingBag size={14} />
             <span>{isSelectedOutOfStock ? 'Sold Out' : 'Add to Bag'}</span>
           </button>
+          </div>
         </div>
       </Portal>
 

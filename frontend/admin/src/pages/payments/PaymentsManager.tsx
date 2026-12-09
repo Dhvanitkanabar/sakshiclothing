@@ -68,11 +68,11 @@ const PaymentsManager = () => {
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent outline-none"
             />
           </form>
-          <div className="flex gap-4 w-full md:w-auto">
+          <div className="flex flex-wrap gap-2.5 sm:gap-4 w-full md:w-auto">
             <select
               value={gatewayFilter}
               onChange={(e) => setGatewayFilter(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black outline-none"
+              className="flex-1 sm:flex-none min-w-[130px] px-3 sm:px-4 py-2 min-h-[44px] border border-gray-300 rounded-lg focus:ring-2 focus:ring-black outline-none text-xs sm:text-sm"
             >
               <option value="">All Gateways</option>
               <option value="razorpay">Razorpay</option>
@@ -82,7 +82,7 @@ const PaymentsManager = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black outline-none"
+              className="flex-1 sm:flex-none min-w-[130px] px-3 sm:px-4 py-2 min-h-[44px] border border-gray-300 rounded-lg focus:ring-2 focus:ring-black outline-none text-xs sm:text-sm"
             >
               <option value="">All Statuses</option>
               <option value="completed">Completed</option>
@@ -90,14 +90,18 @@ const PaymentsManager = () => {
               <option value="failed">Failed</option>
               <option value="refunded">Refunded</option>
             </select>
-            <button onClick={fetchPayments} className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+            <button
+              onClick={fetchPayments}
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              aria-label="Refresh payments"
+            >
               <RefreshCcw size={18} />
             </button>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div className="overflow-x-auto touch-rail">
+          <table className="w-full min-w-[680px] text-left border-collapse">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200 text-xs uppercase tracking-wider text-gray-500 font-semibold">
                 <th className="p-4">Payment ID</th>

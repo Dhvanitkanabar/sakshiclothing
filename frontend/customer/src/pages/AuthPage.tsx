@@ -321,9 +321,9 @@ export const AuthPage: React.FC = () => {
       
       {/* ─── 1. SLIM NON-COLLIDING HEADER ROW (3-COLUMN GRID) ────────────── */}
       <header 
-        className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-3.5 grid grid-cols-3 items-center border-b border-white/10 shrink-0"
+        className="w-full max-w-7xl mx-auto px-3 sm:px-8 py-3 grid grid-cols-3 items-center border-b border-white/10 shrink-0"
         style={{
-          paddingTop: 'calc(var(--safe-top, 0px) + 0.75rem)'
+          paddingTop: 'calc(var(--safe-top, 0px) + 0.65rem)'
         }}
       >
         <div className="flex items-center justify-start">
@@ -359,9 +359,9 @@ export const AuthPage: React.FC = () => {
         </div>
       </header>
 
-      {/* ─── 2. MAIN WORKSPACE (SPLIT ON DESKTOP, COMPACT ON MOBILE) ─────── */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-10 flex items-center justify-center">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      {/* ─── 2. MAIN WORKSPACE (SPLIT ON DESKTOP, COMPACT ON MOBILE/TABLET) ─ */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-8 py-4 sm:py-8 lg:py-10 flex items-center justify-center">
+        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center">
           
           {/* Mobile Brand Gradient Strip (Compact) */}
           <div className="lg:hidden w-full max-w-[420px] mx-auto px-5 py-4 rounded-2xl bg-gradient-to-r from-[#261C28] via-[#37142E] to-[#1D161F] border border-[#3E2B40] flex items-center justify-between gap-3">

@@ -47,7 +47,7 @@ const Topbar = ({ onOpenMobileMenu }: TopbarProps) => {
 
   return (
     <header 
-      className="bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex justify-between items-center sticky top-0 z-30 shadow-xs transition-all"
+      className="bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-6 lg:px-8 py-3 flex justify-between items-center gap-2 sticky top-0 z-30 shadow-xs transition-all"
       style={{ paddingTop: 'calc(var(--safe-top, 0px) + 0.75rem)' }}
     >
       <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
@@ -98,7 +98,7 @@ const Topbar = ({ onOpenMobileMenu }: TopbarProps) => {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-4 shrink-0">
         {/* Status Badge */}
         <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-emerald-700 text-xs font-medium">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />

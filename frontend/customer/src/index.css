@@ -112,6 +112,14 @@
     }
   }
 
+  /* Compact bottom chrome height in phone landscape */
+  @media (max-height: 500px) and (orientation: landscape) {
+    :root {
+      --bottom-nav-h: 50px;
+      --header-h: 54px;
+    }
+  }
+
   /* Guarantee Sonner Toasts sit safely below status bar clock and display cutout */
   [data-sonner-toaster][data-y-position="top"] {
     top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 12px) !important;
@@ -169,8 +177,8 @@
     letter-spacing: -0.015em;
   }
 
-  /* Prevent iOS Safari auto-zoom on input focus by guaranteeing minimum 16px font-size */
-  @media screen and (max-width: 768px) {
+  /* Prevent iOS/iPadOS Safari auto-zoom on input focus by guaranteeing minimum 16px font-size on touch devices */
+  @media screen and (max-width: 1024px) and (pointer: coarse) {
     input, select, textarea {
       font-size: 16px !important;
     }

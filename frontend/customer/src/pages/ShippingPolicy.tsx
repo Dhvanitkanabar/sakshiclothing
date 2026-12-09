@@ -108,7 +108,7 @@ export const ShippingPolicy: React.FC = () => {
           </h2>
           <div className="space-y-3 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
             <p>
-              All orders are processed via secure prepaid UPI checkout (Google Pay, PhonePe, Paytm, BHIM) through Razorpay. Cash on Delivery is currently disabled.
+              All orders are processed exclusively via prepaid UPI checkout (Google Pay, PhonePe, Paytm, BHIM) through Razorpay.
             </p>
           </div>
         </section>

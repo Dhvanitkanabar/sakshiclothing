@@ -199,11 +199,11 @@ export default function InventoryDashboard() {
                             </div>
                             
                             {isSubExpanded && (
-                              <div className="bg-white border-t border-gray-100 p-3">
+                              <div className="bg-white border-t border-gray-100 p-3 overflow-x-auto touch-rail">
                                 {subProducts.length === 0 ? (
                                   <p className="text-xs text-gray-400 pl-4 py-3">No products in this subcategory.</p>
                                 ) : (
-                                  <table className="w-full text-left text-xs">
+                                  <table className="w-full min-w-[520px] text-left text-xs">
                                     <thead>
                                       <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100">
                                         <th className="py-2 px-3">Product Name</th>

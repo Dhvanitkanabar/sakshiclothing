@@ -300,7 +300,7 @@ export const Home: React.FC = () => {
         id="hero-banner"
         onMouseEnter={() => setIsSlidePaused(true)}
         onMouseLeave={() => setIsSlidePaused(false)}
-        className="relative w-full h-[calc(100dvh-5.5rem)] sm:h-[calc(100dvh-6.25rem)] min-h-[460px] max-h-[820px] bg-[#FAF8F5] flex items-end overflow-hidden border-b border-[#E8E5DF]"
+        className="relative w-full h-[calc(100dvh-9.5rem)] md:h-[calc(100dvh-6.5rem)] min-h-[250px] md:min-h-[480px] max-h-[820px] bg-[#FAF8F5] flex items-end overflow-hidden border-b border-[#E8E5DF]"
       >
         {/* Parallax Background Canvas with Art-Directed Pictures */}
         <motion.div 
@@ -324,7 +324,7 @@ export const Home: React.FC = () => {
                   src={activeBanner.desktopImage}
                   alt={activeBanner.title}
                   fetchPriority="high"
-                  className="w-full h-full object-cover object-top sm:object-center"
+                  className="w-full h-full object-cover object-top sm:object-[50%_15%]"
                 />
               </picture>
 
@@ -425,7 +425,7 @@ export const Home: React.FC = () => {
         </div>
 
         {/* Scroll-Down Cue */}
-        <div className="absolute bottom-2 right-8 hidden lg:flex items-center gap-1.5 text-[10px] text-white/80 uppercase tracking-widest pointer-events-none opacity-80">
+        <div className="absolute bottom-4 right-24 hidden lg:flex items-center gap-1.5 text-[10px] text-white/80 uppercase tracking-widest pointer-events-none opacity-80">
           <span>Scroll to explore</span>
           <ChevronDown size={14} className="text-[#C6A15B] animate-bounce" />
         </div>
@@ -1112,7 +1112,7 @@ export const Home: React.FC = () => {
         </Reveal>
 
         {/* Asymmetric Bento Grid Staggered with scaleIn */}
-        <StaggerGroup stagger={0.08} className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 auto-rows-[220px] sm:auto-rows-[280px]">
+        <StaggerGroup stagger={0.08} className="grid grid-cols-2 md:grid-cols-4 grid-flow-dense gap-3 sm:gap-5 lg:gap-6 auto-rows-[165px] min-[375px]:auto-rows-[195px] sm:auto-rows-[240px] lg:auto-rows-[280px]">
           
           <StaggerItem variant="scaleIn" className="col-span-2 row-span-2 relative rounded-3xl overflow-hidden group border border-[#E8E5DF] bg-[#FAF8F5]">
             <img

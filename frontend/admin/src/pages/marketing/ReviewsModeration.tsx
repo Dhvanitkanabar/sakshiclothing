@@ -32,14 +32,14 @@ export default function ReviewsModeration() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
+      <div className="flex flex-wrap justify-between items-center gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
           <Star className="text-gray-900" fill="currentColor" /> Reviews Moderation
         </h1>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <table className="w-full text-left text-sm">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto touch-rail">
+        <table className="w-full min-w-[680px] text-left text-sm">
           <thead className="bg-gray-50 border-b border-gray-100">
             <tr>
               <th className="px-6 py-4 font-semibold text-gray-900">Product</th>

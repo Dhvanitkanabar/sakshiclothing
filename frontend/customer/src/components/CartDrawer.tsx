@@ -51,7 +51,10 @@ export const CartDrawer: React.FC = () => {
             role="dialog"
             aria-modal="true"
             aria-label="Shopping Bag Drawer"
-            className="fixed top-0 right-0 h-full w-full sm:max-w-md bg-[#FBF9F6] shadow-2xl z-[111] flex flex-col justify-between"
+            style={{
+              paddingTop: 'var(--safe-top, env(safe-area-inset-top, 0px))'
+            }}
+            className="fixed top-0 right-0 h-full w-full sm:max-w-md md:max-w-lg bg-[#FBF9F6] shadow-2xl z-[111] flex flex-col justify-between"
           >
             {/* Drawer Header */}
             <div className="p-5 sm:p-6 border-b border-[#E8E5DF] flex justify-between items-center bg-white shrink-0">

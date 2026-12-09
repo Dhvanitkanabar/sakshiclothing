@@ -589,8 +589,8 @@ export default function SubscribersBroadcast() {
         </div>
 
         {/* Table View */}
-        <div className="overflow-x-auto border border-slate-100 rounded-2xl">
-          <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto touch-rail border border-slate-100 rounded-2xl">
+          <table className="w-full min-w-[680px] text-left text-xs">
             <thead className="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider border-b border-slate-100">
               <tr>
                 <th className="py-3.5 px-4">Patron Name</th>

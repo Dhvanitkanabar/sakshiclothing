@@ -35,13 +35,14 @@ export default function CartViewer() {
         ) : (
           carts.map((cart: any) => (
             <div key={cart._id} className="bg-white p-6 rounded shadow border">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-semibold">
+              <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+                <h2 className="text-base sm:text-lg font-semibold truncate">
                   Cart Owner: {cart.user ? `${cart.user.firstName} ${cart.user.lastName} (${cart.user.email})` : `Guest (${cart.guestId})`}
                 </h2>
-                <span className="font-bold text-xl">Total: ${cart.totalAmount.toFixed(2)}</span>
+                <span className="font-bold text-lg sm:text-xl shrink-0">Total: ₹{cart.totalAmount.toFixed(2)}</span>
               </div>
-              <table className="w-full text-left">
+              <div className="overflow-x-auto touch-rail">
+              <table className="w-full min-w-[460px] text-left">
                 <thead>
                   <tr className="border-b">
                     <th className="py-2">Product</th>
@@ -61,6 +62,7 @@ export default function CartViewer() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           ))
         )}

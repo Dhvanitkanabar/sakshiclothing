@@ -55,7 +55,7 @@ export const BottomNav: React.FC = () => {
         height: 'calc(var(--bottom-nav-h, 60px) + var(--safe-bottom, env(safe-area-inset-bottom, 0px)))'
       }}
     >
-      <div className="flex justify-around items-center max-w-md mx-auto h-full">
+      <div className="flex justify-around items-center max-w-lg mx-auto h-full">
         {navItems.map((item) => {
           const isActive = isPathActive(item.path);
           const Icon = item.icon;

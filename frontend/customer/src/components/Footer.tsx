@@ -128,7 +128,7 @@ export const Footer: React.FC = () => {
                 </p>
               </div>
 
-              <div className="w-full lg:w-auto lg:min-w-[420px]">
+              <div className="w-full lg:w-[400px] xl:w-[440px] max-w-full shrink-0">
                 {!subscribed ? (
                   <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row items-stretch gap-2.5">
                     <input
@@ -159,11 +159,11 @@ export const Footer: React.FC = () => {
           </div>
         </Reveal>
 
-        {/* 3. FOOTER NAVIGATION LINKS (2-COL / 5-COL RESPONSIVE) */}
-        <StaggerGroup stagger={0.06} className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-10 pb-8 border-b border-[#37142E]">
+        {/* 3. FOOTER NAVIGATION LINKS (2-COL PHONE / 3-COL TABLET / 5-COL DESKTOP) */}
+        <StaggerGroup stagger={0.06} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-8 mb-10 pb-8 border-b border-[#37142E]">
           
           {/* Column 1: Brand & Contact */}
-          <StaggerItem variant="fromBottom" className="col-span-2 md:col-span-1 space-y-3">
+          <StaggerItem variant="fromBottom" className="col-span-2 sm:col-span-3 lg:col-span-1 space-y-3">
             <Link to="/" className="inline-block">
               <span className="font-serif text-2xl font-bold tracking-[0.16em] text-white">
                 SAKSHI

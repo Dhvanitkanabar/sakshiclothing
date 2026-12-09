@@ -177,8 +177,9 @@ export default function Sidebar({ mobileMenuOpen = false, setMobileMenuOpen }: S
             )}
             <button
               onClick={logout}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0"
               title="Sign out of Console"
+              aria-label="Sign out of Console"
             >
               <LogOut size={15} />
             </button>
@@ -204,7 +205,7 @@ export default function Sidebar({ mobileMenuOpen = false, setMobileMenuOpen }: S
           paddingTop: 'var(--safe-top, 0px)',
           paddingBottom: 'var(--safe-bottom, 0px)'
         }}
-        className={`fixed inset-y-0 left-0 w-72 bg-[#080d19] text-slate-300 z-50 lg:hidden shadow-2xl transform transition-transform duration-300 ease-in-out border-r border-slate-800/80 overflow-hidden no-scrollbar ${
+        className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-[#080d19] text-slate-300 z-50 lg:hidden shadow-2xl transform transition-transform duration-300 ease-in-out border-r border-slate-800/80 overflow-hidden no-scrollbar ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -213,8 +214,8 @@ export default function Sidebar({ mobileMenuOpen = false, setMobileMenuOpen }: S
 
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex bg-[#080d19] text-slate-300 min-h-screen flex-col border-r border-slate-800/60 sticky top-0 h-screen overflow-hidden select-none transition-all duration-300 z-40 no-scrollbar ${
-          collapsed ? 'w-20' : 'w-72'
+        className={`hidden lg:flex bg-[#080d19] text-slate-300 min-h-screen flex-col border-r border-slate-800/60 sticky top-0 h-screen overflow-hidden select-none transition-all duration-300 z-40 no-scrollbar shrink-0 ${
+          collapsed ? 'w-20' : 'w-64 xl:w-72'
         }`}
       >
         {renderNavContent(false)}

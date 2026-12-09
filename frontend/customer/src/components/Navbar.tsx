@@ -419,7 +419,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsPincodeModalOpen(true)}
-            className="flex items-center gap-1.5 py-1 px-2.5 rounded-full bg-black/20 hover:bg-black/35 text-white/95 text-[10.5px] font-medium transition-colors shrink-0 max-w-[210px] sm:max-w-none truncate"
+            className="flex items-center gap-1 sm:gap-1.5 py-1 px-2 sm:px-2.5 rounded-full bg-black/20 hover:bg-black/35 text-white/95 text-[10px] sm:text-[10.5px] font-medium transition-colors shrink-0 max-w-[152px] min-[375px]:max-w-[210px] sm:max-w-none truncate"
             title="Check delivery timelines to your PIN code"
           >
             <MapPin size={12} className="text-[#C6A15B] shrink-0" />
@@ -467,10 +467,10 @@ export const Navbar: React.FC = () => {
         }`}
         style={{ top: 'var(--safe-top, env(safe-area-inset-top, 0px))' }}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-8 flex items-center justify-between gap-1.5 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-2.5 min-[375px]:px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-1 sm:gap-3">
           
           {/* ZONE 1 (LEFT): Mobile Menu Trigger + Brand Logo */}
-          <div className="flex items-center gap-1.5 sm:gap-4 min-w-0">
+          <div className="flex items-center gap-1 min-[375px]:gap-2 sm:gap-4 min-w-0">
             <button
               onClick={() => setIsMenuOpen(true)}
               className="lg:hidden min-w-[40px] min-h-[44px] flex items-center justify-center p-2 -ml-1 rounded-full text-[#111111] hover:bg-[#FDF4F5] hover:text-[#7B1E2B] transition-colors active:scale-95 shrink-0"
@@ -496,14 +496,14 @@ export const Navbar: React.FC = () => {
             >
               <Link to="/" className="flex flex-col group select-none focus:outline-none min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className={`font-serif font-bold tracking-[0.12em] sm:tracking-[0.16em] text-[#111111] group-hover:text-[#7B1E2B] transition-all duration-300 ${
-                    isScrolled ? 'text-xl sm:text-2xl' : 'text-xl sm:text-3xl'
+                  <span className={`font-serif font-bold tracking-[0.1em] sm:tracking-[0.16em] text-[#111111] group-hover:text-[#7B1E2B] transition-all duration-300 ${
+                    isScrolled ? 'text-lg min-[360px]:text-xl sm:text-2xl' : 'text-lg min-[360px]:text-xl sm:text-3xl'
                   }`}>
                     SAKSHI
                   </span>
                   <span className="w-1.5 h-1.5 rounded-full bg-[#7B1E2B] group-hover:bg-[#C6A15B] transition-colors shrink-0" />
                 </div>
-                <span className="text-[8px] sm:text-[9px] font-sans font-semibold tracking-[0.12em] sm:tracking-[0.22em] uppercase text-[#5C5855] group-hover:text-[#7B1E2B] transition-colors truncate">
+                <span className="text-[7px] min-[375px]:text-[8px] sm:text-[9px] font-sans font-semibold tracking-[0.05em] min-[375px]:tracking-[0.12em] sm:tracking-[0.22em] uppercase text-[#5C5855] group-hover:text-[#7B1E2B] transition-colors truncate">
                   Fashion & Imitation Jewels
                 </span>
               </Link>
@@ -513,20 +513,20 @@ export const Navbar: React.FC = () => {
           {/* ZONE 2 (CENTER): Desktop Navigation (Women, Men, Kids, Imitation Jewellery, New In, Sale) */}
           <nav 
             aria-label="Main Navigation"
-            className="hidden lg:flex items-center justify-center gap-7 pointer-events-auto"
+            className="hidden lg:flex items-center justify-center lg:gap-4 xl:gap-7 pointer-events-auto"
           >
             {navCategories.map((item) => {
               const isHovered = hoveredNav === item.name;
               return (
                 <div
                   key={item.name}
-                  className="relative py-2"
+                  className="relative py-2 shrink-0"
                   onMouseEnter={() => setHoveredNav(item.name)}
                   onMouseLeave={() => setHoveredNav(null)}
                 >
                   <Link
                     to={item.path}
-                    className={`text-[12.5px] font-semibold tracking-[0.1em] uppercase transition-colors duration-200 relative py-1 select-none flex items-center gap-1.5 ${
+                    className={`whitespace-nowrap lg:text-[11px] xl:text-[12.5px] font-semibold lg:tracking-[0.06em] xl:tracking-[0.1em] uppercase transition-colors duration-200 relative py-1 select-none flex items-center gap-1.5 ${
                       isHovered
                         ? item.isJewellery ? 'text-[#C6A15B]' : 'text-[#7B1E2B]'
                         : 'text-[#111111] hover:text-[#7B1E2B]'
@@ -561,7 +561,7 @@ export const Navbar: React.FC = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 6, scale: 0.98 }}
                         transition={{ duration: 0.16, ease: "easeOut" }}
-                        className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[620px] bg-white border border-[#E8E5DF] rounded-3xl shadow-xl p-6 z-50 text-[#111111] origin-top"
+                        className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[620px] max-w-[calc(100vw-2rem)] bg-white border border-[#E8E5DF] rounded-3xl shadow-xl p-6 z-50 text-[#111111] origin-top"
                       >
                         {item.isJewellery && (
                           <div className="mb-4 pb-3 border-b border-[#E8E5DF] flex items-center justify-between">

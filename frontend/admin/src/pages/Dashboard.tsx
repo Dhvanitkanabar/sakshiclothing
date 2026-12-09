@@ -727,8 +727,8 @@ export default function Dashboard() {
           </Link>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div className="overflow-x-auto touch-rail">
+          <table className="w-full min-w-[680px] text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/70 border-b border-slate-100 text-[11px] font-sans uppercase tracking-wider text-slate-400">
                 <th className="px-6 py-3.5 font-bold">Order ID</th>

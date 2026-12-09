@@ -89,9 +89,9 @@ export const ColourStory: React.FC<ColourStoryProps> = ({ products }) => {
         </div>
 
         {/* Product Grid / Rail */}
-        <div className="flex sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible no-scrollbar pb-4 sm:pb-0 snap-x snap-mandatory touch-pan-x overscroll-x-contain touch-rail">
+        <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible no-scrollbar pb-4 sm:pb-0 snap-x snap-mandatory touch-pan-x overscroll-x-contain touch-rail">
           {displayList.map((product) => (
-            <div key={product.id || (product as any)._id} className="w-[260px] sm:w-auto shrink-0 snap-start">
+            <div key={product.id || (product as any)._id} className="w-[235px] min-[375px]:w-[260px] sm:w-auto shrink-0 snap-start">
               <ProductCard product={product} />
             </div>
           ))}

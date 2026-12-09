@@ -119,8 +119,8 @@ export default function CategoryList() {
       </div>
 
 
-      <div className="bg-white shadow rounded overflow-hidden">
-        <table className="w-full text-left text-sm text-gray-500">
+      <div className="bg-white shadow rounded overflow-x-auto touch-rail">
+        <table className="w-full min-w-[580px] text-left text-sm text-gray-500">
           <thead className="bg-gray-50 text-xs text-gray-700 uppercase border-b">
             <tr>
               <th className="px-6 py-3">Category Name</th>

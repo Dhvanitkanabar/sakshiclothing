@@ -75,13 +75,13 @@ export const ShopByOccasion: React.FC = () => {
           </Link>
         </Reveal>
 
-        {/* Horizontal Snap Rail on Mobile, 4-Column Grid on Desktop */}
-        <div className="flex lg:grid lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto lg:overflow-visible no-scrollbar pb-4 lg:pb-0 snap-x snap-mandatory touch-pan-x overscroll-x-contain touch-rail">
+        {/* Horizontal Snap Rail on Mobile, 2x2 Tablet Grid, 4-Column Desktop Grid */}
+        <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto md:overflow-visible no-scrollbar pb-4 md:pb-0 snap-x snap-mandatory touch-pan-x overscroll-x-contain touch-rail">
           {OCCASIONS.map((occ) => (
             <Link
               key={occ.id}
               to={occ.link}
-              className="group relative w-[260px] sm:w-[300px] lg:w-auto shrink-0 snap-start rounded-3xl overflow-hidden border border-[#E8E5DF] bg-white shadow-xs hover:shadow-xl transition-all duration-500"
+              className="group relative w-[240px] min-[375px]:w-[260px] md:w-auto shrink-0 snap-start rounded-3xl overflow-hidden border border-[#E8E5DF] bg-white shadow-xs hover:shadow-xl transition-all duration-500"
             >
               <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#E8E5DF]">
                 <img

@@ -209,7 +209,8 @@ export default function CustomerDetails() {
                   <p>Cart is empty</p>
                 </div>
               ) : (
-                <table className="w-full text-sm text-left">
+                <div className="overflow-x-auto touch-rail">
+                <table className="w-full min-w-[520px] text-sm text-left">
                   <thead className="border-b border-gray-100">
                     <tr>
                       <th className="pb-3 font-semibold text-gray-700">Product</th>
@@ -240,6 +241,7 @@ export default function CustomerDetails() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </div>
           )}
@@ -281,7 +283,8 @@ export default function CustomerDetails() {
                   <p>No orders placed yet</p>
                 </div>
               ) : (
-                <table className="w-full text-sm text-left">
+                <div className="overflow-x-auto touch-rail">
+                <table className="w-full min-w-[520px] text-sm text-left">
                   <thead className="border-b border-gray-100">
                     <tr>
                       <th className="pb-3 font-semibold text-gray-700">Order #</th>
@@ -309,6 +312,7 @@ export default function CustomerDetails() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </div>
           )}
