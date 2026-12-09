@@ -8,7 +8,8 @@ export const DebugOverlay: React.FC = () => {
   const [backendHealth, setBackendHealth] = useState<string>('Checking...');
 
   useEffect(() => {
-    // Probe backend health once
+    if (!isVisible) return;
+    // Probe backend health only when debug overlay is active
     fetch(`${import.meta.env.VITE_API_URL || 'https://sakshi-clothing-backend.onrender.com/api/v1'}/health`)
       .then(async r => ((r.headers.get('content-type') || '').includes('application/json') ? r.json() : null))
       .then(d => {
@@ -16,7 +17,7 @@ export const DebugOverlay: React.FC = () => {
         setBackendHealth(`${d.version || 'unknown'} (${d.status || 'ok'}) • minApp: ${d.minAppVersion || '1.0.0'}`);
       })
       .catch(() => setBackendHealth('Unreachable / Offline'));
-  }, []);
+  }, [isVisible]);
 
   useEffect(() => {
     // Check URL parameter or localStorage

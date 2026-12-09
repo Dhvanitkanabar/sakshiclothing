@@ -68,6 +68,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setLoading(true);
       const token = await getClerkToken();
+      if (!token) {
+        setCart([]);
+        setCartQuote(null);
+        return;
+      }
       const res = await fetch(`${API_URL}/cart`, buildOptions(token));
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success && data.data && data.data.items) {
@@ -98,8 +103,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setCart([]);
         setCartQuote(null);
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // Silently ignore offline/unreachable backend on initial mount
     } finally {
       setLoading(false);
     }

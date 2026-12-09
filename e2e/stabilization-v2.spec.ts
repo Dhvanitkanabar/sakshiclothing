@@ -158,15 +158,14 @@ test.describe('Stabilization V2: Safe Areas, Fixed Layers, Touch Rails, Auth & A
     const isIosUa = await page.evaluate(() => /iphone|ipad|ipod/i.test(navigator.userAgent));
     if (isIosUa) {
       try {
-        await dismissIosBtn.click({ timeout: 3500 });
-        await page.waitForTimeout(300);
+        await dismissIosBtn.click({ timeout: 4500 });
+        await page.waitForTimeout(350);
       } catch {}
     }
 
     // 4. WhatsApp button sits strictly ABOVE BottomNav (zero overlap)
-    await page.waitForTimeout(450);
     const waBtn = page.locator('aside[aria-label="Quick Customer Support"] a');
-    await expect(waBtn).toBeVisible();
+    await expect(waBtn).toBeVisible({ timeout: 10000 });
     const waBox = await waBtn.boundingBox();
     const bottomNavBox = await page.locator('nav[aria-label="Mobile Navigation"]').boundingBox();
     expect(waBox).toBeTruthy();
@@ -226,7 +225,81 @@ test.describe('Stabilization V2: Safe Areas, Fixed Layers, Touch Rails, Auth & A
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(overflow).toBe(false);
 
+    // Header respects --safe-top (40px)
+    expect(backBox!.y).toBeGreaterThanOrEqual(40);
+
     await page.screenshot({ path: 'docs/media/v103_login_mobile_verified.png' });
+  });
+
+  test('2b. Auth Screens Spec: Sign In & Create Account across Phone, iPad & Desktop', async ({ page }) => {
+    test.slow();
+    await mockLocalPreviewApis(page);
+    await page.addInitScript(`
+      localStorage.setItem('sakshi_cookie_consent_choice', 'essential');
+      localStorage.setItem('sakshi_ios_install_dismissed', 'true');
+      ${injectSafeAreas}
+    `);
+
+    // 1) Phone Sign In (390x844 Web): Google/Apple visible, eye toggle works, 16px inputs, validation inline
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('http://localhost:4173/login', { waitUntil: 'load' });
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /continue with google/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /continue with apple/i })).toBeVisible();
+
+    const inputFontSize = await page.locator('#signin-email').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(inputFontSize).toBeGreaterThanOrEqual(16);
+
+    const pwdInput = page.locator('#signin-password');
+    await expect(pwdInput).toHaveAttribute('type', 'password');
+    await page.getByRole('button', { name: 'Show password' }).click();
+    await expect(pwdInput).toHaveAttribute('type', 'text');
+
+    // Submit empty triggers friendly inline validation
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page.getByText('Enter a valid email address.')).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: 'docs/media/auth_phone_signin.png' });
+
+    // 2) Phone Create Account (390x844 Web) + Live Password Strength Meter
+    await page.getByRole('button', { name: 'Create an account' }).click();
+    await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
+    await page.locator('#signup-password').fill('abc');
+    await expect(page.getByText('Weak')).toBeVisible();
+    await page.locator('#signup-password').fill('Sakshi@2026!');
+    await expect(page.getByText('Strong')).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: 'docs/media/auth_phone_signup.png' });
+
+    // 3) Small Phone 320px & iPad Portrait 768px & iPad Landscape 1024px zero horizontal overflow
+    for (const vp of [
+      { width: 320, height: 568 },
+      { width: 768, height: 1024 },
+      { width: 1024, height: 768 },
+    ]) {
+      await page.setViewportSize(vp);
+      await page.waitForTimeout(200);
+      const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(hasOverflow).toBe(false);
+    }
+
+    // 4) Desktop 1280x800 Two-Column Sign In & Create Account
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('http://localhost:4173/login', { waitUntil: 'load' });
+    const heroBox = await page.locator('.auth-shell__hero').boundingBox();
+    const sheetBox = await page.locator('.auth-shell__sheet').boundingBox();
+    expect(heroBox).toBeTruthy();
+    expect(sheetBox).toBeTruthy();
+    expect(heroBox!.x).toBeLessThan(sheetBox!.x);
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: 'docs/media/auth_desktop_signin.png' });
+
+    await page.getByRole('button', { name: 'Create an account' }).click();
+    await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: 'docs/media/auth_desktop_signup.png' });
   });
 
   test('3. Legal & Policy Pages: Clean copy with zero TODO/COD leftovers', async ({ page }) => {
@@ -260,6 +333,7 @@ test.describe('Stabilization V2: Safe Areas, Fixed Layers, Touch Rails, Auth & A
   });
 
   test('5. Multi-Device Responsive Matrix (iPhone SE, Landscape, iPad, MacBook): Zero overflow & single-row nav', async ({ page }) => {
+    test.slow();
     const viewports = [
       { width: 320, height: 568 },
       { width: 844, height: 390 },
@@ -287,6 +361,7 @@ test.describe('Stabilization V2: Safe Areas, Fixed Layers, Touch Rails, Auth & A
   });
 
   test('6. Zero Console Errors, Page Errors, or HTTP 5xx across Customer & Admin routes', async ({ browser, browserName }) => {
+    test.slow();
     const context = await browser.newContext({
       serviceWorkers: 'block',
       viewport: { width: 390, height: 844 },

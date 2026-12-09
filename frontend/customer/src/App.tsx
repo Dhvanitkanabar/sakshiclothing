@@ -54,6 +54,12 @@ import ScrollToTop from './components/ScrollToTop';
 
 const AnimatedRoutes = () => {
   const location = useLocation();
+  const isAuthRoute =
+    location.pathname.startsWith('/login') ||
+    location.pathname.startsWith('/signup') ||
+    location.pathname.startsWith('/auth');
+  const routeKey = isAuthRoute ? '/auth-shell' : location.pathname;
+
   return (
     <AnimatePresence 
       mode="wait"
@@ -65,7 +71,7 @@ const AnimatedRoutes = () => {
     >
       {/* Animate opacity only at route wrapper level so fixed children never break containment */}
       <motion.div
-        key={location.pathname}
+        key={routeKey}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}

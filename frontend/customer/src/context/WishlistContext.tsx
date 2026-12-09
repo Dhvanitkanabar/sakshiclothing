@@ -20,6 +20,10 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       let token: string | null = null;
       try { token = await getToken(); } catch {}
+      if (!token) {
+        setWishlist([]);
+        return;
+      }
       const res = await authedFetch(`${API_URL}/wishlist`, {}, token);
       if (!res.ok) {
         setWishlist([]);

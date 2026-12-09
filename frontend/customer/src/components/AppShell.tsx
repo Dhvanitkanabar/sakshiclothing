@@ -10,16 +10,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children, theme = 'light' })
   const location = useLocation();
 
   const isAuthRoute = 
-    location.pathname === '/login' || 
-    location.pathname === '/signup' || 
-    location.pathname === '/auth';
+    location.pathname.startsWith('/login') || 
+    location.pathname.startsWith('/signup') || 
+    location.pathname.startsWith('/auth');
 
   const isDarkRoute = 
     theme === 'dark' || 
-    isAuthRoute ||
     location.pathname.startsWith('/lookbook');
 
-  const themeColor = isDarkRoute ? '#120F13' : '#FAF8F5';
+  const themeColor = isDarkRoute ? '#120F13' : isAuthRoute ? '#FBEBDD' : '#FAF8F5';
 
   // Dynamic Theme Color & Status Bar meta tag synchronization per route
   useEffect(() => {
@@ -49,8 +48,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, theme = 'light' })
 
   return (
     <div 
-      className={`min-h-screen flex flex-col relative selection:bg-[#7B1E2B] selection:text-white antialiased ${
-        isDarkRoute ? 'bg-[#120F13] text-[#FAF8F5]' : 'bg-[#FAF8F5] text-[#1A1A1A]'
+      className={`min-h-screen flex flex-col relative selection:bg-[#5E1220] selection:text-white antialiased ${
+        isDarkRoute ? 'bg-[#120F13] text-[#FAF8F5]' : isAuthRoute ? 'bg-[#FBEBDD] text-[#4A0E17]' : 'bg-[#FAF8F5] text-[#1A1A1A]'
       }`}
     >
       <main className="flex-1 w-full flex flex-col">
