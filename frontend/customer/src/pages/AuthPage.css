@@ -729,10 +729,13 @@
     margin: 0;
     max-width: none;
     border-radius: 0;
-    padding: 16px 36px 14px;
-    justify-content: center;
+    padding: 20px 36px 20px;
+    justify-content: flex-start;
     overflow-y: auto;
     box-shadow: none;
+  }
+  .auth-shell__form-wrap {
+    margin-block: auto;
   }
 
   .auth-shell__heading {
@@ -1242,6 +1245,7 @@
     opacity: 1;
     transform: translateY(-50%) scale(1);
   }
+
   100% {
     opacity: 0;
     transform: translateY(26px) scale(0.75);
@@ -1266,6 +1270,7 @@
     opacity: 0;
     transform: scale(0.6);
   }
+
   to {
     opacity: 1;
     transform: scale(1);

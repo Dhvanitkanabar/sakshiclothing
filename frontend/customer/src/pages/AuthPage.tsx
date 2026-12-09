@@ -403,13 +403,11 @@ export const AuthPage: React.FC = () => {
       setOfferEmailOtpFallback(true);
     } catch (err: any) {
       const code = err?.errors?.[0]?.code || '';
+      triggerPasswordDrop(password.length);
       if (code === 'strategy_for_user_invalid' || code === 'form_param_nil') {
         setFormError('This account signs in using a one-time email code.');
         setOfferEmailOtpFallback(true);
       } else {
-        if (code === 'form_password_incorrect' || String(err?.message || '').toLowerCase().includes('password')) {
-          triggerPasswordDrop(password.length);
-        }
         setFormError(friendlyAuthError(err, 'Could not sign you in. Please verify your email and password.'));
       }
     } finally {
