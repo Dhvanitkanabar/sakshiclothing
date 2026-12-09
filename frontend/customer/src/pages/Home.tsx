@@ -8,6 +8,11 @@ import SectionTitle from '../components/SectionTitle';
 import { ProductGridSkeleton } from '../components/Skeletons';
 import { fetchHomepageData, fetchProducts, getCachedProducts, HomepageData } from '../lib/api';
 import SEOHead from '../components/SEOHead';
+import ShopByOccasion from '../components/home/ShopByOccasion';
+import ColourStory from '../components/home/ColourStory';
+import RecentlyViewedRail from '../components/home/RecentlyViewedRail';
+import RewardsTeaser from '../components/home/RewardsTeaser';
+import OfferCountdown from '../components/home/OfferCountdown';
 
 const WOMEN_CATEGORIES = [
   { name: 'Kurtis & Suits', slug: 'kurtis-suits' },
@@ -69,57 +74,57 @@ export const Home: React.FC = () => {
   const slides =
     homepageData?.heroBanners && homepageData.heroBanners.length > 0
       ? homepageData.heroBanners.slice(0, 4).map((b: any, i: number) => ({
-          id: b._id || i,
+        id: b._id || i,
+        eyebrow: 'Elegance in Every Thread',
+        titleLine1: 'SAKSHI',
+        titleLine2: 'CLOTHING',
+        subtitle: b.subtitle || 'Timeless Fashion. Your Style.',
+        ctaText: b.buttonText || 'Explore Collection',
+        ctaLink: b.linkUrl || '/shop',
+        image: b.image?.url || '',
+      }))
+      : [
+        {
+          id: 0,
           eyebrow: 'Elegance in Every Thread',
           titleLine1: 'SAKSHI',
           titleLine2: 'CLOTHING',
-          subtitle: b.subtitle || 'Timeless Fashion. Your Style.',
-          ctaText: b.buttonText || 'Explore Collection',
-          ctaLink: b.linkUrl || '/shop',
-          image: b.image?.url || '',
-        }))
-      : [
-          {
-            id: 0,
-            eyebrow: 'Elegance in Every Thread',
-            titleLine1: 'SAKSHI',
-            titleLine2: 'CLOTHING',
-            subtitle: 'Timeless Fashion. Your Style.',
-            ctaText: 'Explore Collection',
-            ctaLink: '/shop',
-            image: '',
-          },
-          {
-            id: 1,
-            eyebrow: 'Elegance in Every Thread',
-            titleLine1: 'FESTIVE',
-            titleLine2: 'EDIT',
-            subtitle: 'Handcrafted Ethnic Elegance.',
-            ctaText: 'Explore Collection',
-            ctaLink: '/shop?category=festive',
-            image: '',
-          },
-          {
-            id: 2,
-            eyebrow: 'Elegance in Every Thread',
-            titleLine1: 'NEW',
-            titleLine2: 'ARRIVALS',
-            subtitle: 'Fresh Styles. New Vibes.',
-            ctaText: 'Explore Collection',
-            ctaLink: '/shop?sort=newest',
-            image: '',
-          },
-          {
-            id: 3,
-            eyebrow: 'Elegance in Every Thread',
-            titleLine1: 'JEWELLERY',
-            titleLine2: 'ACCENTS',
-            subtitle: 'Complete Your Festive Look.',
-            ctaText: 'Explore Collection',
-            ctaLink: '/shop?category=jewellery',
-            image: '',
-          },
-        ];
+          subtitle: 'Timeless Fashion. Your Style.',
+          ctaText: 'Explore Collection',
+          ctaLink: '/shop',
+          image: '',
+        },
+        {
+          id: 1,
+          eyebrow: 'Elegance in Every Thread',
+          titleLine1: 'FESTIVE',
+          titleLine2: 'EDIT',
+          subtitle: 'Handcrafted Ethnic Elegance.',
+          ctaText: 'Explore Collection',
+          ctaLink: '/shop?category=festive',
+          image: '',
+        },
+        {
+          id: 2,
+          eyebrow: 'Elegance in Every Thread',
+          titleLine1: 'NEW',
+          titleLine2: 'ARRIVALS',
+          subtitle: 'Fresh Styles. New Vibes.',
+          ctaText: 'Explore Collection',
+          ctaLink: '/shop?sort=newest',
+          image: '',
+        },
+        {
+          id: 3,
+          eyebrow: 'Elegance in Every Thread',
+          titleLine1: 'JEWELLERY',
+          titleLine2: 'ACCENTS',
+          subtitle: 'Complete Your Festive Look.',
+          ctaText: 'Explore Collection',
+          ctaLink: '/shop?category=jewellery',
+          image: '',
+        },
+      ];
 
   useEffect(() => {
     if (slides.length <= 1 || isSlidePaused) return;
@@ -145,7 +150,7 @@ export const Home: React.FC = () => {
         id="hero-banner"
         onMouseEnter={() => setIsSlidePaused(true)}
         onMouseLeave={() => setIsSlidePaused(false)}
-        className="relative w-full min-h-[290px] sm:min-h-[335px] lg:h-[335px] bg-gradient-to-r from-[#FCEFE5] via-[#FFF8F3] to-[#F4DCCB] overflow-hidden border-b border-[#EBD9CC]"
+        className="relative w-full min-h-[330px] sm:min-h-[375px] lg:h-[375px] bg-gradient-to-r from-[#FCEFE5] via-[#FFF8F3] to-[#F4DCCB] overflow-hidden border-b border-[#EBD9CC] pb-10 sm:pb-12"
       >
         <div className="sakshi-container h-full relative flex flex-col lg:flex-row items-center justify-between py-8 lg:py-0">
           {/* Left Text Block */}
@@ -227,9 +232,8 @@ export const Home: React.FC = () => {
                 type="button"
                 onClick={() => setCurrentSlide(idx)}
                 aria-label={`Go to slide ${idx + 1}`}
-                className={`w-2.5 h-2.5 rounded-full border border-[#6E1C2A] transition-colors ${
-                  idx === currentSlide ? 'bg-[#6E1C2A]' : 'bg-transparent'
-                }`}
+                className={`w-2.5 h-2.5 rounded-full border border-[#6E1C2A] transition-colors ${idx === currentSlide ? 'bg-[#6E1C2A]' : 'bg-transparent'
+                  }`}
               />
             ))}
           </div>
@@ -343,6 +347,13 @@ export const Home: React.FC = () => {
           </div>
         )}
       </section>
+
+      {/* ─── 6. RESTORED HOMEPAGE SECTIONS (RESTYLED IN DESIGN LANGUAGE) ─── */}
+      <OfferCountdown offer={(homepageData as any)?.activeOffer || null} />
+      <ShopByOccasion />
+      <ColourStory products={products} />
+      <RecentlyViewedRail />
+      <RewardsTeaser />
     </div>
   );
 };
