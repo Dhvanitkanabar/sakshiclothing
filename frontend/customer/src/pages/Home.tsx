@@ -315,66 +315,78 @@ export const Home: React.FC = () => {
       {/* ─── 4. THREE PROMO BANNERS ─────────────────────────────────────── */}
       <section className="sakshi-container py-6 sm:py-8">
         <div className="sakshi-rail lg:grid lg:grid-cols-3 gap-3 sm:gap-4 pb-2">
-          {/* Banner 1: Deep Maroon 50% OFF */}
+          {/* Banner 1: Deep Maroon 50% OFF (Admin-editable via promoBanners[0]) */}
           <Link
-            to="/shop?sort=discount"
+            to={(homepageData as any)?.promoBanners?.[0]?.linkUrl || '/shop?sort=discount'}
             className="snap-start shrink-0 w-[84vw] sm:w-[400px] lg:w-auto h-[134px] rounded-[8px] bg-gradient-to-r from-[#4F1420] via-[#5E1824] to-[#6E1C2A] text-[#FFF8F3] p-5 flex flex-col justify-center relative overflow-hidden shadow-[0_6px_24px_rgba(94,24,36,0.08)] hover:-translate-y-0.5 transition-transform"
           >
             <img
-              src="/images/auth/signin-hero-700.webp"
-              alt="50% Off First Order"
+              src={(homepageData as any)?.promoBanners?.[0]?.image?.url || '/images/auth/signin-hero-700.webp'}
+              alt={(homepageData as any)?.promoBanners?.[0]?.title || '50% Off First Order'}
               className="absolute right-0 top-0 h-full w-1/2 object-cover object-top opacity-75 pointer-events-none"
               loading="lazy"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#4F1420] via-[#5E1824]/90 to-transparent pointer-events-none" />
             <div className="relative z-10 flex flex-col justify-center">
               <span className="font-serif text-[14px] text-[#F4DCCB]">Get Up to</span>
-              <span className="font-serif text-[32px] leading-none my-0.5">50% OFF</span>
-              <span className="text-[12px] text-[#F4DCCB]/90 mb-2.5">On Your First Order</span>
+              <span className="font-serif text-[32px] leading-none my-0.5">
+                {(homepageData as any)?.promoBanners?.[0]?.title || '50% OFF'}
+              </span>
+              <span className="text-[12px] text-[#F4DCCB]/90 mb-2.5">
+                {(homepageData as any)?.promoBanners?.[0]?.subtitle || 'On Your First Order'}
+              </span>
               <span className="inline-flex items-center gap-1.5 w-fit px-3.5 py-1 rounded-full border border-[#FFF8F3]/75 text-[12px]">
-                Shop Now <ArrowRight size={12} />
+                {(homepageData as any)?.promoBanners?.[0]?.buttonText || 'Shop Now'} <ArrowRight size={12} />
               </span>
             </div>
           </Link>
 
-          {/* Banner 2: Cream-Peach New Arrivals */}
+          {/* Banner 2: Cream-Peach New Arrivals (Admin-editable via promoBanners[1]) */}
           <Link
-            to="/shop?sort=newest"
+            to={(homepageData as any)?.promoBanners?.[1]?.linkUrl || '/shop?sort=newest'}
             className="snap-start shrink-0 w-[84vw] sm:w-[400px] lg:w-auto h-[134px] rounded-[8px] bg-gradient-to-r from-[#FCEFE5] to-[#F4DCCB] text-[#3A1D1D] p-5 flex flex-col justify-center items-end text-right relative overflow-hidden shadow-[0_6px_24px_rgba(94,24,36,0.08)] hover:-translate-y-0.5 transition-transform"
           >
             <img
-              src="/images/auth/signup-hero-700.webp"
-              alt="New Arrivals"
+              src={(homepageData as any)?.promoBanners?.[1]?.image?.url || '/images/auth/signup-hero-700.webp'}
+              alt={(homepageData as any)?.promoBanners?.[1]?.title || 'New Arrivals'}
               className="absolute left-0 top-0 h-full w-1/2 object-cover object-top pointer-events-none"
               loading="lazy"
             />
             <div className="absolute inset-0 bg-gradient-to-l from-[#F4DCCB] via-[#FCEFE5]/85 to-transparent pointer-events-none" />
             <div className="relative z-10 flex flex-col items-center text-center">
-              <span className="font-serif text-[26px] text-[#6E1C2A] leading-tight">New Arrivals</span>
-              <span className="text-[12px] text-[#6F5650] mb-3">Fresh Styles. New Vibes.</span>
+              <span className="font-serif text-[26px] text-[#6E1C2A] leading-tight">
+                {(homepageData as any)?.promoBanners?.[1]?.title || 'New Arrivals'}
+              </span>
+              <span className="text-[12px] text-[#6F5650] mb-3">
+                {(homepageData as any)?.promoBanners?.[1]?.subtitle || 'Fresh Styles. New Vibes.'}
+              </span>
               <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#D9B98A]/60 text-[#4F1420] text-[12px] font-medium">
-                Explore Now <ArrowRight size={12} />
+                {(homepageData as any)?.promoBanners?.[1]?.buttonText || 'Explore Now'} <ArrowRight size={12} />
               </span>
             </div>
           </Link>
 
-          {/* Banner 3: Deep Maroon Festive Collection */}
+          {/* Banner 3: Deep Maroon Festive Collection (Admin-editable via promoBanners[2]) */}
           <Link
-            to="/shop?category=festive"
+            to={(homepageData as any)?.promoBanners?.[2]?.linkUrl || '/shop?category=festive'}
             className="snap-start shrink-0 w-[84vw] sm:w-[400px] lg:w-auto h-[134px] rounded-[8px] bg-gradient-to-r from-[#5E1824] to-[#4F1420] text-[#FFF8F3] p-5 flex flex-col justify-center relative overflow-hidden shadow-[0_6px_24px_rgba(94,24,36,0.08)] hover:-translate-y-0.5 transition-transform"
           >
             <img
-              src="/images/auth/signin-hero-700.webp"
-              alt="Festive Collection"
+              src={(homepageData as any)?.promoBanners?.[2]?.image?.url || '/images/auth/signin-hero-700.webp'}
+              alt={(homepageData as any)?.promoBanners?.[2]?.title || 'Festive Collection'}
               className="absolute right-0 top-0 h-full w-1/2 object-cover object-center opacity-70 pointer-events-none"
               loading="lazy"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#5E1824] via-[#5E1824]/90 to-transparent pointer-events-none" />
             <div className="relative z-10 flex flex-col justify-center">
-              <span className="font-serif text-[24px] leading-tight">Festive Collection</span>
-              <span className="text-[12px] text-[#F4DCCB]/90 mb-3">Celebrate in Style</span>
+              <span className="font-serif text-[24px] leading-tight">
+                {(homepageData as any)?.promoBanners?.[2]?.title || 'Festive Collection'}
+              </span>
+              <span className="text-[12px] text-[#F4DCCB]/90 mb-3">
+                {(homepageData as any)?.promoBanners?.[2]?.subtitle || 'Celebrate in Style'}
+              </span>
               <span className="inline-flex items-center gap-1.5 w-fit px-3.5 py-1 rounded-full border border-[#FFF8F3]/75 text-[12px]">
-                Shop the Festive Edit <ArrowRight size={12} />
+                {(homepageData as any)?.promoBanners?.[2]?.buttonText || 'Shop the Festive Edit'} <ArrowRight size={12} />
               </span>
             </div>
           </Link>
@@ -409,7 +421,42 @@ export const Home: React.FC = () => {
         )}
       </section>
 
-      {/* ─── 6. RESTORED HOMEPAGE SECTIONS (RESTYLED IN DESIGN LANGUAGE) ─── */}
+      {/* ─── 6. SURAT ATELIER EDITORIAL LOOKBOOK SECTION ───────────────── */}
+      <section className="sakshi-container py-10 sm:py-14">
+        <SectionTitle title="The Surat Atelier" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-[#FCEFE5] rounded-2xl border border-[#EBD9CC] p-6 sm:p-10 shadow-[0_6px_24px_rgba(94,24,36,0.08)]">
+          <div className="lg:col-span-5 aspect-[4/3] rounded-xl overflow-hidden bg-[#F4DCCB]">
+            <img
+              src="/images/home/hero-festive.jpg"
+              alt="Sakshi Clothing Surat Atelier"
+              className="w-full h-full object-cover object-top"
+              loading="lazy"
+            />
+          </div>
+          <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
+            <span className="text-[11px] uppercase tracking-[0.22em] text-[#B98A52] font-semibold block">
+              Handcrafted in Surat
+            </span>
+            <h3 className="font-serif text-[28px] sm:text-[36px] text-[#4F1420] leading-tight">
+              Timeless Drapes, Everyday Grace.
+            </h3>
+            <p className="text-[14px] sm:text-[15px] text-[#6F5650] max-w-xl mx-auto lg:mx-0">
+              Every silhouette is curated directly from our Surat textile studio—pairing breathable fabrics, intricate zari accents, and effortless comfort for festive celebrations and daily wear.
+            </p>
+            <div className="pt-2">
+              <Link
+                to="/shop"
+                className="inline-flex items-center gap-2 h-11 px-7 rounded-full bg-[#6E1C2A] hover:bg-[#8A2535] text-[#FFF8F3] font-serif text-[15px] transition-colors"
+              >
+                <span>Explore the Atelier</span>
+                <ArrowRight size={15} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 7. RESTORED HOMEPAGE SECTIONS (RESTYLED IN DESIGN LANGUAGE) ─── */}
       <OfferCountdown offer={(homepageData as any)?.activeOffer || null} />
       <ShopByOccasion />
       <ColourStory products={products} />
