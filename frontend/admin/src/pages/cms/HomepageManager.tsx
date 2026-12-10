@@ -162,6 +162,49 @@ export default function HomepageManager() {
           ))}
         </div>
       </section>
+
+      {/* Storefront Sections Quick Controls */}
+      <section className="bg-white p-6 rounded-lg shadow space-y-4">
+        <h2 className="text-xl font-bold border-b pb-2">Storefront Sections</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[
+            { key: 'hero', label: 'Hero Carousel', desc: 'Top rotating 4-slide storefront banner' },
+            { key: 'trust', label: 'Trust Strip', desc: '5-column shipping, UPI & support bar' },
+            { key: 'category', label: 'Shop by Category', desc: 'Women & Men circular category rails' },
+            { key: 'promo', label: '3 Promo Banners', desc: '50% OFF, New Arrivals & Festive Edit' },
+            { key: 'bestsellers', label: 'Our Best Sellers', desc: 'Top 6 published products by gender' },
+            { key: 'atelier', label: 'The Surat Atelier', desc: 'Editorial craft & heritage showcase' },
+            { key: 'occasion', label: 'Shop by Occasion', desc: 'Festive, Wedding, Daily & Evening edits' },
+            { key: 'colour', label: 'The Colour Story', desc: 'Interactive palette filter & product rail' },
+            { key: 'spotlight', label: 'Jewellery Spotlight', desc: 'Imitation jewellery feature section' },
+          ].map((sec) => {
+            const count = banners.filter((b: any) => b.homepageSection === sec.key).length;
+            return (
+              <div key={sec.key} className="border rounded-lg p-4 flex flex-col justify-between gap-3 bg-[#FFF9F3]">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-semibold text-[#4A0E17]">{sec.label}</h3>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-[#F4DCC8] text-[#4A0E17] font-medium">
+                      {count} active
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#6F5650] mt-1">{sec.desc}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBannerForm((prev) => ({ ...prev, homepageSection: sec.key }));
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="text-xs font-semibold text-[#6E1C2A] hover:underline text-left"
+                >
+                  + Add / Edit {sec.label} →
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }
