@@ -73,7 +73,11 @@ export const Checkout: React.FC = () => {
   const [noReturnPolicyAcknowledged, setNoReturnPolicyAcknowledged] = useState(false);
 
   // Authoritative server-side quote calculation
-  const fetchAuthoritativeQuote = async (codeToApply?: string, gatewayToUse?: string): Promise<CartQuote | null> => {
+  const fetchAuthoritativeQuote = async (
+    codeToApply?: string,
+    gatewayToUse?: string,
+    rethrow = false
+  ): Promise<CartQuote | null> => {
     if (cart.length === 0) return null;
     try {
       setQuoteLoading(true);
@@ -95,6 +99,7 @@ export const Checkout: React.FC = () => {
       }
     } catch (e) {
       console.error('Error fetching authoritative checkout quote:', e);
+      if (rethrow) throw e;
     } finally {
       setQuoteLoading(false);
     }
@@ -164,14 +169,15 @@ export const Checkout: React.FC = () => {
       return;
     }
     try {
-      const q = await fetchAuthoritativeQuote(couponCode.trim(), paymentGateway);
+      const q = await fetchAuthoritativeQuote(couponCode.trim(), paymentGateway, true);
       if (q && q.totals.discount > 0) {
         toast.success(`Coupon "${couponCode.trim().toUpperCase()}" applied! Saved ${formatPrice(q.totals.discount)}`);
       } else {
         toast.error('Invalid or expired coupon code, or minimum order requirement not met.');
       }
-    } catch (e) {
-      toast.error('Error applying coupon');
+    } catch (e: any) {
+      const msg = e?.response?.data?.message || e?.message || 'Invalid or expired coupon code, or minimum order requirement not met.';
+      toast.error(msg);
     }
   };
 
