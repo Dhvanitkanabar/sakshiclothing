@@ -121,7 +121,26 @@ export default function HomepageManager() {
           <div><label className="block text-sm">Subtitle</label><input value={bannerForm.subtitle} onChange={e => setBannerForm({...bannerForm, subtitle: e.target.value})} className="w-full border p-2 rounded" /></div>
           <div><label className="block text-sm">Button Text</label><input value={bannerForm.buttonText} onChange={e => setBannerForm({...bannerForm, buttonText: e.target.value})} className="w-full border p-2 rounded" /></div>
           <div><label className="block text-sm">Button Link</label><input value={bannerForm.buttonLink} onChange={e => setBannerForm({...bannerForm, buttonLink: e.target.value})} className="w-full border p-2 rounded" /></div>
-          <div><label className="block text-sm">Image URL</label><input required type="url" value={bannerForm.image.url} onChange={e => setBannerForm({...bannerForm, image: { url: e.target.value }})} className="w-full border p-2 rounded" /></div>
+          <div>
+            <label className="block text-sm mb-1">Upload Banner Image</label>
+            <input
+              type="file"
+              accept="image/*"
+              required={!bannerForm.image.url}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  if (typeof reader.result === 'string') {
+                    setBannerForm((prev) => ({ ...prev, image: { url: reader.result as string } }));
+                  }
+                };
+                reader.readAsDataURL(file);
+              }}
+              className="w-full border p-1.5 rounded bg-white text-sm"
+            />
+          </div>
           <div>
             <label className="block text-sm">Target Homepage Section</label>
             <select value={bannerForm.homepageSection} onChange={e => setBannerForm({...bannerForm, homepageSection: e.target.value})} className="w-full border p-2 rounded">
