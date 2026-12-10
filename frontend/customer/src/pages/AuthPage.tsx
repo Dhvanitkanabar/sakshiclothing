@@ -340,9 +340,6 @@ export const AuthPage: React.FC = () => {
     if (!EMAIL_RE.test(cleanEmail)) {
       errs.email = 'Enter a valid email address.';
     }
-    if (!password) {
-      errs.password = 'Enter your password.';
-    }
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
       focusFirstError(errs);
@@ -351,6 +348,11 @@ export const AuthPage: React.FC = () => {
 
     if (!signInLoaded || !signIn) {
       setFormError('Sign-in service is still loading. Please tap Retry in a moment.');
+      return;
+    }
+
+    if (!password) {
+      await handleSendEmailOtp(cleanEmail);
       return;
     }
 
