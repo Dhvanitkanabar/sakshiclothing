@@ -377,8 +377,9 @@ export default function Coupons() {
                   <div className="relative">
                     <input
                       type="number"
+                      step="any"
                       required
-                      min="1"
+                      min="0.01"
                       max={formData.discountType === 'percentage' ? '100' : undefined}
                       placeholder={formData.discountType === 'percentage' ? 'e.g. 20' : 'e.g. 500'}
                       value={formData.discountValue}
