@@ -1413,7 +1413,7 @@
   .auth-shell__stage {
     flex: initial;
     width: 100%;
-    max-width: 880px;
+    max-width: 1060px;
     height: auto;
   }
 
