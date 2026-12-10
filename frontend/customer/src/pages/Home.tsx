@@ -302,38 +302,65 @@ export const Home: React.FC = () => {
           {/* Banner 1: Deep Maroon 50% OFF */}
           <Link
             to="/shop?sort=discount"
-            className="snap-start shrink-0 w-[84vw] sm:w-[400px] lg:w-auto h-[134px] rounded-[8px] bg-gradient-to-r from-[#4F1420] via-[#5E1824] to-[#6E1C2A] text-[#FFF8F3] p-5 flex flex-col justify-center shadow-[0_6px_24px_rgba(94,24,36,0.08)] hover:-translate-y-0.5 transition-transform"
+            className="snap-start shrink-0 w-[84vw] sm:w-[400px] lg:w-auto h-[134px] rounded-[8px] bg-gradient-to-r from-[#4F1420] via-[#5E1824] to-[#6E1C2A] text-[#FFF8F3] p-5 flex flex-col justify-center relative overflow-hidden shadow-[0_6px_24px_rgba(94,24,36,0.08)] hover:-translate-y-0.5 transition-transform"
           >
-            <span className="font-serif text-[14px] text-[#F4DCCB]">Get Up to</span>
-            <span className="font-serif text-[32px] leading-none my-0.5">50% OFF</span>
-            <span className="text-[12px] text-[#F4DCCB]/90 mb-2.5">On Your First Order</span>
-            <span className="inline-flex items-center gap-1.5 w-fit px-3.5 py-1 rounded-full border border-[#FFF8F3]/75 text-[12px]">
-              Shop Now <ArrowRight size={12} />
-            </span>
+            <img
+              src="/images/auth/signin-hero-700.webp"
+              alt="50% Off First Order"
+              className="absolute right-0 top-0 h-full w-1/2 object-cover object-top opacity-75 pointer-events-none"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#4F1420] via-[#5E1824]/90 to-transparent pointer-events-none" />
+            <div className="relative z-10 flex flex-col justify-center">
+              <span className="font-serif text-[14px] text-[#F4DCCB]">Get Up to</span>
+              <span className="font-serif text-[32px] leading-none my-0.5">50% OFF</span>
+              <span className="text-[12px] text-[#F4DCCB]/90 mb-2.5">On Your First Order</span>
+              <span className="inline-flex items-center gap-1.5 w-fit px-3.5 py-1 rounded-full border border-[#FFF8F3]/75 text-[12px]">
+                Shop Now <ArrowRight size={12} />
+              </span>
+            </div>
           </Link>
 
           {/* Banner 2: Cream-Peach New Arrivals */}
           <Link
             to="/shop?sort=newest"
-            className="snap-start shrink-0 w-[84vw] sm:w-[400px] lg:w-auto h-[134px] rounded-[8px] bg-gradient-to-r from-[#FCEFE5] to-[#F4DCCB] text-[#3A1D1D] p-5 flex flex-col justify-center items-center text-center shadow-[0_6px_24px_rgba(94,24,36,0.08)] hover:-translate-y-0.5 transition-transform"
+            className="snap-start shrink-0 w-[84vw] sm:w-[400px] lg:w-auto h-[134px] rounded-[8px] bg-gradient-to-r from-[#FCEFE5] to-[#F4DCCB] text-[#3A1D1D] p-5 flex flex-col justify-center items-end text-right relative overflow-hidden shadow-[0_6px_24px_rgba(94,24,36,0.08)] hover:-translate-y-0.5 transition-transform"
           >
-            <span className="font-serif text-[26px] text-[#6E1C2A] leading-tight">New Arrivals</span>
-            <span className="text-[12px] text-[#6F5650] mb-3">Fresh Styles. New Vibes.</span>
-            <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#D9B98A]/60 text-[#4F1420] text-[12px] font-medium">
-              Explore Now <ArrowRight size={12} />
-            </span>
+            <img
+              src="/images/auth/signup-hero-700.webp"
+              alt="New Arrivals"
+              className="absolute left-0 top-0 h-full w-1/2 object-cover object-top pointer-events-none"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-l from-[#F4DCCB] via-[#FCEFE5]/85 to-transparent pointer-events-none" />
+            <div className="relative z-10 flex flex-col items-center text-center">
+              <span className="font-serif text-[26px] text-[#6E1C2A] leading-tight">New Arrivals</span>
+              <span className="text-[12px] text-[#6F5650] mb-3">Fresh Styles. New Vibes.</span>
+              <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#D9B98A]/60 text-[#4F1420] text-[12px] font-medium">
+                Explore Now <ArrowRight size={12} />
+              </span>
+            </div>
           </Link>
 
           {/* Banner 3: Deep Maroon Festive Collection */}
           <Link
             to="/shop?category=festive"
-            className="snap-start shrink-0 w-[84vw] sm:w-[400px] lg:w-auto h-[134px] rounded-[8px] bg-gradient-to-r from-[#5E1824] to-[#4F1420] text-[#FFF8F3] p-5 flex flex-col justify-center shadow-[0_6px_24px_rgba(94,24,36,0.08)] hover:-translate-y-0.5 transition-transform"
+            className="snap-start shrink-0 w-[84vw] sm:w-[400px] lg:w-auto h-[134px] rounded-[8px] bg-gradient-to-r from-[#5E1824] to-[#4F1420] text-[#FFF8F3] p-5 flex flex-col justify-center relative overflow-hidden shadow-[0_6px_24px_rgba(94,24,36,0.08)] hover:-translate-y-0.5 transition-transform"
           >
-            <span className="font-serif text-[24px] leading-tight">Festive Collection</span>
-            <span className="text-[12px] text-[#F4DCCB]/90 mb-3">Celebrate in Style</span>
-            <span className="inline-flex items-center gap-1.5 w-fit px-3.5 py-1 rounded-full border border-[#FFF8F3]/75 text-[12px]">
-              Shop the Festive Edit <ArrowRight size={12} />
-            </span>
+            <img
+              src="/images/auth/signin-hero-700.webp"
+              alt="Festive Collection"
+              className="absolute right-0 top-0 h-full w-1/2 object-cover object-center opacity-70 pointer-events-none"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#5E1824] via-[#5E1824]/90 to-transparent pointer-events-none" />
+            <div className="relative z-10 flex flex-col justify-center">
+              <span className="font-serif text-[24px] leading-tight">Festive Collection</span>
+              <span className="text-[12px] text-[#F4DCCB]/90 mb-3">Celebrate in Style</span>
+              <span className="inline-flex items-center gap-1.5 w-fit px-3.5 py-1 rounded-full border border-[#FFF8F3]/75 text-[12px]">
+                Shop the Festive Edit <ArrowRight size={12} />
+              </span>
+            </div>
           </Link>
         </div>
       </section>
