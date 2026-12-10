@@ -14,6 +14,7 @@ import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
+import AddToCartOverlay from './components/AddToCartOverlay';
 import ProtectedRoute from './components/ProtectedRoute';
 import CookieConsent from './components/CookieConsent';
 import OfflineBanner from './components/OfflineBanner';
@@ -188,6 +189,7 @@ const AppContent = () => {
       {/* Body-Level Portal for Fixed UI Overlays (Immunized against Parent Transforms) */}
       <Portal>
         <CartDrawer />
+        <AddToCartOverlay />
         {!isAuthPage && <BottomNav />}
         <FloatingWhatsApp />
         <IosInstallPrompt />

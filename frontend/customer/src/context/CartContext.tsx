@@ -3,6 +3,7 @@ import { CartItem, Product } from '../types';
 import { toast } from 'sonner';
 import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { fetchCartQuote, CartQuote } from '../lib/api';
+import { triggerAddedToCartAnimation } from '../components/AddToCartOverlay';
 
 interface CartContextType {
   cart: CartItem[];
@@ -137,6 +138,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [isSignedIn, fetchCart]);
 
   const addToCart = async (product: Product, size: string, quantity: number): Promise<boolean> => {
+    triggerAddedToCartAnimation({ name: product.name, image: product.images?.[0] });
     if (!isSignedIn) {
       toast.info('Please sign in to add pieces to your shopping bag', {
         description: 'Sign in to access your bag & secure checkout.'
