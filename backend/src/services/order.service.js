@@ -119,7 +119,8 @@ class OrderService {
       }
 
       if (coupon.discountType === 'percentage') {
-        discount = Math.round((itemsTotal * coupon.discountValue) / 100);
+        const rawPct = Math.round((itemsTotal * coupon.discountValue) / 100);
+        discount = itemsTotal > 0 && coupon.discountValue > 0 ? Math.min(itemsTotal, Math.max(1, rawPct)) : rawPct;
         if (coupon.maximumDiscount && discount > coupon.maximumDiscount) {
           discount = coupon.maximumDiscount;
         }
