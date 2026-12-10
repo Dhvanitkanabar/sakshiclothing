@@ -164,10 +164,10 @@ export const Navbar: React.FC = () => {
               </button>
               {openDropdown === 'collections' && (
                 <div className="absolute left-0 top-full w-52 bg-[#FFF8F3] border border-[#EBD9CC] rounded-xl shadow-[0_10px_32px_rgba(94,24,36,0.14)] py-2 z-50">
-                  <Link to="/shop?category=festive" className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Festive Edit</Link>
-                  <Link to="/shop?category=wedding" className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Wedding Season</Link>
-                  <Link to="/shop?category=daily" className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Daily Wear</Link>
-                  <Link to="/shop?category=co-ord-sets" className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Co-ord Sets</Link>
+                  <Link to="/shop?search=Festive" onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Festive Edit</Link>
+                  <Link to="/shop?search=Bridal" onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Wedding Season</Link>
+                  <Link to="/shop?search=Daily" onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Daily Wear</Link>
+                  <Link to="/shop?search=Co-ord" onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Co-ord Sets</Link>
                 </div>
               )}
             </div>
