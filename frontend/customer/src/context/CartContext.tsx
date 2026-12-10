@@ -138,7 +138,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [isSignedIn, fetchCart]);
 
   const addToCart = async (product: Product, size: string, quantity: number): Promise<boolean> => {
-    triggerAddedToCartAnimation({ name: product.name, image: product.images?.[0] });
     if (!isSignedIn) {
       toast.info('Please sign in to add pieces to your shopping bag', {
         description: 'Sign in to access your bag & secure checkout.'
@@ -174,17 +173,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }));
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
+        triggerAddedToCartAnimation({ name: product.name, image: product.images?.[0] });
         toast.success(`Added ${product.name} to your shopping bag`);
         setIsCartOpen(true);
         fetchCart();
         return true;
       } else {
-        toast.error(data.message || 'Error adding to cart');
+        toast.error(data.message || 'Unable to add item to bag.');
         return false;
       }
     } catch (err) {
       console.error(err);
-      toast.error('Failed to add to cart');
+      toast.error('Unable to reach the store right now. Please make sure the server is running.');
       return false;
     }
   };
