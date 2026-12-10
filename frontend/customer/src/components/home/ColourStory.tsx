@@ -63,7 +63,7 @@ export const ColourStory: React.FC<ColourStoryProps> = ({ products }) => {
           </div>
 
           {/* Interactive Swatches Bar */}
-          <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar pb-1">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2 sm:gap-2.5">
             {SWATCHES.map((swatch) => {
               const isSelected = activeSwatch.id === swatch.id;
               return (
