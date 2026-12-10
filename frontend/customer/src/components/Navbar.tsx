@@ -156,7 +156,7 @@ export const Navbar: React.FC = () => {
             >
               <button
                 type="button"
-                onClick={() => navigate('/shop')}
+                onClick={() => setOpenDropdown((v) => (v === 'collections' ? null : 'collections'))}
                 className="py-5 border-b-2 border-transparent hover:text-[#8A2535] flex items-center gap-1 transition-colors"
               >
                 <span>Collections</span>

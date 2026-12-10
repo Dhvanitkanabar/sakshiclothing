@@ -223,30 +223,10 @@ export const Shop: React.FC = () => {
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           
-          {/* Scrollable Category & Subcategory Pills */}
+          {/* Subcategory Pills */}
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar touch-rail flex-1 py-1">
-            {categories.map((cat) => {
-              const isSelected = selectedCategory.toLowerCase() === cat.toLowerCase();
-              return (
-                <button
-                  key={cat}
-                  onClick={() => handleCategoryClick(cat)}
-                  className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all select-none ${
-                    isSelected
-                      ? cat.toLowerCase() === 'jewellery'
-                        ? 'bg-[#C6A15B] text-white shadow-xs'
-                        : 'bg-[#7B1E2B] text-white shadow-xs'
-                      : 'bg-white text-[#1A1A1A] hover:bg-[#FAF8F5] border border-[#E8E5DF]'
-                  }`}
-                >
-                  {cat === 'Jewellery' ? 'Imitation Jewellery' : cat}
-                </button>
-              );
-            })}
-
             {activeSubcategories.length > 1 && (
               <>
-                <div className="w-px h-6 bg-[#E8E5DF] mx-1 shrink-0" />
                 {activeSubcategories.map((sub) => {
                   const isSelected = selectedSubCategory.toLowerCase() === sub.toLowerCase();
                   return (
