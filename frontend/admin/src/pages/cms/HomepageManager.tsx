@@ -126,6 +126,8 @@ export default function HomepageManager() {
             <label className="block text-sm">Target Homepage Section</label>
             <select value={bannerForm.homepageSection} onChange={e => setBannerForm({...bannerForm, homepageSection: e.target.value})} className="w-full border p-2 rounded">
               <option value="hero">Hero (Top Carousel)</option>
+              <option value="promo">Promo Banners (50% OFF / New Arrivals / Festive)</option>
+              <option value="atelier">The Surat Atelier</option>
               <option value="spotlight">Jewellery Spotlight</option>
               <option value="lookbook">Shop The Look (Lookbook Pair)</option>
               <option value="featured">Featured Collections</option>
