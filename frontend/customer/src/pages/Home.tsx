@@ -143,7 +143,17 @@ export const Home: React.FC = () => {
 
   const activeSlide = slides[currentSlide] || slides[0];
   const categories = isMen ? MEN_CATEGORIES : WOMEN_CATEGORIES;
-  const bestSellers = products.slice(0, 6);
+  const filteredByGender = products.filter((p) => {
+    const cat = (p.category || '').toLowerCase();
+    const isMenProduct =
+      (p as any).gender === 'Men' ||
+      cat.includes('kurta') && !cat.includes('kurti') ||
+      cat.includes('sherwani') ||
+      cat.includes('shirt') ||
+      cat.includes('men');
+    return isMen ? isMenProduct : !isMenProduct;
+  });
+  const bestSellers = filteredByGender.slice(0, 6);
 
   return (
     <div className="min-h-[100dvh] bg-[#FFF8F3] text-[#3A1D1D]">
