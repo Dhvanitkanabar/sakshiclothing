@@ -90,7 +90,7 @@ export const Home: React.FC = () => {
       subtitle: 'Handcrafted Ethnic Elegance.',
       ctaText: 'Explore Collection',
       ctaLink: '/shop?category=festive',
-      image: '/images/auth/signup-hero-1200.webp',
+      image: '/images/home/hero-festive.jpg',
     },
     {
       id: 2,
@@ -110,7 +110,7 @@ export const Home: React.FC = () => {
       subtitle: 'Complete Your Festive Look.',
       ctaText: 'Explore Collection',
       ctaLink: '/shop?category=jewellery',
-      image: '/images/auth/signin-hero-1200.webp',
+      image: '/images/home/hero-jewellery.jpg',
     },
   ];
 
@@ -266,9 +266,18 @@ export const Home: React.FC = () => {
             const matchedProduct = products.find((p) =>
               (p.category || '').toLowerCase().includes(cat.name.split(' ')[0].toLowerCase())
             );
+            const fallbackPool = [
+              '/images/home/cat-kurti.jpg',
+              '/images/auth/signup-hero-700.webp',
+              '/images/home/cat-lehenga.jpg',
+              '/images/home/hero-festive.jpg',
+              '/images/auth/signin-hero-700.webp',
+              '/images/home/hero-jewellery.jpg',
+              '/images/home/cat-kurti.jpg',
+            ];
             const catImg =
               matchedProduct?.images?.[0] ||
-              (idx % 2 === 0 ? '/images/auth/signin-hero-700.webp' : '/images/auth/signup-hero-700.webp');
+              fallbackPool[idx % fallbackPool.length];
             return (
               <Link
                 key={cat.slug}
