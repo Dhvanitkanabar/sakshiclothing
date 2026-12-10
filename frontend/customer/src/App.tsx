@@ -86,6 +86,7 @@ const AnimatedRoutes = () => {
             <Route path="/men" element={<Home />} />
             <Route path="/shop" element={<Shop />} />
             <Route path="/collections" element={<Collections />} />
+            <Route path="/collections/:slug" element={<Collections />} />
             <Route path="/category/:main" element={<Category />} />
             <Route path="/category/:main/:sub" element={<Category />} />
             <Route path="/product/:id" element={<ProductDetails />} />
