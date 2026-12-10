@@ -96,6 +96,8 @@ export const Checkout: React.FC = () => {
           res.data.warnings.forEach(w => toast.info(w));
         }
         return res.data;
+      } else if (rethrow) {
+        throw new Error(res.message || 'Invalid or expired coupon code, or minimum order requirement not met.');
       }
     } catch (e) {
       console.error('Error fetching authoritative checkout quote:', e);
