@@ -33,6 +33,7 @@ import { Analytics } from '@vercel/analytics/react';
 import Home from './pages/Home';
 // Lazy loading secondary routes
 const Shop = lazy(() => import('./pages/Shop'));
+const Collections = lazy(() => import('./pages/Collections'));
 const Category = lazy(() => import('./pages/Category'));
 const ProductDetails = lazy(() => import('./pages/ProductDetails'));
 const Cart = lazy(() => import('./pages/Cart'));
@@ -84,6 +85,7 @@ const AnimatedRoutes = () => {
             <Route path="/women" element={<Home />} />
             <Route path="/men" element={<Home />} />
             <Route path="/shop" element={<Shop />} />
+            <Route path="/collections" element={<Collections />} />
             <Route path="/category/:main" element={<Category />} />
             <Route path="/category/:main/:sub" element={<Category />} />
             <Route path="/product/:id" element={<ProductDetails />} />
