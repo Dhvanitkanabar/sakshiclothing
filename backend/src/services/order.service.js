@@ -133,7 +133,7 @@ class OrderService {
     // Explicit Rule: Free delivery when subtotal after discount and before shipping is >= freeShippingThreshold (₹300)
     const subtotalAfterDiscount = Math.max(0, itemsTotal - discount);
     const threshold = Number(BUSINESS_CONFIG.shipping?.freeShippingThreshold) || 300;
-    const defaultFee = Number(BUSINESS_CONFIG.shipping?.defaultShippingCharge) || 49;
+    const defaultFee = Number(BUSINESS_CONFIG.shipping?.defaultShippingCharge) || 1;
     const codHandlingFee = Number(BUSINESS_CONFIG.shipping?.codHandlingFee) || 0;
 
     const shippingCharges = subtotalAfterDiscount >= threshold ? 0 : defaultFee;

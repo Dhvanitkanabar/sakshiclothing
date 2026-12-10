@@ -80,7 +80,7 @@ export const BUSINESS_CONFIG: BusinessConfig = {
   },
   policies: {
     freeShippingThreshold: Number(import.meta.env.VITE_FREE_SHIPPING_THRESHOLD) || 300,
-    standardShippingFee: 49,
+    standardShippingFee: 1,
     codHandlingFee: 0,
     returnWindowHours: 48,
     noReturnsPermitted: true,

@@ -116,7 +116,7 @@ export const Checkout: React.FC = () => {
     : Math.max(0, baseTotal - quoteDiscount - loyaltyDiscount);
   const freeThreshold = quoteTotals?.freeShippingThreshold || BUSINESS_CONFIG.policies.freeShippingThreshold || 300;
   const isFreeShipping = quoteTotals ? quoteTotals.isFreeShipping : (subtotalAfterDiscount >= freeThreshold);
-  const shippingFee = quoteTotals ? quoteTotals.shippingCharges : (isFreeShipping ? 0 : 49);
+  const shippingFee = quoteTotals ? quoteTotals.shippingCharges : (isFreeShipping ? 0 : 1);
   const finalTotal = quoteTotals
     ? Math.max(0, quoteTotals.grandTotal - loyaltyDiscount)
     : Math.max(0, subtotalAfterDiscount + shippingFee);

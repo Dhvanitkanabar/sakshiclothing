@@ -21,7 +21,7 @@ export const BUSINESS_CONFIG = {
   },
   shipping: {
     freeShippingThreshold: Number(process.env.FREE_SHIPPING_THRESHOLD) || 300,
-    defaultShippingCharge: Number(process.env.DEFAULT_SHIPPING_FEE) || 49,
+    defaultShippingCharge: Number(process.env.DEFAULT_SHIPPING_FEE) || 1,
     codHandlingFee: Number(process.env.COD_HANDLING_FEE) || 0,
   },
   payment: {
