@@ -13,7 +13,6 @@ import CategoryForm from './pages/categories/CategoryForm';
 import OrderList from './pages/orders/OrderList';
 import OrderDetails from './pages/orders/OrderDetails';
 
-const HomepageManager = lazy(() => import('./pages/cms/HomepageManager'));
 const CartViewer = lazy(() => import('./pages/customers/CartViewer'));
 const WishlistViewer = lazy(() => import('./pages/customers/WishlistViewer'));
 const CustomerList = lazy(() => import('./pages/customers/CustomerList'));
@@ -58,7 +57,6 @@ function App() {
               <Route path="/categories/add" element={<CategoryForm />} />
               <Route path="/categories/edit/:id" element={<CategoryForm />} />
 
-              <Route path="/cms" element={<HomepageManager />} />
               <Route path="/customers" element={<CustomerList />} />
               <Route path="/customers/:id" element={<CustomerDetails />} />
               <Route path="/carts" element={<CartViewer />} />

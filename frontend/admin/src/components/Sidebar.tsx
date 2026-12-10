@@ -51,7 +51,6 @@ export default function Sidebar({ mobileMenuOpen = false, setMobileMenuOpen }: S
         { path: '/customers', label: 'Customers', icon: Users },
         { path: '/payments', label: 'Payments', icon: CreditCard },
         { path: '/reports', label: 'Analytics & Reports', icon: BarChart2 },
-        { path: '/cms', label: 'Store CMS', icon: FileText },
       ]
     },
     {
