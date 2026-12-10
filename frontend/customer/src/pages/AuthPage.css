@@ -734,31 +734,40 @@
     overflow: hidden;
     box-shadow: none;
   }
+
   .auth-shell__form-wrap {
     margin-block: 0;
   }
+
   .auth-shell__heading {
     font-size: 28px;
   }
+
   .auth-shell__sub {
     margin: 2px 0 10px;
   }
+
   .auth-shell__field {
     height: 46px;
   }
+
   .auth-shell__btn {
     height: 42px;
   }
+
   .auth-shell__actions {
     margin-top: 6px;
     gap: 6px;
   }
+
   .auth-shell__switch {
     margin-top: 8px;
   }
+
   .auth-shell__brand-lockup {
     display: none;
   }
+
   .auth-shell__alert {
     padding: 8px 12px;
     margin-bottom: 10px;
@@ -1317,6 +1326,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
+
   .auth-shell__oauth-row .auth-shell__btn {
     font-size: 13px;
     gap: 7px;
@@ -1325,51 +1335,63 @@
 }
 
 /* ─── DESKTOP CREATE-ACCOUNT COMPACT FIT (ZERO CLIPPING, ZERO SCROLL) ───── */
-@media (min-width: 1024px), (min-width: 900px) and (orientation: landscape) {
+@media (min-width: 1024px),
+(min-width: 900px) and (orientation: landscape) {
   .auth-shell__sheet {
     padding: 10px 32px 8px;
   }
+
   .auth-shell__heading--signup {
     font-size: 26px;
   }
+
   .auth-shell__sub--signup {
     margin: 2px 0 8px;
   }
+
   .auth-shell__fields {
     gap: 6px;
   }
+
   .auth-shell__field {
     height: 44px;
   }
+
   .auth-shell__btn {
     height: 40px;
   }
+
   .auth-shell__check--terms {
     min-height: 28px;
     margin-top: 2px;
   }
+
   .auth-shell__switch {
     margin-top: 6px;
     font-size: 13px;
   }
 }
 
-@media (min-width: 1024px), (min-width: 900px) and (orientation: landscape) {
+@media (min-width: 1024px),
+(min-width: 900px) and (orientation: landscape) {
   .auth-shell__form-wrap {
     margin-block: auto;
   }
 }
 
 /* ─── FULL-BLEED DESKTOP VIEWPORT (ZERO OUTER MARGIN) ──────────────────── */
-@media (min-width: 1024px), (min-width: 900px) and (orientation: landscape) {
+@media (min-width: 1024px),
+(min-width: 900px) and (orientation: landscape) {
   .auth-shell {
     padding: 0;
   }
+
   .auth-shell__stage {
     max-width: none;
     width: 100%;
     height: 100dvh;
   }
+
   .auth-shell__card {
     max-height: 100dvh;
     height: 100dvh;
@@ -1380,18 +1402,21 @@
 }
 
 /* ─── COMPACT DESKTOP SANCTUARY (ZERO WASTED SPACE) ────────────────────── */
-@media (min-width: 1024px), (min-width: 900px) and (orientation: landscape) {
+@media (min-width: 1024px),
+(min-width: 900px) and (orientation: landscape) {
   .auth-shell {
     padding: 16px;
     align-items: center;
     justify-content: center;
   }
+
   .auth-shell__stage {
     flex: initial;
     width: 100%;
     max-width: 880px;
     height: auto;
   }
+
   .auth-shell__card {
     height: auto;
     max-height: calc(100dvh - 32px);
@@ -1399,11 +1424,13 @@
     border: 1px solid rgba(232, 191, 162, 0.6);
     box-shadow: 0 20px 50px rgba(74, 14, 23, 0.14);
   }
+
   .auth-shell__nav {
     height: 50px;
     min-height: 50px;
     padding-inline: 24px;
   }
+
   .auth-shell__hero,
   .auth-shell__hero--signup {
     flex: 0 0 40%;
@@ -1411,19 +1438,24 @@
     padding: 24px 20px;
     gap: 12px;
   }
+
   .auth-shell__cameo {
     width: 160px;
     height: 196px;
   }
+
   .auth-shell__atelier-title {
     font-size: 22px;
   }
+
   .auth-shell__atelier-script {
     font-size: 24px;
   }
+
   .auth-shell__sheet {
     padding: 16px 28px 14px;
   }
+
   .auth-shell__form-wrap {
     max-width: 100%;
   }
@@ -1434,7 +1466,8 @@
   display: none;
 }
 
-@media (min-width: 1024px), (min-width: 900px) and (orientation: landscape) {
+@media (min-width: 1024px),
+(min-width: 900px) and (orientation: landscape) {
   .auth-shell__stage {
     position: relative;
     z-index: 2;
@@ -1475,13 +1508,11 @@
     height: 42vh;
     top: -12vh;
     left: -14vw;
-    background: linear-gradient(
-      125deg,
-      rgba(94, 18, 32, 0.22) 0%,
-      rgba(198, 161, 91, 0.34) 42%,
-      rgba(255, 248, 241, 0.55) 68%,
-      rgba(232, 191, 162, 0.24) 100%
-    );
+    background: linear-gradient(125deg,
+        rgba(94, 18, 32, 0.22) 0%,
+        rgba(198, 161, 91, 0.34) 42%,
+        rgba(255, 248, 241, 0.55) 68%,
+        rgba(232, 191, 162, 0.24) 100%);
     border: 1px solid rgba(198, 161, 91, 0.32);
     box-shadow:
       0 28px 64px rgba(74, 14, 23, 0.12),
@@ -1494,13 +1525,11 @@
     height: 44vh;
     bottom: -14vh;
     right: -12vw;
-    background: linear-gradient(
-      305deg,
-      rgba(74, 14, 23, 0.24) 0%,
-      rgba(198, 161, 91, 0.32) 45%,
-      rgba(255, 248, 241, 0.5) 75%,
-      rgba(232, 191, 162, 0.2) 100%
-    );
+    background: linear-gradient(305deg,
+        rgba(74, 14, 23, 0.24) 0%,
+        rgba(198, 161, 91, 0.32) 45%,
+        rgba(255, 248, 241, 0.5) 75%,
+        rgba(232, 191, 162, 0.2) 100%);
     border: 1px solid rgba(94, 18, 32, 0.18);
     box-shadow:
       0 -24px 60px rgba(74, 14, 23, 0.14),
@@ -1562,6 +1591,7 @@
     transform: translate3d(0, 0, 0) scale(1);
     opacity: 0.85;
   }
+
   100% {
     transform: translate3d(2%, -2%, 0) scale(1.06);
     opacity: 1;
@@ -1572,9 +1602,11 @@
   0% {
     transform: translate3d(0, 0, -40px) rotateX(28deg) rotateY(-18deg) rotateZ(-8deg) scale(1);
   }
+
   50% {
     transform: translate3d(3vw, 2vh, 40px) rotateX(14deg) rotateY(10deg) rotateZ(2deg) scale(1.04);
   }
+
   100% {
     transform: translate3d(5vw, -1vh, 80px) rotateX(-12deg) rotateY(22deg) rotateZ(8deg) scale(1.02);
   }
@@ -1584,9 +1616,11 @@
   0% {
     transform: translate3d(0, 0, -30px) rotateX(-24deg) rotateY(16deg) rotateZ(6deg) scale(1);
   }
+
   50% {
     transform: translate3d(-3vw, -2vh, 50px) rotateX(-10deg) rotateY(-12deg) rotateZ(-3deg) scale(1.05);
   }
+
   100% {
     transform: translate3d(-5vw, 1.5vh, 90px) rotateX(16deg) rotateY(-20deg) rotateZ(-9deg) scale(1.02);
   }
@@ -1596,6 +1630,7 @@
   0% {
     transform: translate3d(0, 0, 10px) rotateX(25deg) rotateY(-25deg) rotateZ(45deg);
   }
+
   100% {
     transform: translate3d(14px, -22px, 70px) rotateX(-22deg) rotateY(35deg) rotateZ(135deg);
   }
@@ -1605,12 +1640,14 @@
   0% {
     transform: translate3d(0, 0, 0) rotateX(-20deg) rotateY(30deg) rotateZ(45deg);
   }
+
   100% {
     transform: translate3d(-16px, 20px, 60px) rotateX(28deg) rotateY(-30deg) rotateZ(135deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .auth-shell__aura,
   .auth-shell__silk,
   .auth-shell__zari {
