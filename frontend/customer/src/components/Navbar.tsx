@@ -90,9 +90,8 @@ export const Navbar: React.FC = () => {
 
       {/* ─── STICKY HEADER (64px, #FCEFE5) ──────────────────────────────── */}
       <header
-        className={`sticky top-0 z-40 w-full bg-[#FCEFE5]/95 border-b border-[#EBD9CC] transition-shadow ${
-          scrolled ? 'backdrop-blur-md shadow-[0_4px_20px_rgba(94,24,36,0.08)]' : ''
-        }`}
+        className={`sticky top-0 z-40 w-full bg-[#FCEFE5]/95 border-b border-[#EBD9CC] transition-shadow ${scrolled ? 'backdrop-blur-md shadow-[0_4px_20px_rgba(94,24,36,0.08)]' : ''
+          }`}
       >
         <div className="sakshi-container h-16 flex items-center justify-between gap-4">
           {/* Mobile Hamburger */}
@@ -119,9 +118,8 @@ export const Navbar: React.FC = () => {
           <nav className="hidden lg:flex items-center gap-8 text-[15px] font-medium text-[#3A1D1D]">
             <Link
               to="/"
-              className={`py-5 border-b-2 transition-colors ${
-                isHome ? 'text-[#6E1C2A] border-[#6E1C2A]' : 'border-transparent hover:text-[#8A2535]'
-              }`}
+              className={`py-5 border-b-2 transition-colors ${isHome ? 'text-[#6E1C2A] border-[#6E1C2A]' : 'border-transparent hover:text-[#8A2535]'
+                }`}
             >
               Home
             </Link>
@@ -134,20 +132,19 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/shop')}
-                className={`py-5 border-b-2 flex items-center gap-1 transition-colors ${
-                  isShop ? 'text-[#6E1C2A] border-[#6E1C2A]' : 'border-transparent hover:text-[#8A2535]'
-                }`}
+                className={`py-5 border-b-2 flex items-center gap-1 transition-colors ${isShop ? 'text-[#6E1C2A] border-[#6E1C2A]' : 'border-transparent hover:text-[#8A2535]'
+                  }`}
               >
                 <span>Shop</span>
                 <ChevronDown size={14} strokeWidth={1.75} />
               </button>
               {openDropdown === 'shop' && (
                 <div className="absolute left-0 top-full w-52 bg-[#FFF8F3] border border-[#EBD9CC] rounded-xl shadow-[0_10px_32px_rgba(94,24,36,0.14)] py-2 z-50">
-                  <Link to="/women" className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Women</Link>
-                  <Link to="/men" className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Men</Link>
-                  <Link to="/shop?category=jewellery" className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Imitation Jewellery</Link>
-                  <Link to="/shop?sort=newest" className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">New Arrivals</Link>
-                  <Link to="/shop" className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#6E1C2A] font-semibold">All Outfits</Link>
+                  <Link to="/category/women" onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Women</Link>
+                  <Link to="/category/men" onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Men</Link>
+                  <Link to="/category/imitation-jewellery" onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">Imitation Jewellery</Link>
+                  <Link to="/shop?sort=newest" onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#3A1D1D]">New Arrivals</Link>
+                  <Link to="/shop" onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-[14px] hover:bg-[#FCEFE5] text-[#6E1C2A] font-semibold">All Outfits</Link>
                 </div>
               )}
             </div>
@@ -184,9 +181,8 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/contact"
-              className={`py-5 border-b-2 transition-colors ${
-                isContact ? 'text-[#6E1C2A] border-[#6E1C2A]' : 'border-transparent hover:text-[#8A2535]'
-              }`}
+              className={`py-5 border-b-2 transition-colors ${isContact ? 'text-[#6E1C2A] border-[#6E1C2A]' : 'border-transparent hover:text-[#8A2535]'
+                }`}
             >
               Contact
             </Link>
