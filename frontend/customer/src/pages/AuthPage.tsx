@@ -834,7 +834,7 @@ export const AuthPage: React.FC = () => {
                 {view === 'signin' && (
                   <form onSubmit={handleSignIn} noValidate aria-label="Sign In">
                     <h1 className="auth-shell__heading">Welcome back</h1>
-                    <p className="auth-shell__sub">Sign in to continue your shopping journey</p>
+                    <p className="auth-shell__sub">Enter your email to receive a 6-digit sign-in code</p>
 
                     <div className="auth-shell__fields">
                       <div className="auth-shell__field-group">
@@ -867,62 +867,6 @@ export const AuthPage: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="auth-shell__field-group auth-shell__field-wrap-rel">
-                        <label htmlFor="signin-password" className="auth-shell__label-sr">Password</label>
-                        <div
-                          className={`auth-shell__field ${password ? 'auth-shell__field--filled' : ''} ${
-                            authSuccess ? 'auth-shell__field--success' : fieldErrors.password ? 'auth-shell__field--error' : ''
-                          } ${isLoading ? 'auth-shell__field--disabled' : ''}`}
-                        >
-                          <IconLock />
-                          <input
-                            ref={passwordRef}
-                            id="signin-password"
-                            type={showPassword ? 'text' : 'password'}
-                            name="password"
-                            autoComplete="current-password"
-                            placeholder="Password"
-                            value={password}
-                            onChange={(e) => {
-                              setPassword(e.target.value);
-                              if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }));
-                            }}
-                            disabled={isLoading || authSuccess}
-                            className="auth-shell__input"
-                            required
-                          />
-                          {authSuccess ? (
-                            <span className="auth-shell__success-check" aria-label="Verified">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
-                            </span>
-                          ) : (
-                            <button
-                              type="button"
-                              className="auth-shell__eye-btn"
-                              aria-label={showPassword ? 'Hide password' : 'Show password'}
-                              onClick={() => setShowPassword((p) => !p)}
-                            >
-                              <IconEye open={showPassword} />
-                            </button>
-                          )}
-                        </div>
-                        {droppedDotsCount > 0 && (
-                          <div className="auth-shell__drop-dots" aria-hidden="true">
-                            {Array.from({ length: droppedDotsCount }).map((_, idx) => (
-                              <span
-                                key={idx}
-                                className="auth-shell__drop-dot"
-                                style={{ animationDelay: `${idx * 28}ms` }}
-                              />
-                            ))}
-                          </div>
-                        )}
-                        {fieldErrors.password && (
-                          <p className="auth-shell__field-error" role="alert">{fieldErrors.password}</p>
-                        )}
-                      </div>
                     </div>
 
                     <div className="auth-shell__row">
@@ -935,17 +879,6 @@ export const AuthPage: React.FC = () => {
                         />
                         <span>Remember me</span>
                       </label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFormError('');
-                          setFieldErrors({});
-                          setView('forgot');
-                        }}
-                        className="auth-shell__text-link"
-                      >
-                        Forgot password?
-                      </button>
                     </div>
 
                     <div className="auth-shell__actions">
