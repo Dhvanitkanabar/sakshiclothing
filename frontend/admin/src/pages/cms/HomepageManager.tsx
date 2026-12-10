@@ -145,6 +145,31 @@ export default function HomepageManager() {
           </div>
         </form>
 
+        {/* Live Customer Website Preview */}
+        <div className="border rounded-xl p-4 bg-[#FFF8F3] space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#6E1C2A]">
+            Live Preview ({bannerForm.homepageSection.toUpperCase()})
+          </p>
+          <div className="relative h-36 rounded-lg overflow-hidden bg-gradient-to-r from-[#4F1420] via-[#5E1824] to-[#6E1C2A] text-[#FFF8F3] p-5 flex flex-col justify-center">
+            {bannerForm.image.url && (
+              <img
+                src={bannerForm.image.url}
+                alt="Preview"
+                className="absolute right-0 top-0 h-full w-1/2 object-cover opacity-75 pointer-events-none"
+              />
+            )}
+            <div className="relative z-10 max-w-md">
+              <p className="font-serif text-2xl leading-tight">{bannerForm.title || 'Section Title'}</p>
+              <p className="text-xs text-[#F4DCCB] mt-1">{bannerForm.subtitle || 'Section subtitle preview'}</p>
+              {bannerForm.buttonText && (
+                <span className="inline-block mt-3 px-4 py-1 rounded-full border border-[#FFF8F3]/80 text-xs">
+                  {bannerForm.buttonText} →
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
         {/* Banner List */}
         <div className="grid grid-cols-2 gap-4">
           {banners.map((b: any) => (
