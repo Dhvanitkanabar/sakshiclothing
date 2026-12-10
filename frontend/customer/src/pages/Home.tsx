@@ -54,7 +54,7 @@ export const Home: React.FC = () => {
       try {
         const [hp, prods] = await Promise.all([
           fetchHomepageData().catch(() => null),
-          fetchProducts({ limit: 12 }).catch(() => []),
+          fetchProducts({ limit: 60 }).catch(() => []),
         ]);
         if (!mounted) return;
         if (hp) setHomepageData(hp);
