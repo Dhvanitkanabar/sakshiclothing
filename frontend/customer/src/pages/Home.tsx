@@ -71,66 +71,73 @@ export const Home: React.FC = () => {
     };
   }, []);
 
-  const slides =
+  const defaultSlides = [
+    {
+      id: 0,
+      eyebrow: 'Elegance in Every Thread',
+      titleLine1: 'SAKSHI',
+      titleLine2: 'CLOTHING',
+      subtitle: 'Timeless Fashion. Your Style.',
+      ctaText: 'Explore Collection',
+      ctaLink: '/shop',
+      image: '/images/auth/signin-hero-1200.webp',
+    },
+    {
+      id: 1,
+      eyebrow: 'Elegance in Every Thread',
+      titleLine1: 'FESTIVE',
+      titleLine2: 'EDIT',
+      subtitle: 'Handcrafted Ethnic Elegance.',
+      ctaText: 'Explore Collection',
+      ctaLink: '/shop?category=festive',
+      image: '/images/auth/signup-hero-1200.webp',
+    },
+    {
+      id: 2,
+      eyebrow: 'Elegance in Every Thread',
+      titleLine1: 'NEW',
+      titleLine2: 'ARRIVALS',
+      subtitle: 'Fresh Styles. New Vibes.',
+      ctaText: 'Explore Collection',
+      ctaLink: '/shop?sort=newest',
+      image: '/images/auth/signup-hero-1200.webp',
+    },
+    {
+      id: 3,
+      eyebrow: 'Elegance in Every Thread',
+      titleLine1: 'JEWELLERY',
+      titleLine2: 'ACCENTS',
+      subtitle: 'Complete Your Festive Look.',
+      ctaText: 'Explore Collection',
+      ctaLink: '/shop?category=jewellery',
+      image: '/images/auth/signin-hero-1200.webp',
+    },
+  ];
+
+  const apiSlides =
     homepageData?.heroBanners && homepageData.heroBanners.length > 0
       ? homepageData.heroBanners.slice(0, 4).map((b: any, i: number) => ({
-        id: b._id || i,
-        eyebrow: 'Elegance in Every Thread',
-        titleLine1: 'SAKSHI',
-        titleLine2: 'CLOTHING',
-        subtitle: b.subtitle || 'Timeless Fashion. Your Style.',
-        ctaText: b.buttonText || 'Explore Collection',
-        ctaLink: b.linkUrl || '/shop',
-        image: b.image?.url || '',
-      }))
-      : [
-        {
-          id: 0,
+          id: b._id || i,
           eyebrow: 'Elegance in Every Thread',
           titleLine1: 'SAKSHI',
           titleLine2: 'CLOTHING',
-          subtitle: 'Timeless Fashion. Your Style.',
-          ctaText: 'Explore Collection',
-          ctaLink: '/shop',
-          image: '/images/auth/signin-hero-1200.webp',
-        },
-        {
-          id: 1,
-          eyebrow: 'Elegance in Every Thread',
-          titleLine1: 'FESTIVE',
-          titleLine2: 'EDIT',
-          subtitle: 'Handcrafted Ethnic Elegance.',
-          ctaText: 'Explore Collection',
-          ctaLink: '/shop?category=festive',
-          image: '/images/auth/signup-hero-1200.webp',
-        },
-        {
-          id: 2,
-          eyebrow: 'Elegance in Every Thread',
-          titleLine1: 'NEW',
-          titleLine2: 'ARRIVALS',
-          subtitle: 'Fresh Styles. New Vibes.',
-          ctaText: 'Explore Collection',
-          ctaLink: '/shop?sort=newest',
-          image: '/images/auth/signup-hero-1200.webp',
-        },
-        {
-          id: 3,
-          eyebrow: 'Elegance in Every Thread',
-          titleLine1: 'JEWELLERY',
-          titleLine2: 'ACCENTS',
-          subtitle: 'Complete Your Festive Look.',
-          ctaText: 'Explore Collection',
-          ctaLink: '/shop?category=jewellery',
-          image: '/images/auth/signin-hero-1200.webp',
-        },
-      ];
+          subtitle: b.subtitle || 'Timeless Fashion. Your Style.',
+          ctaText: b.buttonText || 'Explore Collection',
+          ctaLink: b.linkUrl || '/shop',
+          image: b.image?.url || defaultSlides[i % defaultSlides.length].image,
+        }))
+      : [];
+
+  const slides =
+    apiSlides.length >= 4
+      ? apiSlides
+      : [...apiSlides, ...defaultSlides.slice(apiSlides.length)];
 
   useEffect(() => {
     if (slides.length <= 1 || isSlidePaused) return;
     const t = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5500);
+    }, 4500);
     return () => clearInterval(t);
   }, [slides.length, isSlidePaused]);
 
