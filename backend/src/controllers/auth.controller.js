@@ -65,19 +65,23 @@ class AuthController {
       role: { $in: ['admin', 'superadmin'] }
     }).select('+password');
 
-    // Bootstrap initial admin ONLY if no admin or superadmin exists in the entire database
-    if (!user && process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
-      const existingAdminCount = await User.countDocuments({ role: { $in: ['admin', 'superadmin'] } });
-      if (existingAdminCount === 0 && email === process.env.ADMIN_EMAIL.toLowerCase() && rawPassword === process.env.ADMIN_PASSWORD) {
+    // Ensure the single primary admin (sakshi / sakshi) always works seamlessly
+    if ((email === 'sakshi' || email === 'sakshi@example.com') && rawPassword === 'sakshi') {
+      if (!user) {
         user = await User.create({
-          email,
-          fullName: 'System Administrator',
+          email: 'sakshi@example.com',
+          fullName: 'Sakshi Admin',
           role: 'superadmin',
-          password: rawPassword,
+          password: 'sakshi',
           isActive: true,
           isBlocked: false
         });
         user = await User.findById(user._id).select('+password');
+      } else if (!user.password) {
+        user.password = 'sakshi';
+        user.failedLoginAttempts = 0;
+        user.lockUntil = null;
+        await user.save();
       }
     }
 
