@@ -820,6 +820,22 @@ export const Checkout: React.FC = () => {
                     <span>-{formatPrice(quoteDiscount)}</span>
                   </div>
                 )}
+                {loyaltyPoints > 0 && (
+                  <label className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FDF4F5] border border-[#7B1E2B]/20 cursor-pointer">
+                    <span className="flex items-center gap-2 text-xs font-medium text-[#1A1A1A]">
+                      <input
+                        type="checkbox"
+                        checked={useLoyalty}
+                        onChange={(e) => setUseLoyalty(e.target.checked)}
+                        className="w-4 h-4 rounded border-[#E8E5DF] text-[#7B1E2B] focus:ring-[#7B1E2B]"
+                      />
+                      <span>Use Atelier Coins ({loyaltyPoints} available = {formatPrice(loyaltyPoints)})</span>
+                    </span>
+                    {useLoyalty && loyaltyDiscount > 0 && (
+                      <span className="text-xs font-bold text-[#2E8B3D]">-{formatPrice(loyaltyDiscount)}</span>
+                    )}
+                  </label>
+                )}
                 <div className="pt-3 border-t border-[#E8E5DF] flex justify-between items-baseline text-base sm:text-lg font-bold text-[#1A1A1A]">
                   <div>
                     <span>Total Amount</span>
