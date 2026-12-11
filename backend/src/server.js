@@ -113,8 +113,31 @@ const startServer = async () => {
       };
 
       // Trigger first ping 30s after startup, then every 8 minutes
-      setTimeout(executeKeepAlive, 30 * 1000);
-      setInterval(executeKeepAlive, 8 * 60 * 1000);
+      const keepAliveInitialTimer = setTimeout(executeKeepAlive, 30 * 1000);
+      const keepAliveInterval = setInterval(executeKeepAlive, 8 * 60 * 1000);
+
+      // Lightweight memory monitoring for Render Free (512 MB RAM)
+      const logMemoryUsage = () => {
+        const mem = process.memoryUsage();
+        const rssMb = Math.round(mem.rss / 1024 / 1024);
+        const heapUsedMb = Math.round(mem.heapUsed / 1024 / 1024);
+        const externalMb = Math.round(mem.external / 1024 / 1024);
+        const msg = `[Memory] RSS: ${rssMb} MB | HeapUsed: ${heapUsedMb} MB | External: ${externalMb} MB`;
+        if (rssMb > 400) {
+          logger.warn(`${msg} (approaching 512 MB limit)`);
+        } else {
+          logger.info(msg);
+        }
+      };
+      const memoryInterval = setInterval(logMemoryUsage, 5 * 60 * 1000);
+
+      const cleanupTimers = () => {
+        clearTimeout(keepAliveInitialTimer);
+        clearInterval(keepAliveInterval);
+        clearInterval(memoryInterval);
+      };
+      process.once('SIGTERM', cleanupTimers);
+      process.once('SIGINT', cleanupTimers);
     });
 
     // Handle Unhandled Rejections

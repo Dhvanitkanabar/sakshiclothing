@@ -26,7 +26,7 @@ const resolveUserFromToken = async (token) => {
     try {
       const verifiedClerk = await clerkVerify(token, { secretKey: process.env.CLERK_SECRET_KEY });
       if (verifiedClerk) {
-        user = await User.findOne({ clerkUserId: verifiedClerk.sub });
+        user = await User.findOne({ clerkUserId: verifiedClerk.sub }).lean();
         
         // JIT Provisioning if user doesn't exist in our DB but authenticated in Clerk
         if (!user) {
@@ -53,13 +53,15 @@ const resolveUserFromToken = async (token) => {
         }
       }
     } catch (err) {
-      console.error('Clerk Verification Error:', err.message);
+      if (!err?.message?.toLowerCase().includes('expired')) {
+        console.error('Clerk Verification Error:', err.message);
+      }
     }
   } else {
     // Local JWT
     const decoded = localVerify(token);
     if (decoded && decoded.id) {
-      user = await User.findById(decoded.id);
+      user = await User.findById(decoded.id).lean();
       // SEC-V2-10: Token version check (revokes all active sessions on logout, password change, or admin revocation)
       if (user && decoded.tokenVersion !== undefined && user.tokenVersion !== undefined) {
         if (decoded.tokenVersion !== user.tokenVersion) {
