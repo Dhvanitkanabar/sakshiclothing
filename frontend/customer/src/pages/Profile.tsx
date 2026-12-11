@@ -349,7 +349,6 @@ const Profile: React.FC = () => {
     { id: 'addresses', label: 'Saved Addresses', icon: MapPin },
     { id: 'loyalty', label: 'Privilege Points', icon: Award },
     { id: 'privacy', label: 'Privacy & Data', icon: Settings },
-    { id: 'about', label: 'About App', icon: Sparkles },
   ];
 
   return (
