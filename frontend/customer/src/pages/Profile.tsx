@@ -706,15 +706,26 @@ const Profile: React.FC = () => {
                                 <Truck size={13} />
                                 <span>Track Live</span>
                               </Link>
-                              <a
-                                href={getInvoiceUrl(order._id)}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    const res = await fetch(getInvoiceUrl(order._id));
+                                    if (!res.ok) throw new Error('Failed to load invoice');
+                                    const html = await res.text();
+                                    const blob = new Blob([html], { type: 'text/html' });
+                                    const blobUrl = URL.createObjectURL(blob);
+                                    window.open(blobUrl, '_blank', 'noopener,noreferrer');
+                                    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+                                  } catch {
+                                    toast.error('Unable to open invoice right now.');
+                                  }
+                                }}
                                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1A1A1A] hover:bg-[#FAF8F5] transition-colors border border-[#E8E5DF] px-3.5 py-2.5 rounded-xl bg-white min-h-[44px]"
                               >
                                 <FileText size={13} />
                                 <span>Invoice</span>
-                              </a>
+                              </button>
                               <Link
                                 to="/shop"
                                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1A1A1A] hover:bg-[#FAF8F5] transition-colors border border-[#E8E5DF] px-3.5 py-2.5 rounded-xl bg-white min-h-[44px]"
