@@ -181,7 +181,7 @@ const Profile: React.FC = () => {
       const token = await getClerkToken();
       const data = await Promise.race([
         fetchOrders(token),
-        new Promise<any[]>((_, reject) => setTimeout(() => reject(new Error('Orders fetch timeout')), 12000))
+        new Promise<any[]>((_, reject) => setTimeout(() => reject(new Error('Orders fetch timeout')), 60000))
       ]);
       const mapped = data.map((o: any): Order => {
         const effectiveStatus = (o.orderStatus === 'rejected' || o.approvalStatus === 'rejected')
