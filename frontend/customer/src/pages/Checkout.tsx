@@ -713,7 +713,7 @@ export const Checkout: React.FC = () => {
               </section>
 
               {/* Mandatory No-Return Policy Agreement Checkbox */}
-              <div className="p-4 rounded-2xl bg-[#FDF4F5] border border-[#7B1E2B]/20 space-y-2">
+              <div id="no-return-policy-box" className="p-4 rounded-2xl bg-[#FDF4F5] border border-[#7B1E2B]/20 space-y-2">
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input
                     type="checkbox"
@@ -866,6 +866,11 @@ export const Checkout: React.FC = () => {
                 <button
                   disabled={loading || quoteLoading}
                   onClick={() => {
+                    if (!noReturnPolicyAcknowledged) {
+                      toast.error('Please agree to the No Return / No Exchange Policy before placing your order.');
+                      document.getElementById('no-return-policy-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      return;
+                    }
                     const form = document.querySelector('form');
                     if (form) {
                       if (typeof form.requestSubmit === 'function') {
