@@ -204,11 +204,12 @@ app.use('/api/v1/webhooks', webhookRouter);
 // Stripe and Razorpay require the raw body for signature verification.
 // We'll capture it in `req.rawBody` before express.json() parses it.
 app.use(express.json({
+  limit: '50mb',
   verify: (req, res, buf) => {
     req.rawBody = buf;
   }
 }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 app.use(cookieParser());
 
 // Data sanitization against NoSQL query injection
