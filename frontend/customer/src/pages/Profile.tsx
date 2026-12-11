@@ -132,7 +132,7 @@ const Profile: React.FC = () => {
     if (bridge && typeof bridge.getAppVersion === 'function') {
       try {
         setNativeAppVer(bridge.getAppVersion());
-      } catch {}
+      } catch { }
     }
     fetch(`${API_URL}/health`)
       .then((r) => r.json())
@@ -169,8 +169,8 @@ const Profile: React.FC = () => {
         const effectiveStatus = (o.orderStatus === 'rejected' || o.approvalStatus === 'rejected')
           ? 'rejected'
           : (o.orderStatus === 'confirmed' || o.approvalStatus === 'approved') && (o.orderStatus === 'pending_approval' || o.orderStatus === 'pending')
-          ? 'confirmed'
-          : (o.orderStatus || 'pending');
+            ? 'confirmed'
+            : (o.orderStatus || 'pending');
 
         return {
           _id: o._id,
@@ -228,13 +228,13 @@ const Profile: React.FC = () => {
       channel.onmessage = () => {
         loadOrders(true);
       };
-    } catch {}
+    } catch { }
 
     return () => {
       clearInterval(timer);
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('storage', onFocus);
-      try { channel?.close(); } catch {}
+      try { channel?.close(); } catch { }
     };
   }, [loadOrders]);
 
@@ -354,7 +354,7 @@ const Profile: React.FC = () => {
   return (
     <div className="bg-[#FBF9F6] min-h-screen text-[#1A1A1A] pt-6 sm:pt-10 pb-28 lg:pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Mobile/Tablet User Profile Header Card */}
         <Reveal variant="fromBottom" amount={0.1} className="lg:hidden mb-6">
           <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E8E5DF] shadow-xs">
@@ -401,11 +401,10 @@ const Profile: React.FC = () => {
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all shrink-0 min-h-[44px] ${
-                activeTab === item.id
-                  ? 'bg-[#7B1E2B] text-white shadow-xs'
-                  : 'bg-white text-[#6B7280] border border-[#E8E5DF] hover:bg-[#FAF8F5]'
-              }`}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all shrink-0 min-h-[44px] ${activeTab === item.id
+                ? 'bg-[#7B1E2B] text-white shadow-xs'
+                : 'bg-white text-[#6B7280] border border-[#E8E5DF] hover:bg-[#FAF8F5]'
+                }`}
             >
               <item.icon size={14} />
               <span>{item.label}</span>
@@ -468,11 +467,10 @@ const Profile: React.FC = () => {
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center justify-between p-3.5 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all min-h-[44px] ${
-                    activeTab === item.id
-                      ? 'bg-[#7B1E2B] text-white shadow-xs'
-                      : 'text-[#6B7280] hover:text-[#1A1A1A] hover:bg-[#FAF8F5]'
-                  }`}
+                  className={`w-full flex items-center justify-between p-3.5 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all min-h-[44px] ${activeTab === item.id
+                    ? 'bg-[#7B1E2B] text-white shadow-xs'
+                    : 'text-[#6B7280] hover:text-[#1A1A1A] hover:bg-[#FAF8F5]'
+                    }`}
                 >
                   <div className="flex items-center gap-3">
                     <item.icon size={16} />
@@ -644,13 +642,12 @@ const Profile: React.FC = () => {
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#7B1E2B] flex items-center gap-1.5">
                                   <ShieldAlert size={14} /> Transit Damage Claim
                                 </span>
-                                <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
-                                  order.claim.status === 'approved' || order.claim.status === 'resolved'
-                                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                                    : order.claim.status === 'rejected'
+                                <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${order.claim.status === 'approved' || order.claim.status === 'resolved'
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                  : order.claim.status === 'rejected'
                                     ? 'bg-rose-100 text-rose-800 border border-rose-200'
                                     : 'bg-amber-100 text-amber-900 border border-amber-200'
-                                }`}>
+                                  }`}>
                                   Status: {order.claim.status?.replace(/_/g, ' ') || 'Submitted'}
                                 </span>
                               </div>
@@ -709,15 +706,20 @@ const Profile: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={async () => {
+                                  const win = window.open('', '_blank');
+                                  if (!win) {
+                                    toast.error('Please allow popups to view your invoice.');
+                                    return;
+                                  }
                                   try {
                                     const res = await fetch(getInvoiceUrl(order._id));
                                     if (!res.ok) throw new Error('Failed to load invoice');
                                     const html = await res.text();
-                                    const blob = new Blob([html], { type: 'text/html' });
-                                    const blobUrl = URL.createObjectURL(blob);
-                                    window.open(blobUrl, '_blank', 'noopener,noreferrer');
-                                    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+                                    win.document.open();
+                                    win.document.write(html);
+                                    win.document.close();
                                   } catch {
+                                    win.close();
                                     toast.error('Unable to open invoice right now.');
                                   }
                                 }}
@@ -788,9 +790,8 @@ const Profile: React.FC = () => {
                     {addresses.map((addr) => (
                       <div
                         key={addr._id}
-                        className={`bg-white rounded-3xl p-5 sm:p-7 border-2 transition-all ${
-                          addr.isDefault ? 'border-[#C6A15B] shadow-xs' : 'border-[#E8E5DF] hover:border-[#7B1E2B]/30'
-                        }`}
+                        className={`bg-white rounded-3xl p-5 sm:p-7 border-2 transition-all ${addr.isDefault ? 'border-[#C6A15B] shadow-xs' : 'border-[#E8E5DF] hover:border-[#7B1E2B]/30'
+                          }`}
                       >
                         <div className="flex justify-between items-start mb-3">
                           <span className="text-[9px] font-bold uppercase tracking-wider text-[#1A1A1A] bg-[#FAF8F5] border border-[#E8E5DF] px-3 py-1 rounded-full">
@@ -892,13 +893,12 @@ const Profile: React.FC = () => {
                         {loyaltyData.transactions.map((tx: any) => (
                           <div key={tx._id} className="p-4 sm:p-6 flex items-center justify-between hover:bg-[#FAF8F5] transition-colors">
                             <div className="space-y-1">
-                              <span className={`inline-block px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md ${
-                                tx.type === 'earned'
-                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                  : tx.type === 'redeemed'
+                              <span className={`inline-block px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md ${tx.type === 'earned'
+                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                : tx.type === 'redeemed'
                                   ? 'bg-amber-50 text-amber-800 border border-amber-200'
                                   : 'bg-[#FAF8F5] text-[#1A1A1A]'
-                              }`}>
+                                }`}>
                                 {tx.type}
                               </span>
                               <p className="text-xs sm:text-sm font-semibold text-[#1A1A1A]">{tx.description || 'Points Adjustment'}</p>
