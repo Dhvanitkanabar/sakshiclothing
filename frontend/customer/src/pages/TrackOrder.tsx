@@ -40,6 +40,8 @@ const TrackOrder: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [orderId, setOrderId] = useState('');
   const [emailOrPhone, setEmailOrPhone] = useState('');
+  const emailOrPhoneRef = React.useRef('');
+  emailOrPhoneRef.current = emailOrPhone;
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -59,10 +61,11 @@ const TrackOrder: React.FC = () => {
     }
 
     try {
-      const isEmail = emailOrPhone.includes('@');
+      const contact = emailOrPhoneRef.current.trim();
+      const isEmail = contact.includes('@');
       const paramStr = new URLSearchParams({
         orderId: cleanTargetId,
-        ...(emailOrPhone.trim() ? (isEmail ? { email: emailOrPhone.trim() } : { phone: emailOrPhone.trim() }) : {})
+        ...(contact ? (isEmail ? { email: contact } : { phone: contact }) : {})
       }).toString();
 
       const res = await fetch(`${API_URL}/orders/track?${paramStr}`);
@@ -86,7 +89,7 @@ const TrackOrder: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [emailOrPhone]);
+  }, []);
 
   // Read URL query params on mount (e.g. ?orderId=ORDERSC1)
   useEffect(() => {
