@@ -212,14 +212,23 @@ const TrackOrder: React.FC = () => {
           </div>
 
           {/* Search Form */}
-          <form onSubmit={handleTrackSubmit} className="flex items-center gap-2 max-w-md w-full md:w-auto">
-            <div className="relative flex-1 md:w-64">
+          <form onSubmit={handleTrackSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl w-full md:w-auto">
+            <div className="relative flex-1 sm:w-44">
               <input
                 type="text"
-                placeholder="Enter Order # (e.g. ORDERSC1)"
+                placeholder="Order # (e.g. ORDERSC1)"
                 value={orderId}
                 onChange={(e) => setOrderId(e.target.value.replace(/^#+/, '').toUpperCase())}
                 className="w-full bg-white border border-[#E8E5DF] px-4 py-2.5 rounded-xl text-base sm:text-xs font-semibold text-[#1A1A1A] focus:outline-none focus:border-[#7B1E2B] focus:ring-1 focus:ring-[#7B1E2B] transition-all uppercase placeholder:normal-case font-mono min-h-[44px]"
+              />
+            </div>
+            <div className="relative flex-1 sm:w-56">
+              <input
+                type="text"
+                placeholder="Phone or Email (for verification)"
+                value={emailOrPhone}
+                onChange={(e) => setEmailOrPhone(e.target.value)}
+                className="w-full bg-white border border-[#E8E5DF] px-4 py-2.5 rounded-xl text-base sm:text-xs font-medium text-[#1A1A1A] focus:outline-none focus:border-[#7B1E2B] focus:ring-1 focus:ring-[#7B1E2B] transition-all min-h-[44px]"
               />
             </div>
             <Button
