@@ -161,10 +161,28 @@ const Profile: React.FC = () => {
 
   const loadOrders = useCallback(async (isSilent = false) => {
     if (!user) return;
-    if (!isSilent) setLoading(true);
+    const cacheKey = `sakshi_orders_${user._id || user.email || 'guest'}`;
+    let hasCached = false;
+    if (!isSilent) {
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed)) {
+            setOrders(parsed);
+            setLoading(false);
+            hasCached = true;
+          }
+        }
+      } catch { /* ignore cache parse error */ }
+      if (!hasCached) setLoading(true);
+    }
     try {
       const token = await getClerkToken();
-      const data = await fetchOrders(token);
+      const data = await Promise.race([
+        fetchOrders(token),
+        new Promise<any[]>((_, reject) => setTimeout(() => reject(new Error('Orders fetch timeout')), 12000))
+      ]);
       const mapped = data.map((o: any): Order => {
         const effectiveStatus = (o.orderStatus === 'rejected' || o.approvalStatus === 'rejected')
           ? 'rejected'
@@ -198,6 +216,9 @@ const Profile: React.FC = () => {
         };
       });
       setOrders(mapped);
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify(mapped));
+      } catch { /* ignore storage quota */ }
     } catch (err) {
       console.error('Error fetching orders:', err);
     } finally {
