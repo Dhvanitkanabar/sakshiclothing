@@ -278,10 +278,11 @@ class OrderService {
         console.error('Payment audit record notice:', paymentErr.message);
       }
 
-      // Award 5 Atelier Coins on every order (1 coin = ₹1) and deduct any redeemed coins
+      // Award 5 Atelier Coins per product in the order (1 coin = ₹1) and deduct any redeemed coins
       try {
+        const earnedCoins = Math.max(1, orderData.items?.length || 1) * 5;
         const redeemed = Math.max(0, Math.floor(Number(metadata?.loyaltyCoinsUsed) || 0));
-        const netDelta = 5 - redeemed;
+        const netDelta = earnedCoins - redeemed;
         if (netDelta !== 0) {
           await User.findByIdAndUpdate(userId, { $inc: { loyaltyPoints: netDelta } });
         }
