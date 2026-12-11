@@ -719,8 +719,7 @@ const Profile: React.FC = () => {
                                     win.document.write(html);
                                     win.document.close();
                                   } catch {
-                                    win.close();
-                                    toast.error('Unable to open invoice right now.');
+                                    win.location.href = getInvoiceUrl(order._id);
                                   }
                                 }}
                                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1A1A1A] hover:bg-[#FAF8F5] transition-colors border border-[#E8E5DF] px-3.5 py-2.5 rounded-xl bg-white min-h-[44px]"
