@@ -1146,8 +1146,9 @@ const Profile: React.FC = () => {
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
-                    if (file.size > 25 * 1024 * 1024) {
-                      toast.error('Video must be under 25 MB.');
+                    if (file.size > 5 * 1024 * 1024) {
+                      toast.error('Video size is too large. Please upload a video under 5 MB.');
+                      e.target.value = '';
                       return;
                     }
                     const reader = new FileReader();
@@ -1172,8 +1173,9 @@ const Profile: React.FC = () => {
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
-                    if (file.size > 10 * 1024 * 1024) {
-                      toast.error('Photo must be under 10 MB.');
+                    if (file.size > 2 * 1024 * 1024) {
+                      toast.error('Photo size is too large. Please upload a photo under 2 MB.');
+                      e.target.value = '';
                       return;
                     }
                     const reader = new FileReader();
