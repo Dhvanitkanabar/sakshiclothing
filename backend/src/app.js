@@ -206,7 +206,9 @@ app.use('/api/v1/webhooks', webhookRouter);
 app.use(express.json({
   limit: '15mb',
   verify: (req, res, buf) => {
-    req.rawBody = buf;
+    if (req.originalUrl && req.originalUrl.includes('webhook')) {
+      req.rawBody = buf;
+    }
   }
 }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
