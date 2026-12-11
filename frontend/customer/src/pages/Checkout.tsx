@@ -514,7 +514,7 @@ export const Checkout: React.FC = () => {
           
           {/* Left Column: Shipping & Payment */}
           <Reveal variant="fromLeft" className="lg:col-span-7 space-y-8">
-            <form onSubmit={handlePaymentRequest} className="space-y-8">
+            <form id="checkout-form" onSubmit={handlePaymentRequest} className="space-y-8">
               
               {/* 1. Shipping Section */}
               <section className="bg-white p-5 sm:p-8 rounded-3xl shadow-xs border border-[#E8E5DF]">
@@ -871,7 +871,7 @@ export const Checkout: React.FC = () => {
                       document.getElementById('no-return-policy-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                       return;
                     }
-                    const form = document.querySelector('form');
+                    const form = document.getElementById('checkout-form') as HTMLFormElement | null;
                     if (form) {
                       if (typeof form.requestSubmit === 'function') {
                         form.requestSubmit();
