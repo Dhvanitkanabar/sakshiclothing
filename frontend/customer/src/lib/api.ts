@@ -385,14 +385,12 @@ export const buyNowOrder = async (productId: string, variantId: string, quantity
 };
 
 export const fetchOrders = async (clerkToken?: string | null): Promise<any[]> => {
-  try {
-    const res = await authedFetch(`${API_URL}/orders`, {}, clerkToken);
-    const data = await safeJson(res);
-    return data.success ? data.data : [];
-  } catch (e) {
-    console.error(e);
-    return [];
+  const res = await authedFetch(`${API_URL}/orders`, {}, clerkToken);
+  const data = await safeJson(res);
+  if (!res.ok || !data.success) {
+    throw new Error(data.message || `Failed to load orders (${res.status})`);
   }
+  return Array.isArray(data.data) ? data.data : [];
 };
 
 export const fetchOrderById = async (id: string) => {

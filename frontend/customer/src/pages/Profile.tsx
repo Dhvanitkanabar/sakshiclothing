@@ -118,6 +118,7 @@ const Profile: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [addresses, setAddresses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('orders');
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
   const [loyaltyData, setLoyaltyData] = useState<{ points: number, transactions: any[] }>({ points: 0, transactions: [] });
@@ -178,6 +179,7 @@ const Profile: React.FC = () => {
       if (!hasCached) setLoading(true);
     }
     try {
+      setOrdersError(null);
       const token = await getClerkToken();
       const data = await Promise.race([
         fetchOrders(token),
@@ -219,8 +221,11 @@ const Profile: React.FC = () => {
       try {
         localStorage.setItem(cacheKey, JSON.stringify(mapped));
       } catch { /* ignore storage quota */ }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error fetching orders:', err);
+      if (!isSilent) {
+        setOrdersError(err?.message || 'Unable to load orders right now.');
+      }
     } finally {
       if (!isSilent) setLoading(false);
     }
@@ -337,6 +342,7 @@ const Profile: React.FC = () => {
 
     setIsSubmittingClaim(true);
     try {
+      setOrdersError(null);
       const token = await getClerkToken();
       const res = await submitOrderClaim(
         claimModalOrder._id,
@@ -784,7 +790,9 @@ const Profile: React.FC = () => {
                         <ShoppingBag size={36} />
                       </div>
                       <div className="space-y-1">
-                        <h3 className="text-xl sm:text-2xl font-serif font-medium text-[#1A1A1A]">Your Wardrobe Awaits</h3>
+                        <h3 className="text-xl sm:text-2xl font-serif font-medium text-[#1A1A1A]">
+                          {ordersError ? 'Unable to Load Orders' : 'Your Wardrobe Awaits'}
+                        </h3>
                         <p className="text-xs text-[#6B7280]">You haven't placed any orders with Sakshi Clothing yet.</p>
                       </div>
                       <Link to="/shop">
