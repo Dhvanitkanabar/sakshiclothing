@@ -310,7 +310,7 @@ const Profile: React.FC = () => {
       return;
     }
     if (!claimVideoUrl.trim() && !claimPhotoUrls.trim()) {
-      toast.error('Please provide an unboxing video link or photo proof URL.');
+      toast.error('Please upload an unboxing video or photo proof.');
       return;
     }
 
@@ -1128,29 +1128,53 @@ const Profile: React.FC = () => {
 
               <div>
                 <label className="block text-[11px] font-bold text-[#1A1A1A] uppercase tracking-wider mb-1">
-                  Unboxing Video Link (Recommended)
+                  Upload Unboxing Video (Recommended)
                 </label>
                 <input
-                  type="url"
-                  value={claimVideoUrl}
-                  onChange={(e) => setClaimVideoUrl(e.target.value)}
-                  placeholder="https://drive.google.com/... or video link"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E5DF] bg-white text-[#1A1A1A] focus:outline-none focus:border-[#7B1E2B] min-h-[44px]"
+                  type="file"
+                  accept="video/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (file.size > 25 * 1024 * 1024) {
+                      toast.error('Video must be under 25 MB.');
+                      return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = () => setClaimVideoUrl(String(reader.result || ''));
+                    reader.readAsDataURL(file);
+                  }}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E8E5DF] bg-white text-xs text-[#1A1A1A] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#FDF4F5] file:text-[#7B1E2B] hover:file:bg-[#F4DCC8] cursor-pointer"
                 />
+                {claimVideoUrl && (
+                  <p className="text-[11px] text-[#2E8B3D] font-medium mt-1">Video attached</p>
+                )}
                 <p className="text-[10px] text-[#9CA3AF] mt-1">A raw, 360-degree unboxing video speeds up claim approval significantly.</p>
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold text-[#1A1A1A] uppercase tracking-wider mb-1">
-                  Photo Proof URL
+                  Upload Photo Proof
                 </label>
                 <input
-                  type="url"
-                  value={claimPhotoUrls}
-                  onChange={(e) => setClaimPhotoUrls(e.target.value)}
-                  placeholder="https://... direct image link"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E5DF] bg-white text-[#1A1A1A] focus:outline-none focus:border-[#7B1E2B] min-h-[44px]"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (file.size > 10 * 1024 * 1024) {
+                      toast.error('Photo must be under 10 MB.');
+                      return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = () => setClaimPhotoUrls(String(reader.result || ''));
+                    reader.readAsDataURL(file);
+                  }}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E8E5DF] bg-white text-xs text-[#1A1A1A] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#FDF4F5] file:text-[#7B1E2B] hover:file:bg-[#F4DCC8] cursor-pointer"
                 />
+                {claimPhotoUrls && (
+                  <p className="text-[11px] text-[#2E8B3D] font-medium mt-1">Photo attached</p>
+                )}
               </div>
 
               <div>
