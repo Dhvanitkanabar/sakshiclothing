@@ -219,7 +219,7 @@ const TrackOrder: React.FC = () => {
                 placeholder="Order # (e.g. ORDERSC1)"
                 value={orderId}
                 onChange={(e) => setOrderId(e.target.value.replace(/^#+/, '').toUpperCase())}
-                className="w-full bg-white border border-[#E8E5DF] px-4 py-2.5 rounded-xl text-base sm:text-xs font-semibold text-[#1A1A1A] focus:outline-none focus:border-[#7B1E2B] focus:ring-1 focus:ring-[#7B1E2B] transition-all uppercase placeholder:normal-case font-mono min-h-[44px]"
+                className="w-full bg-white border border-[#E8E5DF] px-4 py-2.5 rounded-xl text-base sm:text-xs font-semibold text-[#1A1A1A] focus:outline-none focus:border-[#7B1E2B] focus:ring-1 focus:ring-[#7B1E2B] transition-all uppercase placeholder:normal-case font-sans min-h-[44px]"
               />
             </div>
             <div className="relative flex-1 sm:w-56">
@@ -365,7 +365,7 @@ const TrackOrder: React.FC = () => {
                     <Truck size={12} /> Tracking AWB
                   </span>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono font-bold text-white tracking-wider">
+                    <span className="text-xs font-sans font-bold text-white tracking-wider">
                       {currentAwb}
                     </span>
                     <button
@@ -537,7 +537,7 @@ const TrackOrder: React.FC = () => {
                           <div className="flex-1">
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-bold text-[#1A1A1A]">{event.note || event.status}</span>
-                              <span className="text-[10px] text-[#6B7280] font-mono">
+                              <span className="text-[10px] text-[#6B7280] font-sans">
                                 {new Date(event.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}{' '}
                                 {new Date(event.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </span>
