@@ -254,3 +254,121 @@ func (s *Store) GetUserOrders(ctx context.Context, userID string) ([]models.Orde
 	}
 	return orders, rows.Err()
 }
+
+func (s *Store) ListCategories(ctx context.Context) ([]models.Category, error) {
+	rows, err := s.DB.Query(ctx, `
+		SELECT id, name, slug, parent_id, image_url, display_order, is_active, created_at
+		FROM categories WHERE is_active = TRUE ORDER BY display_order ASC, name ASC
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []models.Category
+	for rows.Next() {
+		var c models.Category
+		if err := rows.Scan(&c.ID, &c.Name, &c.Slug, &c.ParentID, &c.ImageURL, &c.DisplayOrder, &c.IsActive, &c.CreatedAt); err == nil {
+			out = append(out, c)
+		}
+	}
+	if out == nil {
+		out = []models.Category{}
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) ListBanners(ctx context.Context) ([]map[string]any, error) {
+	rows, err := s.DB.Query(ctx, `
+		SELECT id, title, subtitle, image_url, link_url, display_order
+		FROM banners WHERE is_active = TRUE ORDER BY display_order ASC
+	`)
+	if err != nil {
+		return []map[string]any{}, nil
+	}
+	defer rows.Close()
+	var out []map[string]any
+	for rows.Next() {
+		var id string
+		var title, subtitle, imageURL, linkURL *string
+		var order int
+		if err := rows.Scan(&id, &title, &subtitle, &imageURL, &linkURL, &order); err == nil {
+			out = append(out, map[string]any{
+				"_id": id, "title": title, "subtitle": subtitle, "imageUrl": imageURL, "linkUrl": linkURL, "displayOrder": order,
+			})
+		}
+	}
+	if out == nil {
+		out = []map[string]any{}
+	}
+	return out, nil
+}
+
+func (s *Store) GetWishlist(ctx context.Context, userID string) ([]models.Product, error) {
+	rows, err := s.DB.Query(ctx, `
+		SELECT p.id, p.name, p.slug, p.description, p.category_id, p.base_price, p.discount_price, p.thumbnail_url, p.images, p.total_stock, p.is_published, p.created_at
+		FROM wishlists w
+		JOIN products p ON p.id = w.product_id
+		WHERE w.user_id = $1
+		ORDER BY w.created_at DESC
+	`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []models.Product
+	for rows.Next() {
+		var p models.Product
+		if err := rows.Scan(&p.ID, &p.Name, &p.Slug, &p.Description, &p.CategoryID, &p.BasePrice, &p.DiscountPrice, &p.ThumbnailURL, &p.Images, &p.TotalStock, &p.IsPublished, &p.CreatedAt); err == nil {
+			out = append(out, p)
+		}
+	}
+	if out == nil {
+		out = []models.Product{}
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) ToggleWishlist(ctx context.Context, userID, productID string) (bool, error) {
+	tag, err := s.DB.Exec(ctx, `DELETE FROM wishlists WHERE user_id = $1 AND product_id = $2`, userID, productID)
+	if err != nil {
+		return false, err
+	}
+	if tag.RowsAffected() > 0 {
+		return false, nil
+	}
+	_, err = s.DB.Exec(ctx, `INSERT INTO wishlists (user_id, product_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`, userID, productID)
+	return true, err
+}
+
+func (s *Store) ListAddresses(ctx context.Context, userID string) ([]map[string]any, error) {
+	rows, err := s.DB.Query(ctx, `
+		SELECT id, full_name, phone, house_number, street, area, city, state, country, pincode, landmark, is_default
+		FROM addresses WHERE user_id = $1 ORDER BY is_default DESC, created_at DESC
+	`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []map[string]any
+	for rows.Next() {
+		var id, fullName, phone, house, street, area, city, state, country, pincode string
+		var landmark *string
+		var isDefault bool
+		if err := rows.Scan(&id, &fullName, &phone, &house, &street, &area, &city, &state, &country, &pincode, &landmark, &isDefault); err == nil {
+			out = append(out, map[string]any{
+				"_id": id, "fullName": fullName, "phone": phone, "houseNumber": house,
+				"street": street, "area": area, "city": city, "state": state,
+				"country": country, "pincode": pincode, "landmark": landmark, "isDefault": isDefault,
+			})
+		}
+	}
+	if out == nil {
+		out = []map[string]any{}
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) AddSubscriber(ctx context.Context, email string) error {
+	_, err := s.DB.Exec(ctx, `INSERT INTO subscribers (email) VALUES ($1) ON CONFLICT (email) DO NOTHING`, email)
+	return err
+}

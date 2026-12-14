@@ -151,7 +151,7 @@ func (h *Handler) AddToCart(c *gin.Context) {
 		return
 	}
 	if err := h.Store.AddToCart(c.Request.Context(), userID.(string), req.ProductID, req.VariantID, req.Quantity); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to add to cart"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid product ID or unable to add to cart"})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"success": true})
@@ -182,4 +182,70 @@ func (h *Handler) GetOrders(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": orders})
+}
+
+func (h *Handler) ListCategories(c *gin.Context) {
+	cats, err := h.Store.ListCategories(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch categories"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": cats})
+}
+
+func (h *Handler) ListBanners(c *gin.Context) {
+	banners, _ := h.Store.ListBanners(c.Request.Context())
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": banners})
+}
+
+func (h *Handler) GetWishlist(c *gin.Context) {
+	userID, _ := c.Get("userId")
+	items, err := h.Store.GetWishlist(c.Request.Context(), userID.(string))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch wishlist"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": items})
+}
+
+func (h *Handler) ToggleWishlist(c *gin.Context) {
+	userID, _ := c.Get("userId")
+	var req struct {
+		ProductID string `json:"productId" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	wishlisted, err := h.Store.ToggleWishlist(c.Request.Context(), userID.(string), req.ProductID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid product ID"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "wishlisted": wishlisted})
+}
+
+func (h *Handler) ListAddresses(c *gin.Context) {
+	userID, _ := c.Get("userId")
+	addrs, err := h.Store.ListAddresses(c.Request.Context(), userID.(string))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch addresses"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": addrs})
+}
+
+func (h *Handler) AddSubscriber(c *gin.Context) {
+	var req struct {
+		Email string `json:"email" binding:"required,email"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if err := h.Store.AddSubscriber(c.Request.Context(), req.Email); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to subscribe"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Subscribed"})
 }

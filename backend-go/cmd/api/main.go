@@ -45,15 +45,21 @@ func main() {
 		MaxAge:           12 * time.Hour,
 	}))
 
-	r.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "ok", "runtime": "go"})
-	})
+	healthHandler := func(c *gin.Context) {
+		pingCtx, cancel := context.WithTimeout(c.Request.Context(), 3*time.Second)
+		defer cancel()
+		if err := dbPool.Ping(pingCtx); err != nil {
+			c.JSON(http.StatusServiceUnavailable, gin.H{"status": "unhealthy", "runtime": "go", "database": "disconnected"})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"status": "ok", "runtime": "go", "database": "connected"})
+	}
+
+	r.GET("/health", healthHandler)
 
 	v1 := r.Group("/api/v1")
 	{
-		v1.GET("/health", func(c *gin.Context) {
-			c.JSON(http.StatusOK, gin.H{"status": "ok", "runtime": "go"})
-		})
+		v1.GET("/health", healthHandler)
 		v1.GET("/app-version", func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{"success": true, "version": "1.0.3", "minVersion": "1.0.0"})
 		})
@@ -64,39 +70,28 @@ func main() {
 		v1.GET("/products/:id", h.GetProductByID)
 		v1.GET("/search", h.ListProducts)
 		v1.GET("/reviews/product/:id", h.ListProductReviews)
-		v1.GET("/categories", func(c *gin.Context) {
-			c.JSON(http.StatusOK, gin.H{"success": true, "data": []any{}})
-		})
+		v1.GET("/categories", h.ListCategories)
 		v1.GET("/cms/homepage", func(c *gin.Context) {
-			c.JSON(http.StatusOK, gin.H{"success": true, "data": gin.H{"banners": []any{}, "sections": []any{}}})
+			banners, _ := h.Store.ListBanners(c.Request.Context())
+			c.JSON(http.StatusOK, gin.H{"success": true, "data": gin.H{"banners": banners, "sections": []any{}}})
 		})
-		v1.GET("/cms/banners", func(c *gin.Context) {
-			c.JSON(http.StatusOK, gin.H{"success": true, "data": []any{}})
-		})
+		v1.GET("/cms/banners", h.ListBanners)
 		v1.GET("/cms/settings", func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{"success": true, "data": gin.H{"freeShippingThreshold": 300, "shippingFee": 1}})
 		})
 		v1.GET("/orders/track", func(c *gin.Context) {
 			c.JSON(http.StatusNotFound, gin.H{"success": false, "message": "Order not found"})
 		})
-		v1.POST("/subscribers", func(c *gin.Context) {
-			c.JSON(http.StatusOK, gin.H{"success": true, "message": "Subscribed"})
-		})
+		v1.POST("/subscribers", h.AddSubscriber)
 
 		auth := v1.Group("")
 		auth.Use(middleware.AuthRequired(cfg.JWTSecret, dbPool))
 		{
 			auth.GET("/auth/me", h.GetProfile)
 			auth.GET("/auth/profile", h.GetProfile)
-			auth.GET("/wishlist", func(c *gin.Context) {
-				c.JSON(http.StatusOK, gin.H{"success": true, "data": []any{}})
-			})
-			auth.POST("/wishlist/toggle", func(c *gin.Context) {
-				c.JSON(http.StatusOK, gin.H{"success": true, "wishlisted": true})
-			})
-			auth.GET("/addresses", func(c *gin.Context) {
-				c.JSON(http.StatusOK, gin.H{"success": true, "data": []any{}})
-			})
+			auth.GET("/wishlist", h.GetWishlist)
+			auth.POST("/wishlist/toggle", h.ToggleWishlist)
+			auth.GET("/addresses", h.ListAddresses)
 			auth.GET("/cart", h.GetCart)
 			auth.POST("/cart", h.AddToCart)
 			auth.POST("/cart/add", h.AddToCart)
