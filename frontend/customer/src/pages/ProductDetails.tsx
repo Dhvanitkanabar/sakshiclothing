@@ -788,7 +788,7 @@ export const ProductDetails: React.FC = () => {
       {/* Mobile & Tablet Sticky Add to Bag Bar (Portaled at body level) */}
       <Portal>
         <div
-          className="lg:hidden sticky bottom-0 z-[40] bg-white/98 backdrop-blur-md border-t border-[#E8E5DF] px-4 sm:px-6 py-2.5 shadow-lg"
+          className="lg:hidden bg-white border-t border-[#E8E5DF] px-4 sm:px-6 py-3 mt-6"
           style={{
             paddingBottom: 'max(0.75rem, var(--safe-bottom, env(safe-area-inset-bottom, 0px)))'
           }}
