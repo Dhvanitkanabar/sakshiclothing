@@ -67,6 +67,9 @@ func main() {
 		v1.GET("/categories", func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{"success": true, "data": []any{}})
 		})
+		v1.GET("/cms/homepage", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{"success": true, "data": gin.H{"banners": []any{}, "sections": []any{}}})
+		})
 		v1.GET("/cms/banners", func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{"success": true, "data": []any{}})
 		})
