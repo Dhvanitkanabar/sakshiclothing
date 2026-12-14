@@ -76,3 +76,6 @@ keystore.properties
 backend-go/sakshi-api
 backend-go/*.exe
 backend-go/.env
+.mcp.json
+kilo.json
+opencode.jsonc
