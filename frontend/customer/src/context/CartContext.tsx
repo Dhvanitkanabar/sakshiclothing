@@ -175,6 +175,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (res.ok && data.success) {
         triggerAddedToCartAnimation({ name: product.name, image: product.images?.[0] });
         toast.success(`Added ${product.name} to your shopping bag`);
+        setCart(prev => {
+          const existingIdx = prev.findIndex(i => i.id === product.id && i.selectedSize === (size || 'S'));
+          if (existingIdx >= 0) {
+            const next = [...prev];
+            next[existingIdx] = { ...next[existingIdx], quantity: next[existingIdx].quantity + quantity };
+            return next;
+          }
+          return [...prev, { ...product, quantity, selectedSize: size || 'S', variantId }];
+        });
         setIsCartOpen(true);
         await fetchCart();
         return true;
