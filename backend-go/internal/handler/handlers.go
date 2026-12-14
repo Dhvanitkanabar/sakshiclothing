@@ -102,6 +102,20 @@ func (h *Handler) ListProducts(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": products})
 }
 
+func (h *Handler) GetProductByID(c *gin.Context) {
+	p, err := h.Store.GetProductByID(c.Request.Context(), c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Product not found"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": p})
+}
+
+func (h *Handler) ListProductReviews(c *gin.Context) {
+	reviews, _ := h.Store.ListProductReviews(c.Request.Context(), c.Param("id"))
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": reviews})
+}
+
 func (h *Handler) CreateProduct(c *gin.Context) {
 	var p models.Product
 	if err := c.ShouldBindJSON(&p); err != nil {

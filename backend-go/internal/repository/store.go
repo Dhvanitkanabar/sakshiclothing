@@ -78,6 +78,45 @@ func (s *Store) ListProducts(ctx context.Context, page, limit int, search, categ
 	return products, rows.Err()
 }
 
+func (s *Store) GetProductByID(ctx context.Context, id string) (*models.Product, error) {
+	p := &models.Product{}
+	err := s.DB.QueryRow(ctx, `
+		SELECT id, name, slug, description, category_id, base_price, discount_price, thumbnail_url, images, total_stock, is_published, created_at
+		FROM products WHERE id::text = $1 OR slug = $1 LIMIT 1
+	`, id).Scan(&p.ID, &p.Name, &p.Slug, &p.Description, &p.CategoryID, &p.BasePrice, &p.DiscountPrice, &p.ThumbnailURL, &p.Images, &p.TotalStock, &p.IsPublished, &p.CreatedAt)
+	return p, err
+}
+
+func (s *Store) ListProductReviews(ctx context.Context, productID string) ([]map[string]any, error) {
+	rows, err := s.DB.Query(ctx, `
+		SELECT r.id, r.rating, r.comment, r.is_verified, r.created_at, u.full_name
+		FROM reviews r
+		LEFT JOIN users u ON u.id = r.user_id
+		WHERE r.product_id::text = $1
+		ORDER BY r.created_at DESC
+	`, productID)
+	if err != nil {
+		return []map[string]any{}, nil
+	}
+	defer rows.Close()
+	var out []map[string]any
+	for rows.Next() {
+		var id, comment, fullName string
+		var rating int
+		var isVerified bool
+		var createdAt any
+		if err := rows.Scan(&id, &rating, &comment, &isVerified, &createdAt, &fullName); err == nil {
+			out = append(out, map[string]any{
+				"_id": id, "rating": rating, "comment": comment, "isVerified": isVerified, "createdAt": createdAt, "user": map[string]any{"fullName": fullName},
+			})
+		}
+	}
+	if out == nil {
+		out = []map[string]any{}
+	}
+	return out, nil
+}
+
 func (s *Store) CreateProduct(ctx context.Context, p *models.Product) error {
 	if len(p.Images) == 0 {
 		p.Images = json.RawMessage("[]")

@@ -54,6 +54,8 @@ func main() {
 		v1.POST("/auth/register", h.Register)
 		v1.POST("/auth/login", h.Login)
 		v1.GET("/products", h.ListProducts)
+		v1.GET("/products/:id", h.GetProductByID)
+		v1.GET("/reviews/product/:id", h.ListProductReviews)
 
 		auth := v1.Group("")
 		auth.Use(middleware.AuthRequired(cfg.JWTSecret))
@@ -61,6 +63,7 @@ func main() {
 			auth.GET("/auth/me", h.GetProfile)
 			auth.GET("/cart", h.GetCart)
 			auth.POST("/cart", h.AddToCart)
+			auth.POST("/cart/add", h.AddToCart)
 			auth.GET("/orders", h.GetOrders)
 			auth.POST("/orders", h.CreateOrder)
 
