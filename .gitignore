@@ -71,3 +71,8 @@ firebase-applet-config.json
 *.jks
 keystore.properties
 
+
+# Go backend
+backend-go/sakshi-api
+backend-go/*.exe
+backend-go/.env
