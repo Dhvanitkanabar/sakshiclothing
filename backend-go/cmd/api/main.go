@@ -45,7 +45,10 @@ func main() {
 		MaxAge:           12 * time.Hour,
 	}))
 
-	healthHandler := func(c *gin.Context) {
+	livenessHandler := func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "ok", "runtime": "go"})
+	}
+	readinessHandler := func(c *gin.Context) {
 		pingCtx, cancel := context.WithTimeout(c.Request.Context(), 3*time.Second)
 		defer cancel()
 		if err := dbPool.Ping(pingCtx); err != nil {
@@ -55,11 +58,12 @@ func main() {
 		c.JSON(http.StatusOK, gin.H{"status": "ok", "runtime": "go", "database": "connected"})
 	}
 
-	r.GET("/health", healthHandler)
+	r.GET("/health", livenessHandler)
 
 	v1 := r.Group("/api/v1")
 	{
-		v1.GET("/health", healthHandler)
+		v1.GET("/health", livenessHandler)
+		v1.GET("/ready", readinessHandler)
 		v1.GET("/app-version", func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{"success": true, "version": "1.0.3", "minVersion": "1.0.0"})
 		})

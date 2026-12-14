@@ -142,15 +142,31 @@ func (h *Handler) GetCart(c *gin.Context) {
 func (h *Handler) AddToCart(c *gin.Context) {
 	userID, _ := c.Get("userId")
 	var req struct {
-		ProductID string  `json:"productId" binding:"required"`
+		ProductID string  `json:"productId"`
+		Product   string  `json:"product"`
 		VariantID *string `json:"variantId"`
-		Quantity  int     `json:"quantity" binding:"required,gt=0"`
+		Quantity  int     `json:"quantity"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	if err := h.Store.AddToCart(c.Request.Context(), userID.(string), req.ProductID, req.VariantID, req.Quantity); err != nil {
+	prodID := req.ProductID
+	if prodID == "" {
+		prodID = req.Product
+	}
+	if prodID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "productId is required"})
+		return
+	}
+	qty := req.Quantity
+	if qty <= 0 {
+		qty = 1
+	}
+	if req.VariantID != nil && *req.VariantID == "" {
+		req.VariantID = nil
+	}
+	if err := h.Store.AddToCart(c.Request.Context(), userID.(string), prodID, req.VariantID, qty); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid product ID or unable to add to cart"})
 		return
 	}
