@@ -18,7 +18,7 @@ class UploadService {
 
     if (!baseUrl) {
       baseUrl = process.env.NODE_ENV === 'production' || process.env.RENDER
-        ? 'https://sakshi-clothing-backend.onrender.com'
+        ? 'https://sakshiclothing-1.onrender.com'
         : 'http://localhost:5000';
     }
 
