@@ -176,7 +176,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         triggerAddedToCartAnimation({ name: product.name, image: product.images?.[0] });
         toast.success(`Added ${product.name} to your shopping bag`);
         setIsCartOpen(true);
-        fetchCart();
+        await fetchCart();
         return true;
       } else {
         toast.error(data.message || 'Unable to add item to bag.');
@@ -203,7 +203,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
         toast.info('Item removed from cart');
-        fetchCart();
+        await fetchCart();
       }
     } catch (err) {
       console.error(err);
@@ -225,7 +225,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }));
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
-        fetchCart();
+        await fetchCart();
       } else {
         toast.error(data.message || 'Error updating quantity');
       }
