@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import buildInfo from '../build-info.json';
 
 export const DebugOverlay: React.FC = () => {
+  if (import.meta.env.PROD) return null;
   const [isVisible, setIsVisible] = useState(false);
   const [metrics, setMetrics] = useState<Record<string, any>>({});
   const [isMinimized, setIsMinimized] = useState(false);
@@ -10,7 +11,8 @@ export const DebugOverlay: React.FC = () => {
   useEffect(() => {
     if (!isVisible) return;
     // Probe backend health only when debug overlay is active
-    fetch(`${import.meta.env.VITE_API_URL || 'https://sakshi-clothing-backend.onrender.com/api/v1'}/health`)
+    const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+    fetch(`${apiBase}/health`)
       .then(async r => ((r.headers.get('content-type') || '').includes('application/json') ? r.json() : null))
       .then(d => {
         if (!d) throw new Error('Invalid health payload');

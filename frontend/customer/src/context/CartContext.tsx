@@ -22,13 +22,60 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+const GUEST_ID_KEY = 'sakshi_guest_id';
+const GUEST_CART_KEY = 'sakshi_guest_cart';
+
+const getOrCreateGuestId = (): string => {
+  try {
+    let id = localStorage.getItem(GUEST_ID_KEY);
+    if (!id) {
+      id = typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `guest_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(GUEST_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return 'guest_fallback';
+  }
+};
+
+const readGuestCart = (): CartItem[] => {
+  try {
+    const raw = localStorage.getItem(GUEST_CART_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeGuestCart = (items: CartItem[]) => {
+  try {
+    localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items));
+  } catch { /* ignore storage quota errors */ }
+};
+
+const mapServerCartItems = (items: any[]): CartItem[] =>
+  items.map((item: any) => ({
+    id: item.product?._id || item.product,
+    name: item.product?.name || 'Product',
+    price: item.price,
+    category: item.product?.category?.name || 'Women',
+    subCategory: '',
+    sizes: [],
+    image: item.product?.thumbnail?.url || item.product?.images?.[0]?.url || '/placeholder-product.svg',
+    description: '',
+    quantity: item.quantity,
+    selectedSize: item.product?.variants?.find((v: any) => v._id?.toString() === item.variantId?.toString())?.size || 'S',
+    variantId: item.variantId,
+  }));
 
 /**
- * Build fetch options with Clerk Bearer token if available,
- * so authenticated cart operations work for Clerk users.
+ * Build fetch options with Clerk Bearer token (if signed in) and x-guest-id header.
  */
 const buildOptions = (clerkToken: string | null, extra: RequestInit = {}): RequestInit => {
   const headers: Record<string, string> = {
+    'x-guest-id': getOrCreateGuestId(),
     ...(extra.headers as Record<string, string> || {}),
   };
   if (clerkToken) {
@@ -69,29 +116,20 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setLoading(true);
       const token = await getClerkToken();
-      if (!token) {
-        setCart([]);
-        setCartQuote(null);
+      const res = await fetch(`${API_URL}/cart`, buildOptions(token));
+      if (res.status === 401 || res.status === 503 || !res.ok) {
+        // Never wipe an existing cart on transient 401/503/network errors.
+        if (!token) {
+          const guestItems = readGuestCart();
+          if (guestItems.length > 0) setCart(guestItems);
+        }
         return;
       }
-      const res = await fetch(`${API_URL}/cart`, buildOptions(token));
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success && data.data && data.data.items) {
-        const frontendCartItems = data.data.items.map((item: any) => ({
-          id: item.product?._id || item.product,
-          name: item.product?.name || 'Product',
-          price: item.price,
-          category: item.product?.category?.name || 'Women',
-          subCategory: '',
-          sizes: [],
-          image: item.product?.thumbnail?.url || item.product?.images?.[0]?.url || '/placeholder-product.svg',
-          description: '',
-          quantity: item.quantity,
-          selectedSize: item.product?.variants?.find((v: any) => v._id?.toString() === item.variantId?.toString())?.size || 'S',
-          variantId: item.variantId
-        }));
+      if (data.success && data.data && Array.isArray(data.data.items)) {
+        const frontendCartItems = mapServerCartItems(data.data.items);
         setCart(frontendCartItems);
-        // Synchronously request live quote
+        if (!token) writeGuestCart(frontendCartItems);
         fetchCartQuote(undefined, undefined, 'razorpay', token).then(qRes => {
           if (qRes.success && qRes.data) {
             setCartQuote(qRes.data);
@@ -100,12 +138,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
           }
         }).catch(() => {});
-      } else {
-        setCart([]);
-        setCartQuote(null);
       }
     } catch {
-      // Silently ignore offline/unreachable backend on initial mount
+      // Preserve local/guest cart if backend is unreachable
+      const guestItems = readGuestCart();
+      if (guestItems.length > 0) setCart(prev => (prev.length > 0 ? prev : guestItems));
     } finally {
       setLoading(false);
     }
@@ -118,24 +155,49 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [isCartOpen, refreshCartQuote]);
 
-  // Fetch cart when auth state changes & restore pending cart item
+  // Fetch cart when auth state changes & merge guest cart after login
   useEffect(() => {
-    fetchCart();
-
-    const pendingItemStr = sessionStorage.getItem('pendingCartItem');
-    if (isSignedIn && pendingItemStr) {
-      try {
-        const { product, size, quantity } = JSON.parse(pendingItemStr);
-        sessionStorage.removeItem('pendingCartItem');
-        // Small delay to allow session token propagation
-        setTimeout(() => {
-          addToCart(product, size, quantity);
-        }, 300);
-      } catch {
-        sessionStorage.removeItem('pendingCartItem');
+    const syncAndMerge = async () => {
+      if (isSignedIn) {
+        const guestItems = readGuestCart();
+        if (guestItems.length > 0) {
+          const token = await getClerkToken();
+          if (token) {
+            for (const item of guestItems) {
+              if ((item as any).variantId) {
+                await fetch(`${API_URL}/cart/add`, buildOptions(token, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    productId: item.id,
+                    variantId: (item as any).variantId,
+                    quantity: item.quantity,
+                  }),
+                })).catch(() => {});
+              }
+            }
+            writeGuestCart([]);
+          }
+        }
       }
-    }
-  }, [isSignedIn, fetchCart]);
+      await fetchCart();
+
+      const pendingItemStr = sessionStorage.getItem('pendingCartItem');
+      if (isSignedIn && pendingItemStr) {
+        try {
+          const { product, size, quantity } = JSON.parse(pendingItemStr);
+          sessionStorage.removeItem('pendingCartItem');
+          setTimeout(() => {
+            addToCart(product, size, quantity);
+          }, 300);
+        } catch {
+          sessionStorage.removeItem('pendingCartItem');
+        }
+      }
+    };
+
+    syncAndMerge();
+  }, [isSignedIn, fetchCart, getClerkToken]);
 
   const addToCart = async (product: Product, size: string, quantity: number): Promise<boolean> => {
     if (!isSignedIn) {

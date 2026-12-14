@@ -17,25 +17,52 @@ export const safeJson = async (res: Response): Promise<any> => {
  * Authenticated fetch: sends the Clerk Bearer token in the Authorization header.
  * This is needed because Clerk users don't get a local accessToken cookie.
  */
-export const authedFetch = async (url: string, options: RequestInit = {}, clerkToken?: string | null): Promise<Response> => {
+export const authedFetch = async (
+  url: string,
+  options: RequestInit = {},
+  clerkToken?: string | null,
+  retries = 2
+): Promise<Response> => {
   const headers: Record<string, string> = {
     ...(options.headers as Record<string, string> || {}),
   };
   if (clerkToken) {
     headers['Authorization'] = `Bearer ${clerkToken}`;
   }
-  return fetch(url, {
-    ...options,
-    credentials: 'include',
-    headers,
-  });
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch(url, {
+        ...options,
+        credentials: 'include',
+        headers,
+        signal: options.signal || controller.signal,
+      });
+      clearTimeout(timeoutId);
+      if (res.status === 503 && attempt < retries) {
+        await new Promise(r => setTimeout(r, 800 * Math.pow(2, attempt)));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      clearTimeout(timeoutId);
+      if (attempt < retries && !(err instanceof DOMException && err.name === 'AbortError')) {
+        await new Promise(r => setTimeout(r, 800 * Math.pow(2, attempt)));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw new Error('Request failed after retries');
 };
 
 export const normalizeImageUrl = (url: string): string => {
   if (!url) return '';
   const backendBase = import.meta.env.VITE_API_URL
     ? import.meta.env.VITE_API_URL.replace(/\/api\/v1\/?$/, '')
-    : 'https://sakshi-clothing-backend.onrender.com';
+    : 'http://localhost:5000';
 
   if (url.startsWith('http://localhost:5000/')) {
     return url.replace('http://localhost:5000', backendBase);

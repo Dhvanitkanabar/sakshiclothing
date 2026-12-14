@@ -4,14 +4,14 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 
 const getUserIdAndGuestId = (req, res) => {
   const userId = req.user ? req.user._id : null;
-  let guestId = req.cookies.guestId;
+  let guestId = req.cookies?.guestId || req.headers['x-guest-id'];
 
   if (!userId && !guestId) {
     guestId = crypto.randomUUID();
     res.cookie('guestId', guestId, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
       maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
     });
   }
