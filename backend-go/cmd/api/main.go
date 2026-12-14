@@ -51,6 +51,9 @@ func main() {
 
 	v1 := r.Group("/api/v1")
 	{
+		v1.GET("/app-version", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{"success": true, "version": "1.0.3", "minVersion": "1.0.0"})
+		})
 		v1.POST("/auth/register", h.Register)
 		v1.POST("/auth/login", h.Login)
 		v1.GET("/products", h.ListProducts)
@@ -61,6 +64,10 @@ func main() {
 		auth.Use(middleware.AuthRequired(cfg.JWTSecret, dbPool))
 		{
 			auth.GET("/auth/me", h.GetProfile)
+			auth.GET("/auth/profile", h.GetProfile)
+			auth.GET("/wishlist", func(c *gin.Context) {
+				c.JSON(http.StatusOK, gin.H{"success": true, "data": []any{}})
+			})
 			auth.GET("/cart", h.GetCart)
 			auth.POST("/cart", h.AddToCart)
 			auth.POST("/cart/add", h.AddToCart)
