@@ -58,7 +58,7 @@ func main() {
 		v1.GET("/reviews/product/:id", h.ListProductReviews)
 
 		auth := v1.Group("")
-		auth.Use(middleware.AuthRequired(cfg.JWTSecret))
+		auth.Use(middleware.AuthRequired(cfg.JWTSecret, dbPool))
 		{
 			auth.GET("/auth/me", h.GetProfile)
 			auth.GET("/cart", h.GetCart)
