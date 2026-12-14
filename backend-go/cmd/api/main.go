@@ -51,14 +51,34 @@ func main() {
 
 	v1 := r.Group("/api/v1")
 	{
+		v1.GET("/health", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{"status": "ok", "runtime": "go"})
+		})
 		v1.GET("/app-version", func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{"success": true, "version": "1.0.3", "minVersion": "1.0.0"})
 		})
 		v1.POST("/auth/register", h.Register)
 		v1.POST("/auth/login", h.Login)
+		v1.POST("/auth/admin/login", h.Login)
 		v1.GET("/products", h.ListProducts)
 		v1.GET("/products/:id", h.GetProductByID)
+		v1.GET("/search", h.ListProducts)
 		v1.GET("/reviews/product/:id", h.ListProductReviews)
+		v1.GET("/categories", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{"success": true, "data": []any{}})
+		})
+		v1.GET("/cms/banners", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{"success": true, "data": []any{}})
+		})
+		v1.GET("/cms/settings", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{"success": true, "data": gin.H{"freeShippingThreshold": 300, "shippingFee": 1}})
+		})
+		v1.GET("/orders/track", func(c *gin.Context) {
+			c.JSON(http.StatusNotFound, gin.H{"success": false, "message": "Order not found"})
+		})
+		v1.POST("/subscribers", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{"success": true, "message": "Subscribed"})
+		})
 
 		auth := v1.Group("")
 		auth.Use(middleware.AuthRequired(cfg.JWTSecret, dbPool))
@@ -68,9 +88,18 @@ func main() {
 			auth.GET("/wishlist", func(c *gin.Context) {
 				c.JSON(http.StatusOK, gin.H{"success": true, "data": []any{}})
 			})
+			auth.POST("/wishlist/toggle", func(c *gin.Context) {
+				c.JSON(http.StatusOK, gin.H{"success": true, "wishlisted": true})
+			})
+			auth.GET("/addresses", func(c *gin.Context) {
+				c.JSON(http.StatusOK, gin.H{"success": true, "data": []any{}})
+			})
 			auth.GET("/cart", h.GetCart)
 			auth.POST("/cart", h.AddToCart)
 			auth.POST("/cart/add", h.AddToCart)
+			auth.POST("/cart/quote", func(c *gin.Context) {
+				c.JSON(http.StatusOK, gin.H{"success": true, "data": gin.H{"totals": gin.H{"shippingCharges": 1, "discount": 0}}})
+			})
 			auth.GET("/orders", h.GetOrders)
 			auth.POST("/orders", h.CreateOrder)
 
@@ -78,6 +107,9 @@ func main() {
 			admin.Use(middleware.AdminOnly())
 			{
 				admin.POST("/products", h.CreateProduct)
+				admin.GET("/dashboard/stats", func(c *gin.Context) {
+					c.JSON(http.StatusOK, gin.H{"success": true, "data": gin.H{}})
+				})
 			}
 		}
 	}
