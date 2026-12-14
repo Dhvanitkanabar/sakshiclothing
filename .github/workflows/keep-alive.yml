@@ -14,7 +14,7 @@ jobs:
       - name: Ping Render Backend Health Endpoint
         run: |
           echo "Sending keep-alive heartbeat to Render backend..."
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "https://sakshi-clothing-backend.onrender.com/health")
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "https://sakshiclothing-1.onrender.com/health")
           echo "Render Backend responded with HTTP $STATUS"
           if [ "$STATUS" -ne 200 ]; then
             echo "Warning: Expected HTTP 200, received $STATUS"
