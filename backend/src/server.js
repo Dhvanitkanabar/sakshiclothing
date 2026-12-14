@@ -97,12 +97,9 @@ const startServer = async () => {
       // Prevent Render instance from sleeping: Self-ping heartbeat every 8 minutes (Render sleeps after 15m)
       const primaryKeepAlive = process.env.RENDER_EXTERNAL_URL 
         ? `${process.env.RENDER_EXTERNAL_URL}/health` 
-        : 'https://sakshi-clothing-backend.onrender.com/health';
+        : 'https://sakshiclothing-1.onrender.com/health';
 
       const pingTargets = [primaryKeepAlive];
-      if (process.env.RENDER_EXTERNAL_URL && !pingTargets.includes('https://sakshi-clothing-backend.onrender.com/health')) {
-        pingTargets.push('https://sakshi-clothing-backend.onrender.com/health');
-      }
 
       const executeKeepAlive = () => {
         pingTargets.forEach(target => {
