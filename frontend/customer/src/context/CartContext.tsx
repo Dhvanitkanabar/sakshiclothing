@@ -308,7 +308,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCart([]);
   };
 
-  const totalPrice = cartQuote ? cartQuote.totals.itemsTotal : cart.reduce((total, item) => total + item.price * item.quantity, 0);
+  const totalPrice = cartQuote?.totals?.itemsTotal ?? cart.reduce((total, item) => total + item.price * item.quantity, 0);
 
   return (
     <CartContext.Provider value={{ cart, cartQuote, loading, addToCart, removeFromCart, updateQuantity, clearCart, totalPrice, refreshCartQuote, isCartOpen, setIsCartOpen }}>
